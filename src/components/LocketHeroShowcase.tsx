@@ -289,11 +289,9 @@ export function LocketHeroShowcase() {
               </span>
             </div>
 
-            <button
-              type="button"
+            <div
               onClick={handleCycleMoment}
-              aria-label="Đổi ảnh minh họa Locket"
-              className="group relative block w-full overflow-hidden rounded-[28px] p-[2px] text-left cursor-pointer focus-visible:rounded-[28px]"
+              className="group relative block w-full overflow-hidden rounded-[28px] p-[2px] text-left cursor-pointer"
               style={{
                 background:
                   "linear-gradient(135deg, rgba(255,225,125,0.78) 0%, rgba(245,196,61,0.28) 45%, rgba(255,255,255,0.12) 100%)",
@@ -389,7 +387,7 @@ export function LocketHeroShowcase() {
                   </motion.div>
                 </AnimatePresence>
               </div>
-            </button>
+            </div>
           </div>
 
           {/* Interactive iOS App Dock inside Phone */}
