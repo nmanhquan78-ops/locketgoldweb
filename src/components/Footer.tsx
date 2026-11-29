@@ -6,6 +6,7 @@
 
 import { DiscordLogo, GithubLogo } from "@phosphor-icons/react";
 import { CONTACT_CONFIG } from "@/lib/config";
+import { LocketLogoMark } from "./BrandMarks";
 
 export function Footer() {
   return (
@@ -18,10 +19,7 @@ export function Footer() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-[3px] bg-[var(--accent)]"
-              />
+              <LocketLogoMark size={24} className="shrink-0" />
               <span className="font-display text-base font-bold tracking-[-0.02em] text-[var(--fg)]">
                 LocketChill
               </span>

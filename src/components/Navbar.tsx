@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { List, ShoppingBag, X } from "@phosphor-icons/react";
+import { LocketLogoMark } from "./BrandMarks";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
 const NAV_LINKS = [
@@ -66,9 +67,9 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
               onClick={(e) => handleLinkClick(e, "#hero")}
               className="inline-flex min-h-[44px] items-center gap-2.5 text-[var(--fg)] focus-visible:rounded-lg"
             >
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 rounded-[3px] bg-[var(--accent)]"
+              <LocketLogoMark
+                size={26}
+                className="shrink-0 shadow-[0_4px_14px_-4px_rgba(245,196,61,0.55)]"
               />
               <span className="font-display text-base font-bold tracking-[-0.02em]">
                 LocketChill

@@ -12,7 +12,9 @@ import type {
   Product,
 } from "@/lib/products";
 import { CartDrawer } from "./CartDrawer";
+import { CursorAura } from "./CursorAura";
 import { Footer } from "./Footer";
+import { GoldSparkBurst, emitGoldSparks } from "./GoldSparkBurst";
 import { Navbar } from "./Navbar";
 import { PaymentModal } from "./PaymentModal";
 import {
@@ -253,6 +255,7 @@ function StorefrontContent() {
       setActiveOrder(data);
       setPaidSuccess(true);
       setCart([]);
+      emitGoldSparks(undefined, undefined, "gold");
     } catch {
       setConfirmError("Lỗi kết nối mạng. Vui lòng bấm thử lại.");
     } finally {
@@ -264,6 +267,8 @@ function StorefrontContent() {
 
   return (
     <div className="min-h-dvh bg-[var(--bg)] text-[var(--fg)]">
+      <CursorAura />
+      <GoldSparkBurst />
       <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
 
       <StoryChapters
