@@ -1,0 +1,316 @@
+@import "tailwindcss";
+
+/*
+ * LocketChill — Obsidian Gold Design System Tokens & Scoped Primitives
+ * Incorporates MIT-licensed interaction mechanics adapted from:
+ * - Lucian UX/UI Prompt #008, #058, #081, #275 · MIT License (c) 2026 Seokwoooo
+ * - CodeFronts Cart Drawer & Stripe Checkout Modal · MIT License
+ */
+
+:root {
+  color-scheme: dark;
+
+  --bg: #070709;
+  --surface: #101014;
+  --surface-raised: #17171d;
+  --surface-glass: rgba(16, 16, 20, 0.78);
+  --scrim: rgba(7, 7, 9, 0.74);
+
+  --fg: #f5f5f7;
+  --fg-muted: #9a9aa6;
+  --fg-subtle: #666672;
+
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --accent: #f5c43d;
+  --accent-hover: #ffd257;
+  --accent-soft: rgba(245, 196, 61, 0.14);
+  --accent-border: rgba(245, 196, 61, 0.34);
+  --accent-fg: #09090b;
+
+  --spotify: #1db954;
+  --spotify-soft: rgba(29, 185, 84, 0.14);
+  --spotify-border: rgba(29, 185, 84, 0.34);
+
+  --ok: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.14);
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --danger-border: rgba(239, 68, 68, 0.32);
+
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  --dur-fast: 180ms;
+  --dur-base: 340ms;
+  --dur-slow: 820ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+
+  --shadow-stage: 0 32px 72px -32px rgba(0, 0, 0, 0.88);
+  --shadow-card: 0 22px 54px -26px rgba(0, 0, 0, 0.82),
+    0 1px 0 0 rgba(255, 255, 255, 0.06) inset;
+  --shadow-gold: 0 24px 68px -28px rgba(245, 196, 61, 0.28);
+}
+
+@theme inline {
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: var(--font-be-vietnam), "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--fg);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0.032;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.65) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+/* Split-word masked reveal with Vietnamese diacritic clearance */
+.split-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-top: 0.1em;
+  padding-bottom: 0.14em;
+  margin-top: -0.1em;
+  margin-bottom: -0.14em;
+}
+
+.gold-rim {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.gold-rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(245, 196, 61, 0.11) 0%,
+    transparent 38%,
+    transparent 74%,
+    rgba(255, 255, 255, 0.035) 100%
+  );
+  opacity: 0.85;
+}
+
+/* 3D volumetric membership card (MotionSites animated-cards) */
+.pass-stage {
+  perspective: 1350px;
+}
+
+.pass-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.pass-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pass-back {
+  transform: rotateY(180deg);
+}
+
+/* Cursor-tracking 1px spotlight border (MotionSites rocket-pricing) */
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+  --spot-x: -9999px;
+  --spot-y: -9999px;
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 360px at var(--spot-x) var(--spot-y),
+    rgba(245, 196, 61, 0.62),
+    transparent 62%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.spotlight-card[data-accent="spotify"]::after {
+  background: radial-gradient(
+    circle 360px at var(--spot-x) var(--spot-y),
+    rgba(29, 185, 84, 0.6),
+    transparent 62%
+  );
+}
+
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+
+/* Marquee strip (CodeFronts testimonial-card-rail-marquee) */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 36s linear infinite;
+}
+
+.marquee-track:hover,
+.marquee-track:focus-within {
+  animation-play-state: paused;
+}
+
+/* Shimmer loading skeleton */
+@keyframes shimmerSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer-box {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+
+.shimmer-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 100%
+  );
+  animation: shimmerSlide 1.5s var(--ease-io) infinite;
+}
+
+/* LucianLabs #081 Ring Draw Check (MIT) */
+@keyframes ringDrawStroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ring-draw-circle {
+  stroke-dasharray: 226;
+  stroke-dashoffset: 226;
+  animation: ringDrawStroke 620ms var(--ease-out) forwards;
+}
+
+.ring-draw-check {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: ringDrawStroke 420ms var(--ease-out) 320ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .shimmer-box::after {
+    animation: none;
+  }
+
+  .ring-draw-circle,
+  .ring-draw-check {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
