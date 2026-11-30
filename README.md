@@ -1,5 +1,11 @@
 # Locket Gold — LocketChill
 
+<p>
+  <strong>Design by :</strong>&nbsp;
+  <a href="https://github.com/broamstuck-cybr" target="_blank" rel="noopener noreferrer" title="GitHub — broamstuck-cybr"><picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/github/e4e4e7" /><img src="https://cdn.simpleicons.org/github/181717" alt="GitHub" width="17" height="17" align="absmiddle" /></picture></a>&nbsp;&nbsp;
+  <a href="https://discord.com" target="_blank" rel="noopener noreferrer" title="Discord"><img src="https://cdn.simpleicons.org/discord/5865F2" alt="Discord" width="17" height="17" align="absmiddle" /></a>
+</p>
+
 Website bán gói nâng cấp **Locket Gold** và **Spotify Premium** kèm **YouTube No-Ad**, thiết kế theo hệ màu **Obsidian Gold**, tích hợp **SePay VietQR (MB Bank)** tự động kiểm tra giao dịch mỗi 4 giây, thông báo đơn hàng qua **Telegram Bot API** và chú cún **Pixel Shiba** tương tác trực tiếp trên trang.
 
 **Trang chạy thực tế:** https://locketgold-vn.vercel.app

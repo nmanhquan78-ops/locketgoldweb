@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { List, ShoppingBag, X } from "@phosphor-icons/react";
+import {
+  DiscordLogo,
+  GithubLogo,
+  List,
+  ShoppingBag,
+  X,
+} from "@phosphor-icons/react";
+import { CONTACT_CONFIG } from "@/lib/config";
 import { LocketLogoMark } from "./BrandMarks";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
@@ -101,8 +108,32 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
             })}
           </nav>
 
-          {/* Right: Cart Icon + Mobile Menu Icon */}
+          {/* Right: Subtle Design By Icons + Cart Icon + Mobile Menu Icon */}
           <div className="flex items-center justify-end gap-1.5">
+            <div className="hidden lg:inline-flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 pl-3 pr-1 mr-1 text-[11px] whitespace-nowrap text-[var(--fg-subtle)]">
+              <span>Design by :</span>
+              <a
+                href={CONTACT_CONFIG.githubCreditUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub tác giả"
+                title="GitHub"
+                className="inline-flex h-11 w-9 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
+              >
+                <GithubLogo size={15} weight="fill" />
+              </a>
+              <a
+                href={CONTACT_CONFIG.discordCreditUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Discord tác giả"
+                title="Discord"
+                className="inline-flex h-11 w-9 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
+              >
+                <DiscordLogo size={15} weight="fill" />
+              </a>
+            </div>
+
             <button
               type="button"
               data-dog-poi="cart-btn"
@@ -176,6 +207,31 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                   </a>
                 );
               })}
+              <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] px-4 pt-3 text-xs text-[var(--fg-subtle)]">
+                <span>Design by :</span>
+                <div className="flex items-center gap-1">
+                  <a
+                    href={CONTACT_CONFIG.githubCreditUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub tác giả"
+                    title="GitHub"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
+                  >
+                    <GithubLogo size={17} weight="fill" />
+                  </a>
+                  <a
+                    href={CONTACT_CONFIG.discordCreditUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Discord tác giả"
+                    title="Discord"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
+                  >
+                    <DiscordLogo size={17} weight="fill" />
+                  </a>
+                </div>
+              </div>
             </nav>
           </motion.div>
         )}
