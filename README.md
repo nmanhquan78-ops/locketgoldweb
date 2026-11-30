@@ -70,6 +70,7 @@ Mở trình duyệt tại `http://localhost:3000`.
 | :--- | :---: | :--- | :--- |
 | `TELEGRAM_BOT_TOKEN` | Có | `123456789:AAExampleBotToken` | Token bot Telegram (chỉ đọc trên server) |
 | `TELEGRAM_CHAT_ID` | Có | `8458902635` | Chat ID nhận thông báo đơn hàng |
+| `SEPAY_API_TOKEN` | Có | `your_sepay_api_token_here` | API Token SePay đọc lịch sử tiền vào MB Bank (chỉ đọc trên server) |
 | `NEXT_PUBLIC_DISCORD_URL` | Không | `https://discord.com` | Liên kết mở từ biểu tượng Discord cuối trang |
 | `NEXT_PUBLIC_GITHUB_URL` | Không | `https://github.com/broamstuck-cybr` | Liên kết mở từ biểu tượng GitHub cuối trang |
 

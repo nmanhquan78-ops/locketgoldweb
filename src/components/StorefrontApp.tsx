@@ -315,7 +315,7 @@ function StorefrontContent() {
       if (manual) setCheckingPayment(true);
       try {
         const res = await fetch(
-          `/api/order/status?orderCode=${encodeURIComponent(activeOrder.orderId)}`,
+          `/api/order/status?orderCode=${encodeURIComponent(activeOrder.orderId)}&amount=${encodeURIComponent(String(activeOrder.totalPrice))}`,
           { cache: "no-store" }
         );
         if (!res.ok) {
