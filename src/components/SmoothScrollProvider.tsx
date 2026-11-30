@@ -2,7 +2,7 @@
 
 /*
  * Adapted from MotionSites Velia (Lenis engine) and
- * Lucian UX/UI Prompt #058 (Reading Progress) & #275 (Scrollspy TOC)
+ * Lucian UX/UI Prompt #058 (Reading Progress)
  * MIT License (c) 2026 Seokwoooo
  */
 
@@ -21,19 +21,14 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export interface ChapterItem {
-  id: string;
-  num: string;
-  label: string;
-}
-
-export const STORY_CHAPTERS: readonly ChapterItem[] = [
-  { id: "hero", num: "01", label: "Mở màn" },
-  { id: "quyen-loi", num: "02", label: "Quyền lợi" },
-  { id: "cach-lam", num: "03", label: "Cách làm" },
-  { id: "bang-gia", num: "04", label: "Bảng giá" },
-  { id: "danh-gia", num: "05", label: "Đánh giá" },
-  { id: "footer", num: "06", label: "Liên hệ" },
+const SECTION_IDS = [
+  "hero",
+  "quyen-loi",
+  "cach-lam",
+  "bang-gia",
+  "danh-gia",
+  "hoi-dap",
+  "footer",
 ] as const;
 
 interface SmoothScrollContextValue {
@@ -112,11 +107,11 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
         return;
       }
 
-      let current = "hero";
-      for (const chapter of STORY_CHAPTERS) {
-        const el = document.getElementById(chapter.id);
+      let current: string = "hero";
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
         if (el && el.offsetTop <= scrollPos) {
-          current = chapter.id;
+          current = id;
         }
       }
       setActiveChapter(current);
@@ -127,11 +122,9 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     window.addEventListener("resize", updateProgress, { passive: true });
 
     return () => {
+      cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", handleNativeScroll);
       window.removeEventListener("resize", updateProgress);
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-      }
       if (lenisRef.current) {
         lenisRef.current.destroy();
         lenisRef.current = null;
@@ -140,22 +133,26 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   }, [updateProgress]);
 
   const scrollTo = useCallback((target: string | number) => {
-    const lenis = lenisRef.current;
-    if (lenis) {
-      lenis.scrollTo(target, { offset: -72 });
+    if (lenisRef.current) {
+      if (typeof target === "string") {
+        const el = document.querySelector<HTMLElement>(target);
+        if (el) {
+          lenisRef.current.scrollTo(el, { offset: -76 });
+        }
+      } else {
+        lenisRef.current.scrollTo(target);
+      }
       return;
     }
 
-    if (typeof target === "number") {
+    if (typeof target === "string") {
+      const el = document.querySelector<HTMLElement>(target);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY - 76;
+        window.scrollTo({ top: Math.max(0, y) });
+      }
+    } else {
       window.scrollTo({ top: target });
-      return;
-    }
-
-    const id = target.replace(/^#/, "");
-    const el = document.getElementById(id);
-    if (el) {
-      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72);
-      window.scrollTo({ top });
     }
   }, []);
 
@@ -171,54 +168,16 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     <SmoothScrollContext.Provider
       value={{ scrollTo, stop, start, activeChapter }}
     >
-      {/* Reading Progress Bar 2px directly under Sticky Navbar */}
       <div
-        className="fixed left-0 right-0 top-16 z-40 h-[2px] pointer-events-none bg-transparent"
         aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-16 z-50 h-[2px] bg-transparent"
       >
         <div
           ref={progressBarRef}
-          className="h-full w-full origin-left bg-[var(--accent)]"
+          className="h-full w-full origin-left bg-[var(--accent)] will-change-transform"
           style={{ transform: "scaleX(0)" }}
         />
       </div>
-
-      {/* Scrollspy Chapter Rail (01-06) fixed left edge on xl+ */}
-      <nav
-        aria-label="Mục lục chương"
-        className="fixed left-4 top-1/2 z-30 hidden -translate-y-1/2 xl:flex flex-col gap-1.5"
-      >
-        {STORY_CHAPTERS.map((chapter) => {
-          const isActive = activeChapter === chapter.id;
-          return (
-            <button
-              key={chapter.id}
-              type="button"
-              onClick={() => scrollTo(`#${chapter.id}`)}
-              aria-label={`Đi tới chương ${chapter.num}: ${chapter.label}`}
-              aria-current={isActive ? "location" : undefined}
-              className="group flex items-center gap-2.5 min-h-[36px] px-1.5 py-1 text-left cursor-pointer focus-visible:rounded-md"
-            >
-              <span
-                className={`block h-[2px] rounded-full transition-[width,background-color] duration-300 ${
-                  isActive
-                    ? "w-6 bg-[var(--accent)]"
-                    : "w-2.5 bg-[var(--border-strong)] group-hover:w-4 group-hover:bg-[var(--fg-muted)]"
-                }`}
-              />
-              <span
-                className={`font-mono-num text-[11px] tracking-[0.12em] transition-colors duration-200 ${
-                  isActive
-                    ? "text-[var(--accent)] font-semibold"
-                    : "text-[var(--fg-subtle)] group-hover:text-[var(--fg-muted)]"
-                }`}
-              >
-                {chapter.num}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
 
       {children}
     </SmoothScrollContext.Provider>

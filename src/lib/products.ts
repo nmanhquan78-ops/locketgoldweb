@@ -32,6 +32,7 @@ export interface OrderPayload {
   account: string;
   contact: string;
   status: OrderStatus;
+  orderCode?: string;
 }
 
 export interface OrderResponse {
@@ -68,8 +69,13 @@ export interface ReviewItem {
   id: string;
   author: string;
   packageName: string;
-  rating: 5;
   content: string;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
 }
 
 export const PRODUCTS: readonly Product[] = [
@@ -173,9 +179,9 @@ export const STEPS: readonly UpgradeStep[] = [
   },
   {
     step: 4,
-    title: "Bấm xác nhận đã chuyển",
+    title: "Tự động xác nhận SePay",
     description:
-      "Nhấn nút xác nhận sau khi chuyển khoản để đơn hàng được báo ngay sang hệ thống xử lý.",
+      "Hệ thống tự đối soát giao dịch qua SePay trong vài giây hoặc bấm xác nhận để báo đơn ngay sang Telegram.",
   },
   {
     step: 5,
@@ -232,27 +238,136 @@ export const BENEFITS: readonly BenefitItem[] = [
 
 export const REVIEWS: readonly ReviewItem[] = [
   {
-    id: "review-minh-anh",
-    author: "Minh Anh",
-    packageName: "Locket Gold – Vĩnh Viễn",
-    rating: 5,
-    content:
-      "Nâng cấp nhanh gọn tầm 10 phút là lên huy hiệu Gold. Không phải đưa mật khẩu hay đăng nhập iCloud lạ nên dùng rất yên tâm.",
-  },
-  {
-    id: "review-hoang-nam",
-    author: "Hoàng Nam",
+    id: "rv-1",
+    author: "@khang.ng",
     packageName: "Locket Gold – 1 Năm",
-    rating: 5,
-    content:
-      "Gói 30k mà được tặng kèm cả Spotify với YouTube không quảng cáo. Shop rep Zalo nhanh, hướng dẫn từng bước rất dễ làm.",
+    content: "30k một năm, hời hơn ly trà sữa.",
   },
   {
-    id: "review-thao-vy",
-    author: "Thảo Vy",
-    packageName: "Spotify Premium – Vĩnh Viễn",
-    rating: 5,
+    id: "rv-2",
+    author: "@trucly.05",
+    packageName: "Locket Gold – Vĩnh Viễn",
     content:
-      "Nghe nhạc mấy tháng nay ổn định, không quảng cáo, tắt màn hình xem YouTube vẫn chạy nền mượt. Đã giới thiệu thêm bạn cùng lớp mua.",
+      "Lấy gói vĩnh viễn cho nhẹ đầu, khỏi lo hết hạn giữa chừng. Quét QR cái vèo là dùng được liền.",
+  },
+  {
+    id: "rv-3",
+    author: "@duytuan_",
+    packageName: "Spotify Premium – 1 Năm",
+    content:
+      "Hết quảng cáo chen ngang giữa bài, nghe album liền mạch. Shop rep nhanh, hỏi gì cũng trả lời tới nơi.",
+  },
+  {
+    id: "rv-4",
+    author: "@nhatlinh.2k7",
+    packageName: "Locket Gold – 1 Năm",
+    content: "Okela nha, mua tối qua sáng vẫn chạy ngon.",
+  },
+  {
+    id: "rv-5",
+    author: "@b.ngocanh",
+    packageName: "Locket Gold – Vĩnh Viễn",
+    content:
+      "Gói 80k tính ra dùng lâu dài quá rẻ. Không phải đưa mật khẩu hay đụng tới iCloud nên yên tâm hẳn.",
+  },
+  {
+    id: "rv-6",
+    author: "@hm.04",
+    packageName: "Spotify Premium – Vĩnh Viễn",
+    content:
+      "Mua gói vĩnh viễn xong thấy đúng đắn, khỏi tháng nào cũng nhớ gia hạn. Nghe nhạc cả ngày không vướng gì.",
+  },
+  {
+    id: "rv-7",
+    author: "@phuc.ng.2k8",
+    packageName: "Locket Gold – 1 Năm",
+    content: "Tưởng đâu khó làm, ai ngờ chuyển khoản xong có liền.",
+  },
+  {
+    id: "rv-8",
+    author: "@thuha.2k6",
+    packageName: "Spotify Premium – 1 Năm",
+    content:
+      "Nghe rõ hơn hẳn, tải nhạc offline đi học cũng tiện. Nói chung đáng tiền.",
+  },
+  {
+    id: "rv-9",
+    author: "@linhchi.1705",
+    packageName: "Locket Gold – Vĩnh Viễn",
+    content:
+      "Có kèm YouTube không quảng cáo, xem video đỡ bực mình. Tính ra lời hơn mua lẻ từng cái.",
+  },
+  {
+    id: "rv-10",
+    author: "@kien.2k5",
+    packageName: "Locket Gold – 1 Năm",
+    content: "Nửa đêm nhắn vẫn có người rep, hơi bất ngờ.",
+  },
+  {
+    id: "rv-11",
+    author: "@my.tran.05",
+    packageName: "Spotify Premium – 1 Năm",
+    content:
+      "Dùng mấy tháng rồi chưa trục trặc gì, giá này sinh viên chịu được. Lúc đầu hơi ngại, giờ thấy ổn.",
+  },
+  {
+    id: "rv-12",
+    author: "@quanghuy.2k4",
+    packageName: "Locket Gold – Vĩnh Viễn",
+    content:
+      "Đặt luôn gói vĩnh viễn cùng với đứa em, hai máy đều lên Gold ngon lành. Khỏi nhớ ngày gia hạn.",
+  },
+  {
+    id: "rv-13",
+    author: "@ngoc.han.05",
+    packageName: "Locket Gold – 1 Năm",
+    content:
+      "Mua xong có hướng dẫn rõ ràng, làm theo vài phút là xong. Bạn nào không rành máy cũng tự làm được.",
+  },
+  {
+    id: "rv-14",
+    author: "@trunghieu.2k7",
+    packageName: "Spotify Premium – Vĩnh Viễn",
+    content:
+      "Chốt vĩnh viễn cho khỏi lăn tăn, tính ra mỗi năm rẻ hơn ly cà phê.",
+  },
+  {
+    id: "rv-15",
+    author: "@peach.mai.2k6",
+    packageName: "Locket Gold – 1 Năm",
+    content: "Xịn nha, widget với ảnh Locket mượt, không giật.",
+  },
+] as const;
+
+export const FAQ_ITEMS: readonly FaqItem[] = [
+  {
+    id: "faq-icloud",
+    question: "Nâng cấp có cần mật khẩu hay đụng tới iCloud không?",
+    answer:
+      "Không. Bạn chỉ cần gửi tên người dùng hoặc link Locket. Tuyệt đối không đăng nhập iCloud lạ, không cài ứng dụng ngoài App Store hay Google Play.",
+  },
+  {
+    id: "faq-combo",
+    question: "Mua Locket Gold 30k có thật sự được tặng Spotify và YouTube không?",
+    answer:
+      "Có. Mua Locket Gold 1 Năm tặng kèm Spotify Premium 1 Năm + YouTube No-Ad; mua gói Vĩnh Viễn tặng kèm Spotify Vĩnh Viễn + YouTube No-Ad.",
+  },
+  {
+    id: "faq-sepay",
+    question: "Quét mã VietQR xong hệ thống có tự xác nhận không?",
+    answer:
+      "Có. Ngay khi bạn chuyển khoản đúng nội dung QR, hệ thống SePay sẽ tự đối soát trong vài giây và báo đơn về máy shop để kích hoạt ngay.",
+  },
+  {
+    id: "faq-time",
+    question: "Mất bao lâu thì tài khoản lên huy hiệu Gold?",
+    answer:
+      "Thông thường khoảng 5–15 phút sau khi xác nhận chuyển khoản. Nếu cần gấp, bạn nhắn thẳng Zalo 0889662225 kèm ảnh biên lai để ưu tiên xử lý.",
+  },
+  {
+    id: "faq-device",
+    question: "Dùng iPhone hay Android đều nâng cấp được đúng không?",
+    answer:
+      "Đúng. Gói nâng cấp áp dụng trực tiếp trên tài khoản chính chủ của bạn nên dùng mượt trên cả iOS lẫn Android.",
   },
 ] as const;

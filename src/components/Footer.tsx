@@ -12,7 +12,7 @@ export function Footer() {
   return (
     <footer
       id="footer"
-      className="mx-auto mt-20 sm:mt-28 lg:mt-32 w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 xl:pl-20 pb-8"
+      className="mx-auto mt-20 sm:mt-28 lg:mt-32 w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 pb-8"
     >
       <div className="border-t border-[var(--border)] pt-10 sm:pt-12">
         {/* Top Row: Brand left, Real Contact links right */}
@@ -74,7 +74,7 @@ export function Footer() {
               rel="noopener noreferrer"
               aria-label="Discord"
               title="Discord"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--fg-subtle)] transition-colors duration-200 hover:text-[var(--fg-muted)]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--fg-subtle)] transition-colors duration-200 hover:text-[var(--fg-muted)]"
             >
               <DiscordLogo size={14} weight="regular" />
             </a>
@@ -84,7 +84,7 @@ export function Footer() {
               rel="noopener noreferrer"
               aria-label="GitHub"
               title="GitHub"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--fg-subtle)] transition-colors duration-200 hover:text-[var(--fg-muted)]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--fg-subtle)] transition-colors duration-200 hover:text-[var(--fg-muted)]"
             >
               <GithubLogo size={14} weight="regular" />
             </a>

@@ -429,12 +429,148 @@ body {
   animation: goldRipple 2.2s var(--ease-out) infinite;
 }
 
+/* Opposing Dual-Row Review Marquee (CodeFronts testimonial-card-rail-marquee) */
+@keyframes marqueeReverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track-slow {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 48s linear infinite;
+}
+
+.marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: marqueeReverse 54s linear infinite;
+}
+
+.marquee-track-slow:hover,
+.marquee-track-slow:focus-within,
+.marquee-track-reverse:hover,
+.marquee-track-reverse:focus-within {
+  animation-play-state: paused;
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+/* Rotating Conic Gold Border Beam (LucianLabs #211 MIT) */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes beamSpin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.conic-beam {
+  position: relative;
+  border-radius: 999px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    rgba(245, 196, 61, 0.14) 0deg,
+    rgba(255, 232, 148, 0.95) 68deg,
+    rgba(29, 185, 84, 0.5) 130deg,
+    rgba(245, 196, 61, 0.12) 210deg,
+    rgba(245, 196, 61, 0.14) 360deg
+  );
+  animation: beamSpin 4.4s linear infinite;
+}
+
+/* Atmospheric Aural Aurora Ribbon (ThreeUI aural-material-field & cross-beam) */
+@keyframes auroraDrift {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) rotate(-2deg) scale(1.06);
+  }
+}
+
+.aurora-ribbon {
+  animation: auroraDrift 14s var(--ease-io) infinite;
+}
+
+/* 3D Tactile Pressed Chip (PinUI components-chips) */
+.tactile-chip {
+  box-shadow: 0 3px 0 0 rgba(0, 0, 0, 0.65),
+    0 1px 0 0 rgba(255, 255, 255, 0.08) inset;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out),
+    border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+
+.tactile-chip[data-pressed="true"],
+.tactile-chip:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.65),
+    0 2px 6px 0 rgba(0, 0, 0, 0.45) inset;
+}
+
+/* 3D Press Depth CTA (CodeFronts css-3d-press-effect-button) */
+.cta-3d-press {
+  box-shadow: 0 4px 0 0 #b8840e, 0 16px 38px -12px rgba(245, 196, 61, 0.55);
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out),
+    background-color 180ms var(--ease-out);
+}
+
+.cta-3d-press:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 0 #b8840e, 0 20px 44px -10px rgba(245, 196, 61, 0.65);
+}
+
+.cta-3d-press:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 0 #b8840e, 0 6px 18px -8px rgba(245, 196, 61, 0.4);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .eq-bars > span,
   .foil-sweep,
   .qr-scan-beam,
-  .gold-ripple {
+  .gold-ripple,
+  .conic-beam,
+  .aurora-ribbon {
     animation: none;
+  }
+
+  .marquee-track-slow,
+  .marquee-track-reverse {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .marquee-mask {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .marquee-track {

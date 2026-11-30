@@ -27,6 +27,7 @@ interface PaymentModalProps {
   confirmError: string | null;
   paidSuccess: boolean;
   onConfirmPaid: () => Promise<void>;
+  onAutoPaid: () => void;
   onClose: () => void;
   onCopyFeedback: (message: string) => void;
 }
@@ -40,6 +41,7 @@ export function PaymentModal({
   confirmError,
   paidSuccess,
   onConfirmPaid,
+  onAutoPaid,
   onClose,
   onCopyFeedback,
 }: PaymentModalProps) {
@@ -49,13 +51,49 @@ export function PaymentModal({
     "loading"
   );
   const [qrRetryCount, setQrRetryCount] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(900);
 
   useEffect(() => {
     if (!open || !order) return;
     setQrState("loading");
     setQrRetryCount(0);
     setCopiedKey(null);
+    setSecondsLeft(900);
   }, [open, order?.orderId]);
+
+  useEffect(() => {
+    if (!open || !order || paidSuccess) return;
+
+    let cancelled = false;
+
+    const countdown = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+
+    const checkPayment = async () => {
+      try {
+        const res = await fetch(
+          `/api/order/status?orderCode=${encodeURIComponent(order.orderId)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { paid?: boolean };
+        if (data.paid === true && !cancelled) {
+          onAutoPaid();
+        }
+      } catch {
+        // Silent retry on next polling cycle
+      }
+    };
+
+    const poll = setInterval(checkPayment, 4000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(countdown);
+      clearInterval(poll);
+    };
+  }, [open, order, paidSuccess, onAutoPaid]);
 
   useEffect(() => {
     if (!open) return;
@@ -247,7 +285,21 @@ export function PaymentModal({
               </div>
             ) : (
               /* Pending VietQR Payment State */
-              <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:grid-cols-12">
+              <div className="p-5 sm:p-6">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-2.5 text-xs">
+                  <span className="inline-flex items-center gap-2 font-medium text-[var(--accent)]">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
+                    </span>
+                    Tự động kiểm tra giao dịch SePay mỗi 4 giây
+                  </span>
+                  <span className="font-mono-num text-[11px] font-semibold text-[var(--fg)]">
+                    {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
+                    {String(secondsLeft % 60).padStart(2, "0")}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
                 {/* Left: VietQR Image with Loading & Error States */}
                 <div className="flex flex-col items-center justify-center rounded-[16px] border border-[var(--border)] bg-[var(--bg)] p-5 md:col-span-5">
                   <div className="relative flex aspect-square w-full max-w-[230px] items-center justify-center overflow-hidden rounded-[12px] border border-[var(--border)] bg-[var(--surface)]">
@@ -450,6 +502,7 @@ export function PaymentModal({
                     </button>
                   </div>
                 </div>
+              </div>
               </div>
             )}
           </motion.div>

@@ -5,6 +5,10 @@ export const BANK_CONFIG = {
   BANK_LABEL: "Techcombank",
 } as const;
 
+export const SEPAY_WORKER_URL =
+  process.env.SEPAY_WORKER_URL?.trim() ||
+  "https://locket-sepay-webhook.nmanhquan78.workers.dev";
+
 export const CONTACT_CONFIG = {
   zaloPhone: "0889662225",
   zaloUrl: "https://zalo.me/0889662225",

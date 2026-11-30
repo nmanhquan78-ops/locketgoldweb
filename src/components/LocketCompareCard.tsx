@@ -70,7 +70,7 @@ export function LocketCompareCard() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setMode(tab.id)}
-                    className={`relative min-h-[34px] rounded-full px-3.5 text-xs font-semibold transition-colors duration-200 cursor-pointer ${
+                    className={`relative min-h-[42px] rounded-full px-4 text-xs font-semibold transition-colors duration-200 cursor-pointer ${
                       active
                         ? "text-[var(--accent-fg)]"
                         : "text-[var(--fg-muted)] hover:text-[var(--fg)]"

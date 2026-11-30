@@ -1,10 +1,14 @@
 "use client";
 
 /*
- * Storytelling Chapters 01-05 (Upgraded Dimensional Edition)
- * Ported structure from MotionSites Velia (split-word hero, contained stages,
- * asymmetric Bento shell), Animated Cards (3D volumetric pass), Rocket Pricing
- * (SpotlightBorder), and LucianLabs #087 / #214 / #223 / #292 (MIT License).
+ * Storytelling Chapters (v3 Comprehensive Motion Edition)
+ * Integrates 20 distinct verified resources from sourceofknowledgforai:
+ * MotionSites (Velia, Animated Cards, Rocket Pricing, Stark Minimal Footer),
+ * ThreeUI (aural-material-field, constellation-field, cross-beam),
+ * PinUI (liquid-tabs, magnify, chips, copy-paste-pad, odometer-pricing),
+ * LucianLabs (#058, #081, #205, #208, #211, #213, #237 — MIT License),
+ * CodeFronts (testimonial-card-rail-marquee, css-3d-press-effect-button,
+ * cart-drawer, stripe-payment-checkout-modal — MIT License).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -20,8 +24,12 @@ import {
   Gift,
   Headphones,
   LockSimpleOpen,
+  PaperPlaneTilt,
   Plus,
+  QrCode,
   ShieldCheck,
+  ShoppingBag,
+  UserCircle,
 } from "@phosphor-icons/react";
 import { formatVND } from "@/lib/config";
 import {
@@ -30,6 +38,7 @@ import {
   STEPS,
   type Product,
   type ProductCategory,
+  type ReviewItem,
 } from "@/lib/products";
 import {
   LocketLogoMark,
@@ -37,8 +46,10 @@ import {
   YouTubeNoAdMark,
 } from "./BrandMarks";
 import { EmberCanvas } from "./EmberCanvas";
+import { FaqAccordion } from "./FaqAccordion";
 import { GoldPassCard3D } from "./GoldPassCard3D";
 import { emitGoldSparks } from "./GoldSparkBurst";
+import { InteractivePerkChips } from "./InteractivePerkChips";
 import { LocketCompareCard } from "./LocketCompareCard";
 import { LocketHeroShowcase } from "./LocketHeroShowcase";
 import { useSmoothScroll } from "./SmoothScrollProvider";
@@ -60,7 +71,7 @@ const COMMITMENT_TICKER: readonly string[] = [
   "Tặng Spotify Premium",
   "Kèm YouTube No-Ad",
   "Không đụng iCloud",
-  "VietQR Techcombank",
+  "Tự động xác nhận SePay",
 ] as const;
 
 const MANIFESTO_TOKENS: readonly { text: string; tone?: "gold" | "spotify" }[] = [
@@ -85,7 +96,7 @@ const MANIFESTO_TOKENS: readonly { text: string; tone?: "gold" | "spotify" }[] =
   { text: "nâng" },
   { text: "cấp" },
   { text: "Gold", tone: "gold" },
-  { text: "—", },
+  { text: "—" },
   { text: "giữ" },
   { text: "trọn" },
   { text: "ảnh" },
@@ -98,6 +109,14 @@ const MANIFESTO_TOKENS: readonly { text: string; tone?: "gold" | "spotify" }[] =
   { text: "sạch" },
   { text: "quảng" },
   { text: "cáo." },
+] as const;
+
+const STEP_ICONS = [
+  ShoppingBag,
+  UserCircle,
+  QrCode,
+  PaperPlaneTilt,
+  CrownSimple,
 ] as const;
 
 const COMPANION_BENEFITS = [
@@ -179,6 +198,33 @@ function SplitHeadline({ lines }: SplitHeadlineProps) {
         );
       })}
     </h1>
+  );
+}
+
+function ReviewMarqueeCard({ review }: { review: ReviewItem }) {
+  const isSpotifyReview = review.packageName.toLowerCase().includes("spotify");
+
+  return (
+    <figure className="double-bezel w-[300px] sm:w-[340px] shrink-0">
+      <div className="double-bezel-core flex h-full flex-col justify-between p-5 sm:p-6">
+        <blockquote className="text-sm sm:text-[15px] leading-relaxed text-[var(--fg)]/90">
+          &ldquo;{review.content}&rdquo;
+        </blockquote>
+        <figcaption className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5">
+          <span className="font-mono-num text-xs font-semibold text-[var(--fg)]">
+            {review.author}
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] text-[var(--fg-muted)]">
+            {isSpotifyReview ? (
+              <SpotifyLogoMark size={15} />
+            ) : (
+              <LocketLogoMark size={15} />
+            )}
+            <span>{review.packageName}</span>
+          </span>
+        </figcaption>
+      </div>
+    </figure>
   );
 }
 
@@ -290,9 +336,9 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
           <div className="mt-6 flex items-baseline gap-2.5 border-b border-[var(--border)] pb-5">
             <motion.span
               key={product.price}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ type: "spring", stiffness: 360, damping: 28 }}
               className="font-mono-num text-3xl sm:text-[36px] font-bold tracking-[-0.03em] text-[var(--fg)]"
             >
               {formatVND(product.price)}
@@ -311,7 +357,7 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
           >
             <div className="flex items-center gap-2 min-w-0">
               <Gift size={15} weight="duotone" className="shrink-0" />
-              <span className="truncate">{product.bonusTag}</span>
+              <span className="leading-snug">{product.bonusTag}</span>
             </div>
             <YouTubeNoAdMark size={20} className="shrink-0" />
           </div>
@@ -337,12 +383,12 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
         <button
           type="button"
           onClick={handleAddClick}
-          className={`group relative z-10 mt-7 flex min-h-[50px] w-full items-center justify-between rounded-full pl-6 pr-2 text-sm font-semibold transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.98] cursor-pointer ${
+          className={`group relative z-10 mt-7 flex min-h-[50px] w-full items-center justify-between rounded-full pl-6 pr-2 text-sm font-semibold transition-[background-color,color,border-color,transform] duration-200 cursor-pointer ${
             justAdded
               ? "bg-[var(--ok)] text-[var(--accent-fg)]"
               : isFeatured
-                ? "bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
-                : "border border-[var(--border-strong)] bg-[var(--surface-raised)] text-[var(--fg)] hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+                ? "cta-3d-press bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
+                : "border border-[var(--border-strong)] bg-[var(--surface-raised)] text-[var(--fg)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] active:scale-[0.98]"
           }`}
         >
           <span>{justAdded ? "Đã thêm" : "Thêm vào giỏ"}</span>
@@ -392,6 +438,9 @@ export function StoryChapters({
     return PRODUCTS.filter((p) => p.category === activeFilter);
   }, [activeFilter]);
 
+  const reviewRowA = useMemo(() => REVIEWS.slice(0, 7), []);
+  const reviewRowB = useMemo(() => REVIEWS.slice(7), []);
+
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -401,7 +450,7 @@ export function StoryChapters({
     const ctx = gsap.context(() => {
       if (heroStageRef.current && heroShowcaseParallaxRef.current) {
         gsap.to(heroShowcaseParallaxRef.current, {
-          y: -26,
+          y: -24,
           ease: "none",
           scrollTrigger: {
             trigger: heroStageRef.current,
@@ -418,7 +467,7 @@ export function StoryChapters({
       if (manifestoRef.current && words.length > 0) {
         gsap.fromTo(
           words,
-          { opacity: 0.16, y: 6 },
+          { opacity: 0.36, y: 5 },
           {
             opacity: 1,
             y: 0,
@@ -426,9 +475,9 @@ export function StoryChapters({
             ease: "none",
             scrollTrigger: {
               trigger: manifestoRef.current,
-              start: "top 82%",
-              end: "bottom 52%",
-              scrub: 0.65,
+              start: "top 85%",
+              end: "bottom 50%",
+              scrub: 0.6,
             },
           }
         );
@@ -465,11 +514,9 @@ export function StoryChapters({
     return () => observer.disconnect();
   }, []);
 
-  const progressRatio = (activeStep - 1) / Math.max(1, STEPS.length - 1);
-
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 xl:pl-20">
-      {/* CHƯƠNG 01 — HERO & DIMENSIONAL LOCKET SHOWCASE */}
+    <main className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      {/* HERO & DIMENSIONAL LOCKET SHOWCASE */}
       <section
         id="hero"
         ref={heroStageRef}
@@ -477,6 +524,16 @@ export function StoryChapters({
       >
         <div className="double-bezel overflow-hidden">
           <div className="gold-rim relative overflow-hidden rounded-[23px] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16 shadow-[var(--shadow-stage)]">
+            {/* Aural Aurora Ribbon + Cross-Beam Glow (ThreeUI) */}
+            <div
+              aria-hidden="true"
+              className="aurora-ribbon pointer-events-none absolute -right-28 -top-32 h-[420px] w-[620px] rounded-full opacity-55 blur-[100px]"
+              style={{
+                background:
+                  "linear-gradient(125deg, rgba(245, 196, 61, 0.24) 0%, rgba(29, 185, 84, 0.12) 55%, transparent 100%)",
+              }}
+            />
+
             <EmberCanvas />
 
             <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
@@ -488,11 +545,20 @@ export function StoryChapters({
                   className="mb-5 inline-flex items-center gap-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/70 py-1.5 pl-2 pr-4"
                 >
                   <div className="flex items-center -space-x-1.5">
-                    <LocketLogoMark size={24} className="rounded-[7px] ring-2 ring-[var(--bg)]" />
-                    <SpotifyLogoMark size={24} className="rounded-full ring-2 ring-[var(--bg)]" />
-                    <YouTubeNoAdMark size={24} className="rounded-[7px] ring-2 ring-[var(--bg)]" />
+                    <LocketLogoMark
+                      size={24}
+                      className="rounded-[7px] ring-2 ring-[var(--bg)]"
+                    />
+                    <SpotifyLogoMark
+                      size={24}
+                      className="rounded-full ring-2 ring-[var(--bg)]"
+                    />
+                    <YouTubeNoAdMark
+                      size={24}
+                      className="rounded-[7px] ring-2 ring-[var(--bg)]"
+                    />
                   </div>
-                  <span className="font-mono-num text-[11px] tracking-[0.12em] text-[var(--accent)]">
+                  <span className="font-mono-num text-[11px] tracking-[0.1em] text-[var(--accent)]">
                     COMBO 3 TRONG 1 · TỪ 30K
                   </span>
                 </motion.div>
@@ -529,19 +595,21 @@ export function StoryChapters({
                   }}
                   className="mt-8 flex flex-wrap items-center gap-4"
                 >
-                  <button
-                    type="button"
-                    onClick={() => scrollTo("#bang-gia")}
-                    className="group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-[var(--accent)] pl-7 pr-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-[0_14px_38px_-12px_rgba(245,196,61,0.55)] transition-[background-color,transform] duration-200 hover:bg-[var(--accent-hover)] active:scale-[0.98] cursor-pointer"
-                  >
-                    <span>Xem bảng giá</span>
-                    <span
-                      aria-hidden="true"
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-black/15 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  <span className="conic-beam inline-block">
+                    <button
+                      type="button"
+                      onClick={() => scrollTo("#bang-gia")}
+                      className="cta-3d-press group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-[var(--accent)] pl-7 pr-2.5 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
                     >
-                      <ArrowUpRight size={17} weight="bold" />
-                    </span>
-                  </button>
+                      <span>Xem bảng giá</span>
+                      <span
+                        aria-hidden="true"
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-black/15 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      >
+                        <ArrowUpRight size={17} weight="bold" />
+                      </span>
+                    </button>
+                  </span>
                 </motion.div>
 
                 <motion.ul
@@ -599,7 +667,7 @@ export function StoryChapters({
         </div>
       </section>
 
-      {/* CHƯƠNG CHUYỂN TIẾP — SCROLL-SCRUBBED MANIFESTO & THẺ 3D LOCKET GOLD */}
+      {/* STORYTELLING MANIFESTO + TACTILE PERK CHIPS + 3D PASS */}
       <section
         ref={manifestoRef}
         aria-label="Câu chuyện Locket Gold"
@@ -607,10 +675,10 @@ export function StoryChapters({
       >
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="min-w-0 lg:col-span-7">
-            <p className="font-mono-num text-xs tracking-[0.18em] text-[var(--accent)]">
-              CÂU CHUYỆN KHUNG HÌNH
+            <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
+              Câu chuyện khung hình
             </p>
-            <p className="font-display mt-5 text-[clamp(1.6rem,3vw,2.6rem)] font-bold leading-[1.28] tracking-[-0.025em] text-[var(--fg)]">
+            <p className="font-display mt-5 text-[clamp(1.6rem,3vw,2.55rem)] font-bold leading-[1.28] tracking-[-0.025em] text-[var(--fg)]">
               {MANIFESTO_TOKENS.map((tok, i) => (
                 <span
                   key={`${tok.text}-${i}`}
@@ -629,6 +697,9 @@ export function StoryChapters({
                 </span>
               ))}
             </p>
+
+            {/* 3D Tactile Pressed Perk Chips (PinUI components-chips) */}
+            <InteractivePerkChips />
           </div>
 
           <div className="min-w-0 lg:col-span-5">
@@ -637,11 +708,11 @@ export function StoryChapters({
         </div>
       </section>
 
-      {/* CHƯƠNG 02 — QUYỀN LỢI AN TOÀN & SO SÁNH THƯỜNG VS GOLD */}
+      {/* QUYỀN LỢI AN TOÀN & SO SÁNH THƯỜNG VS GOLD */}
       <section id="quyen-loi" className="scroll-mt-20 pt-24 sm:pt-32 lg:pt-36">
         <div className="mb-8 flex flex-col gap-3 sm:mb-10">
-          <p className="font-mono-num text-xs tracking-[0.18em] text-[var(--accent)]">
-            02 / QUYỀN LỢI AN TOÀN
+          <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
+            Quyền lợi an toàn
           </p>
           <h2 className="font-display max-w-2xl text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
             An toàn tài khoản là ưu tiên số một.
@@ -703,82 +774,28 @@ export function StoryChapters({
         </div>
       </section>
 
-      {/* CHƯƠNG 03 — LỘ TRÌNH 5 BƯỚC CÓ SÂN KHẤU MINH HỌA ĐỒNG BỘ */}
+      {/* LỘ TRÌNH 5 BƯỚC CÓ SÂN KHẤU MINH HỌA ĐỒNG BỘ (KHÔNG THANH SỐ) */}
       <section id="cach-lam" className="scroll-mt-20 pt-24 sm:pt-32 lg:pt-36">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="min-w-0 lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
-            <p className="font-mono-num text-xs tracking-[0.18em] text-[var(--accent)]">
-              03 / CÁCH LÀM
+            <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
+              Cách làm
             </p>
             <h2 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
               Năm bước, gọn trong vài phút.
             </h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--fg-muted)]">
-              Chọn gói, nhập tài khoản nhận, quét mã VietQR Techcombank và xác
-              nhận ngay trên trang.
+              Chọn gói, nhập tài khoản nhận, quét mã VietQR Techcombank và hệ
+              thống tự xác nhận giao dịch qua SePay.
             </p>
 
-            {/* Live Synchronized Visual Stage morphing per active step */}
             <StepStageVisual activeStep={activeStep} />
-
-            {/* Vertical Progress Indicator (01 - 05) */}
-            <div className="mt-6 hidden lg:flex items-stretch gap-4">
-              <div
-                aria-hidden="true"
-                className="relative my-2 w-[2px] overflow-hidden rounded-full bg-[var(--border)]"
-              >
-                <div
-                  className="absolute inset-0 origin-top rounded-full bg-[var(--accent)] transition-transform duration-300"
-                  style={{
-                    transform: `scaleY(${Math.max(0.12, progressRatio).toFixed(3)})`,
-                  }}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                {STEPS.map((s) => {
-                  const reached = s.step <= activeStep;
-                  const current = s.step === activeStep;
-                  return (
-                    <a
-                      key={s.step}
-                      href={`#buoc-${s.step}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setActiveStep(s.step);
-                        scrollTo(`#buoc-${s.step}`);
-                      }}
-                      className="flex min-h-[34px] items-center gap-3 text-left focus-visible:rounded-md"
-                    >
-                      <span
-                        className={`font-mono-num text-xs font-semibold transition-colors duration-200 ${
-                          current
-                            ? "text-[var(--accent)]"
-                            : reached
-                              ? "text-[var(--fg)]"
-                              : "text-[var(--fg-subtle)]"
-                        }`}
-                      >
-                        {String(s.step).padStart(2, "0")}
-                      </span>
-                      <span
-                        className={`text-sm transition-colors duration-200 ${
-                          current
-                            ? "font-medium text-[var(--fg)]"
-                            : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                        }`}
-                      >
-                        {s.title}
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
           </div>
 
           <ol className="flex min-w-0 flex-col gap-4 lg:col-span-7">
             {STEPS.map((item, idx) => {
               const isCurrent = activeStep === item.step;
+              const StepIcon = STEP_ICONS[idx] ?? CrownSimple;
               return (
                 <motion.li
                   key={item.step}
@@ -795,18 +812,19 @@ export function StoryChapters({
                   className={isCurrent ? "double-bezel-gold" : "double-bezel"}
                 >
                   <div
-                    className={`double-bezel-core flex items-start gap-5 p-6 sm:p-7 transition-colors duration-300 ${
+                    className={`double-bezel-core flex items-start gap-4 sm:gap-5 p-6 sm:p-7 transition-colors duration-300 ${
                       isCurrent ? "bg-[var(--surface-raised)]" : ""
                     }`}
                   >
                     <span
-                      className={`font-mono-num shrink-0 text-2xl sm:text-3xl font-bold leading-none transition-colors duration-300 ${
+                      aria-hidden="true"
+                      className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border transition-colors duration-300 ${
                         isCurrent
-                          ? "text-[var(--accent)]"
-                          : "text-[var(--fg-subtle)]"
+                          ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                          : "border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]"
                       }`}
                     >
-                      {String(item.step).padStart(2, "0")}
+                      <StepIcon size={20} weight="duotone" />
                     </span>
                     <div className="min-w-0">
                       <h3 className="font-display text-lg sm:text-xl font-bold tracking-[-0.015em] text-[var(--fg)]">
@@ -824,12 +842,12 @@ export function StoryChapters({
         </div>
       </section>
 
-      {/* CHƯƠNG 04 — BẢNG GIÁ 4 GÓI & LIQUID TABS */}
+      {/* BẢNG GIÁ 4 GÓI & LIQUID TABS */}
       <section id="bang-gia" className="scroll-mt-20 pt-24 sm:pt-32 lg:pt-36">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="font-mono-num text-xs tracking-[0.18em] text-[var(--accent)]">
-              04 / BẢNG GIÁ
+            <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
+              Bảng giá
             </p>
             <h2 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
               Bốn gói rõ giá, không phí ẩn.
@@ -839,7 +857,7 @@ export function StoryChapters({
           <div
             role="tablist"
             aria-label="Lọc gói sản phẩm"
-            className="inline-flex w-fit max-w-full items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1"
+            className="inline-flex w-fit max-w-full shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1"
           >
             {FILTER_TABS.map((tab) => {
               const isSelected = activeFilter === tab.id;
@@ -850,7 +868,7 @@ export function StoryChapters({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setActiveFilter(tab.id)}
-                  className={`relative min-h-[44px] rounded-full px-4 sm:px-5 text-sm font-medium transition-colors duration-200 cursor-pointer ${
+                  className={`relative min-h-[44px] whitespace-nowrap rounded-full px-4 sm:px-5 text-sm font-medium transition-colors duration-200 cursor-pointer ${
                     isSelected
                       ? "text-[var(--accent-fg)]"
                       : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
@@ -903,57 +921,58 @@ export function StoryChapters({
         )}
       </section>
 
-      {/* CHƯƠNG 05 — ĐÁNH GIÁ & CAM KẾT */}
+      {/* 15 PHẢN HỒI GEN Z — DUAL-ROW OPPOSING INFINITE MARQUEE */}
       <section id="danh-gia" className="scroll-mt-20 pt-24 sm:pt-32 lg:pt-36">
-        <div className="mb-8 sm:mb-10">
-          <p className="font-mono-num text-xs tracking-[0.18em] text-[var(--accent)]">
-            05 / PHẢN HỒI
+        <div className="mb-8 sm:mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
+              Phản hồi thực tế
+            </p>
+            <h2 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
+              Khách đã nâng cấp nói gì.
+            </h2>
+          </div>
+          <p className="text-sm text-[var(--fg-muted)]">
+            Di chuột vào thẻ để dừng đọc từng phản hồi.
           </p>
-          <h2 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
-            Khách đã nâng cấp nói gì.
-          </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {REVIEWS.map((review, idx) => {
-            const isSpotifyReview = review.packageName
-              .toLowerCase()
-              .includes("spotify");
-            return (
-              <motion.figure
-                key={review.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                whileHover={{ y: -4 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.5,
-                  delay: idx * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="double-bezel"
+        <div className="marquee-mask space-y-4 overflow-hidden py-1">
+          {/* Row 1: Glides Left */}
+          <div className="marquee-track-slow gap-4">
+            {[0, 1].map((dup) => (
+              <div
+                key={`row-a-${dup}`}
+                aria-hidden={dup === 1}
+                className="flex shrink-0 items-stretch gap-4 pr-4"
               >
-                <div className="double-bezel-core flex h-full flex-col justify-between p-6 sm:p-7">
-                  <blockquote className="text-[15px] leading-relaxed text-[var(--fg)]/90">
-                    &ldquo;{review.content}&rdquo;
-                  </blockquote>
-                  <figcaption className="mt-6 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
-                    <span className="font-display text-sm font-bold text-[var(--fg)]">
-                      {review.author}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] text-[var(--fg-muted)]">
-                      {isSpotifyReview ? (
-                        <SpotifyLogoMark size={16} />
-                      ) : (
-                        <LocketLogoMark size={16} />
-                      )}
-                      <span>{review.packageName}</span>
-                    </span>
-                  </figcaption>
-                </div>
-              </motion.figure>
-            );
-          })}
+                {reviewRowA.map((review) => (
+                  <ReviewMarqueeCard
+                    key={`a-${dup}-${review.id}`}
+                    review={review}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+
+          {/* Row 2: Glides Right (Opposing Motion) */}
+          <div className="marquee-track-reverse gap-4">
+            {[0, 1].map((dup) => (
+              <div
+                key={`row-b-${dup}`}
+                aria-hidden={dup === 1}
+                className="flex shrink-0 items-stretch gap-4 pr-4"
+              >
+                {reviewRowB.map((review) => (
+                  <ReviewMarqueeCard
+                    key={`b-${dup}-${review.id}`}
+                    review={review}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
 
         <div
@@ -984,6 +1003,9 @@ export function StoryChapters({
           </div>
         </div>
       </section>
+
+      {/* HỎI ĐÁP NHANH (FAQ ACCORDION) */}
+      <FaqAccordion />
     </main>
   );
 }

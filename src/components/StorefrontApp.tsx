@@ -227,6 +227,7 @@ function StorefrontContent() {
       account: orderSnapshot.account,
       contact: orderSnapshot.contact,
       status: "paid",
+      orderCode: activeOrder?.orderId,
     };
 
     setConfirming(true);
@@ -261,7 +262,28 @@ function StorefrontContent() {
     } finally {
       setConfirming(false);
     }
-  }, [orderSnapshot]);
+  }, [orderSnapshot, activeOrder?.orderId]);
+
+  const handleAutoPaid = useCallback(() => {
+    setPaidSuccess(true);
+    setCart([]);
+    emitGoldSparks(undefined, undefined, "gold");
+    showToast("Đã nhận thanh toán tự động qua SePay");
+
+    if (orderSnapshot) {
+      fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: orderSnapshot.items,
+          account: orderSnapshot.account,
+          contact: orderSnapshot.contact,
+          status: "paid",
+          orderCode: activeOrder?.orderId,
+        } satisfies OrderPayload),
+      }).catch(() => {});
+    }
+  }, [orderSnapshot, activeOrder?.orderId, showToast]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
@@ -302,6 +324,7 @@ function StorefrontContent() {
         confirmError={confirmError}
         paidSuccess={paidSuccess}
         onConfirmPaid={handleConfirmPaid}
+        onAutoPaid={handleAutoPaid}
         onClose={() => setPaymentModalOpen(false)}
         onCopyFeedback={showToast}
       />

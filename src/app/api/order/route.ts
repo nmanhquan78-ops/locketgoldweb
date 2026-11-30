@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import {
+  SEPAY_WORKER_URL,
   buildVietQRUrl,
   formatVND,
   sanitizeTransferNote,
@@ -221,10 +222,46 @@ function buildTelegramMessage(
   ].join("\n");
 }
 
-function generateOrderId(): string {
-  const timestamp = Date.now().toString(36).toUpperCase();
-  const suffix = crypto.randomBytes(2).toString("hex").toUpperCase();
-  return `LG-${timestamp}-${suffix}`;
+function generateOrderCode(): string {
+  const suffix = crypto.randomBytes(3).toString("hex").toUpperCase();
+  return `LG${suffix}`;
+}
+
+function buildCombinedTransferNote(orderCode: string, contact: string): string {
+  const cleanContact = sanitizeTransferNote(contact);
+  if (!cleanContact) return orderCode;
+  const combined = `${orderCode} ${cleanContact}`;
+  return combined.slice(0, 25).trim();
+}
+
+async function registerOrderOnSepayWorker(
+  orderCode: string,
+  order: ValidatedOrder
+): Promise<boolean> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5_000);
+  try {
+    const params = new URLSearchParams({
+      action: "create",
+      orderCode,
+      amount: String(order.totalPrice),
+      account: order.account,
+      contact: order.contact,
+      items: order.items
+        .map(({ product, qty }) => `${product.name} x${qty}`)
+        .join(", "),
+    });
+    const res = await fetch(`${SEPAY_WORKER_URL}/?${params.toString()}`, {
+      method: "GET",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 async function sendTelegramNotification(
@@ -315,10 +352,24 @@ export async function POST(
   }
 
   const order = validation.data;
-  const orderId = generateOrderId();
-  const transferNote = sanitizeTransferNote(order.contact);
+  const rawExistingCode =
+    body && typeof body === "object" && !Array.isArray(body)
+      ? (body as Record<string, unknown>).orderCode
+      : undefined;
+  const existingCode =
+    typeof rawExistingCode === "string" &&
+    /^LG[A-Z0-9]{4,14}$/.test(rawExistingCode.trim())
+      ? rawExistingCode.trim()
+      : null;
+
+  const orderId = existingCode ?? generateOrderCode();
+  const transferNote = buildCombinedTransferNote(orderId, order.contact);
   const qrUrl = buildVietQRUrl(order.totalPrice, transferNote);
   const telegramMessage = buildTelegramMessage(order, transferNote);
+
+  if (order.status === "pending") {
+    await registerOrderOnSepayWorker(orderId, order);
+  }
 
   const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
