@@ -1023,7 +1023,14 @@ export function StoryChapters({
             </span>
             <div className="min-w-0 space-y-1.5 text-sm leading-relaxed">
               <p className="font-display font-bold text-[var(--fg)]">
-                Lưu ý về YouTube
+                Lưu ý quan trọng
+              </p>
+              <p className="text-[var(--fg-muted)]">
+                <strong className="font-semibold text-[var(--fg)]">
+                  Thiết bị hỗ trợ:
+                </strong>{" "}
+                Các gói Locket Gold và Spotify chỉ hỗ trợ iPhone (iOS), không hỗ
+                trợ Android.
               </p>
               <p className="text-[var(--fg-muted)]">
                 <strong className="font-semibold text-[var(--fg)]">

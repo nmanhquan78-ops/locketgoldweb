@@ -95,8 +95,8 @@ export function LocketCompareCard() {
           </div>
 
           <p className="mt-3.5 text-sm leading-relaxed text-[var(--fg-muted)]">
-            Dùng trực tiếp ứng dụng Locket và Spotify gốc tải từ App Store hoặc
-            Google Play. Không cài file cấu hình lạ hay app bên thứ ba.
+            Dùng trực tiếp ứng dụng Locket và Spotify gốc tải từ App Store trên
+            iPhone (chỉ hỗ trợ iOS, không hỗ trợ Android).
           </p>
         </div>
 
@@ -130,7 +130,7 @@ export function LocketCompareCard() {
                     </p>
                     <p className="font-mono-num text-[11px] text-[var(--fg-muted)]">
                       {isGold
-                        ? "App Store / Google Play gốc"
+                        ? "App Store gốc · Chỉ hỗ trợ iOS"
                         : "Giới hạn tính năng cơ bản"}
                     </p>
                   </div>

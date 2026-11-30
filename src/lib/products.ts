@@ -162,7 +162,7 @@ export const PRODUCTS: readonly Product[] = [
       "Nâng cấp trực tiếp tài khoản Google chính chủ",
       "YouTube Premium chính hãng + YouTube Music",
       "Xem không quảng cáo, tải offline, phát nền",
-      "Dùng mượt trên iOS, Android, TV và máy tính",
+      "Xem mượt trên điện thoại, TV và máy tính",
     ],
   },
 ] as const;
@@ -214,7 +214,7 @@ export const BENEFITS: readonly BenefitItem[] = [
     group: "safety",
     title: "Không tải app thứ 3",
     description:
-      "Dùng trực tiếp ứng dụng Locket và Spotify gốc từ App Store hoặc Google Play, không cài file ngoài.",
+      "Dùng trực tiếp ứng dụng Locket và Spotify gốc từ App Store trên iPhone (chỉ hỗ trợ iOS, không hỗ trợ Android).",
   },
   {
     id: "no-icloud",
@@ -361,7 +361,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "faq-icloud",
     question: "Nâng cấp có cần mật khẩu hay đụng tới iCloud không?",
     answer:
-      "Không. Bạn chỉ cần gửi tên người dùng hoặc link Locket. Tuyệt đối không đăng nhập iCloud lạ, không cài ứng dụng ngoài App Store hay Google Play.",
+      "Không. Bạn chỉ cần gửi tên người dùng hoặc link Locket. Tuyệt đối không đăng nhập iCloud lạ, không cài ứng dụng ngoài App Store.",
   },
   {
     id: "faq-combo",
@@ -383,8 +383,8 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     id: "faq-device",
-    question: "Dùng iPhone hay Android đều nâng cấp được đúng không?",
+    question: "Điện thoại Android có nâng cấp được không?",
     answer:
-      "Đúng. Gói nâng cấp áp dụng trực tiếp trên tài khoản chính chủ của bạn nên dùng mượt trên cả iOS lẫn Android.",
+      "Không. Hiện tại các gói Locket Gold và Spotify chỉ hỗ trợ iPhone (iOS), không hỗ trợ Android. Riêng gói YouTube Premium 45.000đ/tháng nâng cấp trực tiếp trên tài khoản Google chính chủ.",
   },
 ] as const;

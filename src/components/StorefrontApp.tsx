@@ -300,13 +300,7 @@ function StorefrontContent() {
     <div className="min-h-dvh bg-[var(--bg)] text-[var(--fg)]">
       <CursorAura />
       <GoldSparkBurst />
-      <PixelDogCompanion
-        signal={dogSignal}
-        modalOpen={paymentModalOpen}
-        onGuidePricing={() => scrollTo("#bang-gia")}
-        onOpenCart={() => setCartOpen(true)}
-        onNotify={showToast}
-      />
+      <PixelDogCompanion signal={dogSignal} modalOpen={paymentModalOpen} />
       <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
 
       <StoryChapters

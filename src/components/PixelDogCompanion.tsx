@@ -5,12 +5,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  CrownSimple,
+  ChatCircleDots,
+  FacebookLogo,
   MoonStars,
-  ShoppingBag,
-  Sparkle,
   SunHorizon,
+  TiktokLogo,
 } from "@phosphor-icons/react";
+import { CONTACT_CONFIG } from "@/lib/config";
 import {
   DOG_EMOTES,
   DOG_EMOTE_SIZE,
@@ -48,9 +49,6 @@ export interface DogSignal {
 interface PixelDogCompanionProps {
   signal: DogSignal | null;
   modalOpen: boolean;
-  onGuidePricing: () => void;
-  onOpenCart: () => void;
-  onNotify: (msg: string) => void;
 }
 
 const PIXEL_SCALE = 2.15;
@@ -132,9 +130,6 @@ function clamp(v: number, min: number, max: number): number {
 export function PixelDogCompanion({
   signal,
   modalOpen,
-  onGuidePricing,
-  onOpenCart,
-  onNotify,
 }: PixelDogCompanionProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hitboxRef = useRef<HTMLButtonElement | null>(null);
@@ -561,30 +556,12 @@ export function PixelDogCompanion({
     s.emoteUntil = now + 2600;
     emitGoldSparks(s.x, s.y - 22, "gold");
 
-    const anchorX = clamp(s.x, 96, window.innerWidth - 96);
+    const halfW = Math.min(168, Math.floor(window.innerWidth / 2) - 12);
+    const anchorX = clamp(s.x, halfW, window.innerWidth - halfW);
     const anchorY = clamp(s.y - DRAW_H - 14, 78, window.innerHeight - 84);
     setMenuAnchor({ x: anchorX, y: anchorY });
     setMenuOpen((prev) => !prev);
   }, []);
-
-  const handleGuidePricing = useCallback(() => {
-    const s = stateRef.current;
-    setSleeping(false);
-    s.sleeping = false;
-    s.mood = "hop";
-    s.moodElapsed = 0;
-    s.moodDuration = 1.4;
-    s.emote = "sparkle";
-    s.emoteUntil = performance.now() + 2000;
-    setMenuOpen(false);
-    onGuidePricing();
-    onNotify("Cún dẫn bạn tới bảng giá rồi nè");
-  }, [onGuidePricing, onNotify]);
-
-  const handleQuickCart = useCallback(() => {
-    setMenuOpen(false);
-    onOpenCart();
-  }, [onOpenCart]);
 
   const handleToggleSleep = useCallback(() => {
     setMenuOpen(false);
@@ -604,8 +581,8 @@ export function PixelDogCompanion({
         type="button"
         data-dog-ui="true"
         onClick={handlePetDog}
-        aria-label="Vuốt ve chú cún Locket"
-        title="Bấm vuốt ve chú cún"
+        aria-label="Liên hệ qua chú cún Locket"
+        title="Bấm xem Zalo, Facebook, TikTok"
         style={{ width: DRAW_W, height: DRAW_H }}
         className="fixed left-0 top-0 z-40 rounded-full bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
       />
@@ -624,53 +601,47 @@ export function PixelDogCompanion({
             }}
             className="fixed z-50 flex -translate-x-1/2 -translate-y-full items-center gap-1 rounded-full border border-[var(--accent-border)] bg-[var(--surface-glass)] p-1.5 backdrop-blur-[16px] shadow-[var(--shadow-gold)]"
           >
-            <button
-              type="button"
-              onClick={handleGuidePricing}
-              aria-label="Dẫn tới bảng giá"
-              title="Dẫn tới bảng giá"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] transition-colors duration-200 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] cursor-pointer"
+            <a
+              href={CONTACT_CONFIG.zaloUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] transition-colors duration-200 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
             >
-              <CrownSimple size={18} weight="fill" />
-            </button>
-            <button
-              type="button"
-              onClick={handleQuickCart}
-              aria-label="Mở giỏ hàng nhanh"
-              title="Giỏ hàng"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.05] text-[var(--fg)] transition-colors duration-200 hover:bg-white/[0.12] hover:text-[var(--accent)] cursor-pointer"
+              <ChatCircleDots size={15} weight="fill" />
+              <span>Zalo</span>
+            </a>
+            <a
+              href={CONTACT_CONFIG.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.06] px-3 text-xs font-semibold text-[var(--fg)] transition-colors duration-200 hover:bg-white/[0.14] hover:text-[var(--accent)]"
             >
-              <ShoppingBag size={18} weight="duotone" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const s = stateRef.current;
-                s.mood = "pounce";
-                s.moodElapsed = 0;
-                s.moodDuration = 1.5;
-                s.emote = "heart";
-                s.emoteUntil = performance.now() + 2000;
-                emitGoldSparks(s.x, s.y - 20, "gold");
-                setMenuOpen(false);
-              }}
-              aria-label="Chơi cùng cún"
-              title="Chơi cùng cún"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.05] text-[var(--accent)] transition-colors duration-200 hover:bg-[var(--accent-soft)] cursor-pointer"
+              <FacebookLogo size={15} weight="fill" />
+              <span>Facebook</span>
+            </a>
+            <a
+              href={CONTACT_CONFIG.tiktokUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.06] px-3 text-xs font-semibold text-[var(--fg)] transition-colors duration-200 hover:bg-white/[0.14] hover:text-[var(--accent)]"
             >
-              <Sparkle size={18} weight="fill" />
-            </button>
+              <TiktokLogo size={15} weight="fill" />
+              <span>TikTok</span>
+            </a>
             <button
               type="button"
               onClick={handleToggleSleep}
               aria-label={sleeping ? "Gọi cún dậy" : "Cho cún ngủ"}
               title={sleeping ? "Gọi cún dậy" : "Cho cún ngủ"}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.05] text-[var(--fg-muted)] transition-colors duration-200 hover:bg-white/[0.12] hover:text-[var(--fg)] cursor-pointer"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-[var(--fg-muted)] transition-colors duration-200 hover:bg-white/[0.12] hover:text-[var(--fg)] cursor-pointer"
             >
               {sleeping ? (
-                <SunHorizon size={18} weight="duotone" />
+                <SunHorizon size={17} weight="duotone" />
               ) : (
-                <MoonStars size={18} weight="duotone" />
+                <MoonStars size={17} weight="duotone" />
               )}
             </button>
           </motion.div>

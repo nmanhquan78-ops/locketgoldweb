@@ -25,7 +25,7 @@ Website bán gói nâng cấp **Locket Gold** và **Spotify Premium** kèm **You
 ## Tính năng chính
 
 - **5 gói rõ giá, không phí ẩn:** Locket Gold 1 Năm (`30.000đ`) & Vĩnh Viễn (`80.000đ`) tặng kèm Spotify Premium + YouTube No-Ad; Spotify Premium 1 Năm (`30.000đ`) & Vĩnh Viễn (`80.000đ`) kèm YouTube No-Ad; và gói **YouTube Premium – 1 Tháng (`45.000đ`)** nâng cấp trực tiếp tài khoản Google chính chủ (chính hãng + YouTube Music), kèm mục lưu ý phân biệt rõ ngay dưới bảng giá.
-- **Chú cún Pixel Shiba tương tác:** Một chú cún pixel duy nhất (`src/components/PixelDogCompanion.tsx`) tự do chạy quanh trang, đánh hơi thẻ gói, phản ứng khi thêm giỏ hàng / thanh toán thành công và hỗ trợ bấm vuốt ve để dẫn thẳng tới bảng giá, mở giỏ hàng hoặc cho cún đi ngủ.
+- **Chú cún Pixel Shiba tương tác:** Một chú cún pixel duy nhất (`src/components/PixelDogCompanion.tsx`) tự do chạy quanh trang, đánh hơi thẻ gói, phản ứng khi thêm giỏ hàng / thanh toán thành công và bấm trực tiếp vào chú cún để mở nhanh liên hệ **Zalo**, **Facebook**, **TikTok**.
 - **Hiệu ứng Obsidian Gold & Aura phản hồi:** Con trỏ ánh kim 2 lớp tự đổi màu vàng Gold / xanh Spotify theo khu vực rê chuột, vòng quỹ đạo Hero, thẻ 3D nghiêng theo chuột, nút CTA hút từ tính nhẹ, chip đặc quyền nổi 3D và 15 phản hồi chạy 2 hàng ngược chiều.
 - **Thanh toán SePay VietQR tự động:** Tạo mã QR chính thức qua `qr.sepay.vn` cho tài khoản **MB Bank**, tự điền số tiền + mã đơn và tự đối soát giao dịch mỗi 4 giây qua `/api/order/status`, có sẵn nút sao chép nhanh STK, số tiền và nội dung chuyển khoản.
 - **Thông báo đơn hàng qua Telegram:** Gửi đủ 2 trạng thái (`KHÁCH TẠO ĐƠN CHỜ CHUYỂN KHOẢN` và `KHÁCH BÁO ĐÃ CHUYỂN KHOẢN`) từ server route `POST /api/order`, không lộ bot token xuống trình duyệt.
