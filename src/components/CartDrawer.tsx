@@ -149,7 +149,7 @@ export function CartDrawer({
                   Giỏ hàng đang trống
                 </p>
                 <p className="mt-2 max-w-[260px] text-sm leading-relaxed text-[var(--fg-muted)]">
-                  Chọn một gói Locket Gold hoặc Spotify Premium để tạo mã VietQR.
+                  Chọn gói Locket Gold, Spotify hoặc YouTube Premium để tạo mã VietQR.
                 </p>
                 <button
                   type="button"
@@ -166,6 +166,7 @@ export function CartDrawer({
                   {items.map((item) => {
                     const catalogItem = getProductById(item.id);
                     const isSpotify = item.category === "spotify";
+                    const isYoutube = item.category === "youtube";
                     return (
                       <li key={item.id} className="py-4">
                         <div className="flex items-start justify-between gap-3">
@@ -176,7 +177,9 @@ export function CartDrawer({
                                 className={`h-2 w-2 shrink-0 rounded-full ${
                                   isSpotify
                                     ? "bg-[var(--spotify)]"
-                                    : "bg-[var(--accent)]"
+                                    : isYoutube
+                                      ? "bg-[var(--youtube)]"
+                                      : "bg-[var(--accent)]"
                                 }`}
                               />
                               <p className="truncate font-display text-sm sm:text-[15px] font-bold text-[var(--fg)]">
@@ -273,7 +276,7 @@ export function CartDrawer({
                         value={account}
                         onChange={(e) => onAccountChange(e.target.value)}
                         disabled={submitting}
-                        placeholder="Username hoặc link Locket / Spotify"
+                        placeholder="Username Locket / Spotify hoặc Gmail"
                         autoComplete="username"
                         className={`min-h-[44px] w-full rounded-[12px] border bg-[var(--surface)] px-3.5 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] transition-[border-color] duration-200 focus:border-[var(--accent)] focus:outline-none ${
                           fieldErrors.account

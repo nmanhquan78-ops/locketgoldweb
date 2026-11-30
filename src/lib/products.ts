@@ -1,4 +1,4 @@
-export type ProductCategory = "locket" | "spotify";
+export type ProductCategory = "locket" | "spotify" | "youtube";
 
 export type OrderStatus = "pending" | "paid";
 
@@ -146,6 +146,23 @@ export const PRODUCTS: readonly Product[] = [
       "Kèm YouTube No-Ad + phát khi tắt màn hình",
       "Kích hoạt nhanh, không cần cung cấp mật khẩu",
       "Hỗ trợ bảo hành trực tiếp qua Zalo",
+    ],
+  },
+  {
+    id: 5,
+    name: "YouTube Premium – 1 Tháng",
+    price: 45000,
+    duration: "1 Tháng",
+    category: "youtube",
+    badge: "Chính hãng",
+    bonusTag: "Nâng cấp thẳng Google chính chủ",
+    description:
+      "Gói YouTube Premium chính hãng nâng cấp trực tiếp trên tài khoản Google của bạn trong 1 tháng, kèm YouTube Music.",
+    features: [
+      "Nâng cấp trực tiếp tài khoản Google chính chủ",
+      "YouTube Premium chính hãng + YouTube Music",
+      "Xem không quảng cáo, tải offline, phát nền",
+      "Dùng mượt trên iOS, Android, TV và máy tính",
     ],
   },
 ] as const;
@@ -348,9 +365,9 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     id: "faq-combo",
-    question: "Mua Locket Gold 30k có thật sự được tặng Spotify và YouTube không?",
+    question: "YouTube tặng kèm khác gì gói YouTube Premium 45k/tháng?",
     answer:
-      "Có. Mua Locket Gold 1 Năm tặng kèm Spotify Premium 1 Năm + YouTube No-Ad; mua gói Vĩnh Viễn tặng kèm Spotify Vĩnh Viễn + YouTube No-Ad.",
+      "YouTube tặng kèm khi mua Locket Gold hoặc Spotify là bản chặn quảng cáo và phát nền. Còn gói 45.000đ/tháng là gói YouTube Premium chính hãng riêng, nâng cấp trực tiếp lên tài khoản Google chính chủ (kèm YouTube Music và dùng trên mọi thiết bị).",
   },
   {
     id: "faq-sepay",

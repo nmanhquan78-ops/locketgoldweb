@@ -23,6 +23,7 @@ import {
   CrownSimple,
   Gift,
   Headphones,
+  Info,
   LockSimpleOpen,
   PaperPlaneTilt,
   Plus,
@@ -63,11 +64,13 @@ const FILTER_TABS: readonly { id: FilterTab; label: string }[] = [
   { id: "all", label: "Tất cả" },
   { id: "locket", label: "Locket Gold" },
   { id: "spotify", label: "Spotify" },
+  { id: "youtube", label: "YouTube" },
 ] as const;
 
 const COMMITMENT_TICKER: readonly string[] = [
   "30.000đ / 1 Năm",
   "80.000đ / Vĩnh Viễn",
+  "YouTube Premium 45.000đ / Tháng",
   "Tặng Spotify Premium",
   "Kèm YouTube No-Ad",
   "Không đụng iCloud",
@@ -231,12 +234,19 @@ function ReviewMarqueeCard({ review }: { review: ReviewItem }) {
 interface ProductCardProps {
   product: Product;
   justAdded: boolean;
+  wide?: boolean;
   onAddToCart: (product: Product) => void;
 }
 
-function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
+function ProductCard({
+  product,
+  justAdded,
+  wide = false,
+  onAddToCart,
+}: ProductCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const isSpotify = product.category === "spotify";
+  const isYoutube = product.category === "youtube";
   const isFeatured = Boolean(product.featured);
 
   const handlePointerMove = useCallback(
@@ -270,14 +280,16 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
       exit={{ opacity: 0, scale: 0.96 }}
       whileHover={{ y: -4 }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      className={isFeatured ? "double-bezel-gold" : "double-bezel"}
+      className={`${isFeatured ? "double-bezel-gold" : "double-bezel"} ${
+        wide ? "md:col-span-2" : ""
+      }`}
       data-dog-poi={isFeatured ? "featured-pack" : undefined}
     >
       <div
         ref={cardRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        data-accent={isSpotify ? "spotify" : "gold"}
+        data-accent={isSpotify ? "spotify" : isYoutube ? "youtube" : "gold"}
         className="spotlight-card double-bezel-core relative flex h-full flex-col justify-between overflow-hidden p-6 sm:p-7"
       >
         {isFeatured && <div aria-hidden="true" className="foil-sweep" />}
@@ -289,20 +301,40 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
           />
         )}
 
+        {isYoutube && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-7 top-0 h-[2px] rounded-b-full bg-[var(--youtube)]"
+          />
+        )}
+
         <div className="relative z-10">
           <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3.5 min-w-0">
+            <div className="flex items-center gap-4 min-w-0">
               <div className="relative shrink-0">
                 {isSpotify ? (
                   <SpotifyLogoMark size={44} />
+                ) : isYoutube ? (
+                  <YouTubeNoAdMark size={44} />
                 ) : (
                   <LocketLogoMark
                     size={44}
                     className="shadow-[0_10px_24px_-8px_rgba(245,196,61,0.55)]"
                   />
                 )}
-                {!isSpotify && (
-                  <span className="absolute -bottom-1 -right-1 rounded-full ring-2 ring-[var(--surface)]">
+                {!isYoutube && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-1 -left-1.5 rounded-[5px] bg-[var(--surface)] p-[1px] ring-2 ring-[var(--surface)]"
+                  >
+                    <YouTubeNoAdMark size={16} />
+                  </span>
+                )}
+                {!isSpotify && !isYoutube && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-1 -right-1.5 rounded-full ring-2 ring-[var(--surface)]"
+                  >
                     <SpotifyLogoMark size={18} />
                   </span>
                 )}
@@ -313,7 +345,11 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
                   <span
                     aria-hidden="true"
                     className={`h-1.5 w-1.5 rounded-full ${
-                      isSpotify ? "bg-[var(--spotify)]" : "bg-[var(--accent)]"
+                      isSpotify
+                        ? "bg-[var(--spotify)]"
+                        : isYoutube
+                          ? "bg-[var(--youtube)]"
+                          : "bg-[var(--accent)]"
                     }`}
                   />
                   <span className="font-mono-num text-[11px] uppercase tracking-[0.14em] text-[var(--fg-muted)]">
@@ -330,6 +366,13 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
               <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent)] px-3 py-1 font-mono-num text-[11px] font-bold text-[var(--accent-fg)]">
                 <CrownSimple size={12} weight="fill" />
                 Phổ biến
+              </span>
+            )}
+
+            {isYoutube && (
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--youtube-border)] bg-[var(--youtube-soft)] px-3 py-1 font-mono-num text-[11px] font-bold text-[var(--fg)]">
+                <ShieldCheck size={12} weight="fill" className="text-[var(--youtube)]" />
+                Chính hãng
               </span>
             )}
           </div>
@@ -353,24 +396,42 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
             className={`mt-5 flex items-center justify-between gap-2.5 rounded-[14px] border px-3.5 py-2.5 text-xs font-medium ${
               isSpotify
                 ? "border-[var(--spotify-border)] bg-[var(--spotify-soft)] text-[var(--fg)]"
-                : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                : isYoutube
+                  ? "border-[var(--youtube-border)] bg-[var(--youtube-soft)] text-[var(--fg)]"
+                  : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
             }`}
           >
             <div className="flex items-center gap-2 min-w-0">
-              <Gift size={15} weight="duotone" className="shrink-0" />
+              {isYoutube ? (
+                <ShieldCheck
+                  size={15}
+                  weight="duotone"
+                  className="shrink-0 text-[var(--youtube)]"
+                />
+              ) : (
+                <Gift size={15} weight="duotone" className="shrink-0" />
+              )}
               <span className="leading-snug">{product.bonusTag}</span>
             </div>
             <YouTubeNoAdMark size={20} className="shrink-0" />
           </div>
 
-          <ul className="mt-5 space-y-2.5 text-sm text-[var(--fg-muted)]">
+          <ul
+            className={`mt-5 text-sm text-[var(--fg-muted)] ${
+              wide
+                ? "grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                : "space-y-2.5"
+            }`}
+          >
             {product.features.map((feat) => (
               <li key={feat} className="flex items-start gap-2.5">
                 <span
                   className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                     isSpotify
                       ? "border-[var(--spotify-border)] text-[var(--spotify)]"
-                      : "border-[var(--accent-border)] text-[var(--accent)]"
+                      : isYoutube
+                        ? "border-[var(--youtube-border)] text-[var(--youtube)]"
+                        : "border-[var(--accent-border)] text-[var(--accent)]"
                   }`}
                 >
                   <Check size={10} weight="bold" />
@@ -883,7 +944,7 @@ export function StoryChapters({
               Bảng giá
             </p>
             <h2 className="font-display mt-3 text-balance text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
-              Bốn gói rõ giá, không phí ẩn.
+              Chọn gói rõ giá, không phí ẩn.
             </h2>
           </div>
 
@@ -945,6 +1006,7 @@ export function StoryChapters({
                 <ProductCard
                   key={product.id}
                   product={product}
+                  wide={activeFilter === "all" && product.category === "youtube"}
                   justAdded={recentlyAddedId === product.id}
                   onAddToCart={onAddToCart}
                 />
@@ -952,6 +1014,32 @@ export function StoryChapters({
             </AnimatePresence>
           </div>
         )}
+
+        {/* Lưu ý phân biệt YouTube tặng kèm vs YouTube Premium chính hãng */}
+        <div className="mt-6 rounded-[20px] border border-[var(--border-strong)] bg-[var(--surface)]/90 px-5 py-4 sm:px-6 sm:py-5">
+          <div className="flex items-start gap-3.5">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[var(--youtube-border)] bg-[var(--youtube-soft)] text-[var(--youtube)]">
+              <Info size={18} weight="duotone" />
+            </span>
+            <div className="min-w-0 space-y-1.5 text-sm leading-relaxed">
+              <p className="font-display font-bold text-[var(--fg)]">
+                Lưu ý về YouTube
+              </p>
+              <p className="text-[var(--fg-muted)]">
+                <strong className="font-semibold text-[var(--fg)]">
+                  YouTube tặng kèm khi mua Locket / Spotify:
+                </strong>{" "}
+                chỉ chặn quảng cáo và phát nền khi tắt màn hình.
+              </p>
+              <p className="text-[var(--fg-muted)]">
+                <strong className="font-semibold text-[var(--fg)]">
+                  Gói YouTube Premium 45.000đ / 1 tháng:
+                </strong>{" "}
+                gói riêng nâng cấp trực tiếp lên tài khoản Google chính chủ (YouTube Premium chính hãng + YouTube Music).
+              </p>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* 15 PHẢN HỒI GEN Z — DUAL-ROW OPPOSING INFINITE MARQUEE */}

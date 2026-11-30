@@ -1,7 +1,6 @@
 "use client";
 
 // SPDX-License-Identifier: MIT
-// Interactive single Pixel Shiba companion adapted from broamstuck-cybr/broamstuck-cybr/docs/pixel-dog.js.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -487,7 +486,6 @@ export function PixelDogCompanion({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, vw, vh);
 
-      // Subtle warm golden ground aura under paws
       const auraGrad = ctx.createRadialGradient(s.x, s.y + 1, 2, s.x, s.y + 1, 34);
       auraGrad.addColorStop(0, "rgba(245, 196, 61, 0.28)");
       auraGrad.addColorStop(0.55, "rgba(245, 196, 61, 0.08)");
@@ -497,7 +495,6 @@ export function PixelDogCompanion({
       ctx.ellipse(s.x, s.y + 1, 32, 11, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Ground contact shadow
       ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
       ctx.beginPath();
       ctx.ellipse(s.x, s.y + 1, 20, 5.5, 0, 0, Math.PI * 2);

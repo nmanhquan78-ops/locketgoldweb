@@ -20,7 +20,7 @@ export function CursorAura() {
 
     let rafId = 0;
     let active = false;
-    let tone: "gold" | "spotify" = "gold";
+    let tone: "gold" | "spotify" | "youtube" = "gold";
     let ox = window.innerWidth * 0.5;
     let oy = window.innerHeight * 0.35;
     let cx = ox;
@@ -28,7 +28,7 @@ export function CursorAura() {
     let tx = ox;
     let ty = oy;
 
-    const applyTone = (next: "gold" | "spotify") => {
+    const applyTone = (next: "gold" | "spotify" | "youtube") => {
       if (tone === next) return;
       tone = next;
       if (next === "spotify") {
@@ -36,6 +36,11 @@ export function CursorAura() {
           "radial-gradient(circle, rgba(29, 185, 84, 0.14) 0%, rgba(29, 185, 84, 0.045) 40%, transparent 72%)";
         core.style.background =
           "radial-gradient(circle, rgba(94, 240, 146, 0.22) 0%, rgba(29, 185, 84, 0.06) 46%, transparent 72%)";
+      } else if (next === "youtube") {
+        outer.style.background =
+          "radial-gradient(circle, rgba(239, 68, 68, 0.14) 0%, rgba(239, 68, 68, 0.04) 40%, transparent 72%)";
+        core.style.background =
+          "radial-gradient(circle, rgba(252, 129, 129, 0.2) 0%, rgba(239, 68, 68, 0.055) 46%, transparent 72%)";
       } else {
         outer.style.background =
           "radial-gradient(circle, rgba(245, 196, 61, 0.13) 0%, rgba(245, 196, 61, 0.04) 40%, transparent 72%)";
@@ -49,7 +54,14 @@ export function CursorAura() {
       ty = e.clientY;
       const target = e.target as HTMLElement | null;
       const accentHost = target?.closest<HTMLElement>("[data-accent]");
-      applyTone(accentHost?.dataset.accent === "spotify" ? "spotify" : "gold");
+      const accentVal = accentHost?.dataset.accent;
+      applyTone(
+        accentVal === "spotify"
+          ? "spotify"
+          : accentVal === "youtube"
+            ? "youtube"
+            : "gold"
+      );
 
       if (!active) {
         active = true;

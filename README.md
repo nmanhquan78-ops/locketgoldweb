@@ -10,7 +10,7 @@ Website bán gói nâng cấp **Locket Gold** và **Spotify Premium** kèm **You
 
 ![Locket Gold Desktop Hero](docs/preview-desktop.png)
 
-### 2. Bảng giá 4 gói & Bộ lọc mượt
+### 2. Bảng giá 5 gói, bộ lọc & lưu ý phân biệt YouTube
 
 ![Locket Gold Pricing](docs/preview-pricing.png)
 
@@ -24,7 +24,7 @@ Website bán gói nâng cấp **Locket Gold** và **Spotify Premium** kèm **You
 
 ## Tính năng chính
 
-- **4 gói rõ giá, không phí ẩn:** Locket Gold 1 Năm (`30.000đ`) & Vĩnh Viễn (`80.000đ`) tặng kèm Spotify Premium + YouTube No-Ad; Spotify Premium 1 Năm (`30.000đ`) & Vĩnh Viễn (`80.000đ`) kèm YouTube No-Ad, quản lý tập trung tại `src/lib/products.ts`.
+- **5 gói rõ giá, không phí ẩn:** Locket Gold 1 Năm (`30.000đ`) & Vĩnh Viễn (`80.000đ`) tặng kèm Spotify Premium + YouTube No-Ad; Spotify Premium 1 Năm (`30.000đ`) & Vĩnh Viễn (`80.000đ`) kèm YouTube No-Ad; và gói **YouTube Premium – 1 Tháng (`45.000đ`)** nâng cấp trực tiếp tài khoản Google chính chủ (chính hãng + YouTube Music), kèm mục lưu ý phân biệt rõ ngay dưới bảng giá.
 - **Chú cún Pixel Shiba tương tác:** Một chú cún pixel duy nhất (`src/components/PixelDogCompanion.tsx`) tự do chạy quanh trang, đánh hơi thẻ gói, phản ứng khi thêm giỏ hàng / thanh toán thành công và hỗ trợ bấm vuốt ve để dẫn thẳng tới bảng giá, mở giỏ hàng hoặc cho cún đi ngủ.
 - **Hiệu ứng Obsidian Gold & Aura phản hồi:** Con trỏ ánh kim 2 lớp tự đổi màu vàng Gold / xanh Spotify theo khu vực rê chuột, vòng quỹ đạo Hero, thẻ 3D nghiêng theo chuột, nút CTA hút từ tính nhẹ, chip đặc quyền nổi 3D và 15 phản hồi chạy 2 hàng ngược chiều.
 - **Thanh toán SePay VietQR tự động:** Tạo mã QR chính thức qua `qr.sepay.vn` cho tài khoản **MB Bank**, tự điền số tiền + mã đơn và tự đối soát giao dịch mỗi 4 giây qua `/api/order/status`, có sẵn nút sao chép nhanh STK, số tiền và nội dung chuyển khoản.
