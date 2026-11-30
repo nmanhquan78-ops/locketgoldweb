@@ -6,8 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   FacebookLogo,
-  MoonStars,
-  SunHorizon,
+  GithubLogo,
   TiktokLogo,
 } from "@phosphor-icons/react";
 import { CONTACT_CONFIG } from "@/lib/config";
@@ -133,7 +132,6 @@ export function PixelDogCompanion({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hitboxRef = useRef<HTMLButtonElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sleeping, setSleeping] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState({ x: 120, y: 120 });
 
   const stateRef = useRef({
@@ -149,33 +147,14 @@ export function PixelDogCompanion({
     emoteUntil: 0,
     pointerX: -999,
     pointerY: -999,
-    sleeping: false,
+    lastActivityAt: 0,
     modalOpen: false,
     lastPoiId: "",
   });
 
   useEffect(() => {
-    stateRef.current.sleeping = sleeping;
-    if (sleeping) {
-      stateRef.current.mood = "nap";
-      stateRef.current.moodElapsed = 0;
-      stateRef.current.moodDuration = 9999;
-      stateRef.current.emote = "zzz";
-      stateRef.current.emoteUntil = performance.now() + 9999999;
-      stateRef.current.tx = window.innerWidth - 58;
-      stateRef.current.ty = window.innerHeight - 44;
-    } else {
-      stateRef.current.mood = "yawnStretch";
-      stateRef.current.moodElapsed = 0;
-      stateRef.current.moodDuration = 1.6;
-      stateRef.current.emote = "sparkle";
-      stateRef.current.emoteUntil = performance.now() + 1800;
-    }
-  }, [sleeping]);
-
-  useEffect(() => {
     stateRef.current.modalOpen = modalOpen;
-    if (modalOpen && !stateRef.current.sleeping) {
+    if (modalOpen) {
       const s = stateRef.current;
       s.tx = clamp(window.innerWidth - 64, 54, window.innerWidth - 54);
       s.ty = clamp(window.innerHeight - 48, 86, window.innerHeight - 36);
@@ -191,10 +170,9 @@ export function PixelDogCompanion({
     if (!signal) return;
     const s = stateRef.current;
     const now = performance.now();
+    s.lastActivityAt = now;
 
     if (signal.type === "cart-add") {
-      setSleeping(false);
-      s.sleeping = false;
       const cartBtn = document.querySelector('[data-dog-poi="cart-btn"]');
       if (cartBtn) {
         const r = cartBtn.getBoundingClientRect();
@@ -211,8 +189,6 @@ export function PixelDogCompanion({
       s.emoteUntil = now + 2800;
       emitGoldSparks(s.x, s.y - 16, "gold");
     } else if (signal.type === "paid-success") {
-      setSleeping(false);
-      s.sleeping = false;
       s.mood = "bellyRoll";
       s.moodElapsed = 0;
       s.moodDuration = 3.4;
@@ -220,13 +196,11 @@ export function PixelDogCompanion({
       s.emoteUntil = now + 3800;
       emitGoldSparks(s.x, s.y - 18, "gold");
     } else if (signal.type === "perk-click") {
-      if (!s.sleeping) {
-        s.mood = "hop";
-        s.moodElapsed = 0;
-        s.moodDuration = 1.1;
-        s.emote = "sparkle";
-        s.emoteUntil = now + 1500;
-      }
+      s.mood = "hop";
+      s.moodElapsed = 0;
+      s.moodDuration = 1.1;
+      s.emote = "sparkle";
+      s.emoteUntil = now + 1500;
     }
   }, [signal]);
 
@@ -324,15 +298,6 @@ export function PixelDogCompanion({
     };
 
     const pickNextBehavior = (now: number) => {
-      if (s.sleeping) {
-        s.mood = "nap";
-        s.moodElapsed = 0;
-        s.moodDuration = 9999;
-        s.emote = "zzz";
-        s.emoteUntil = now + 9999999;
-        return;
-      }
-
       if (s.modalOpen) {
         const cornerX = clamp(vw - 64, 54, vw - 54);
         const cornerY = clamp(vh - 48, 96, vh - 36);
@@ -349,6 +314,15 @@ export function PixelDogCompanion({
           s.emote = "sparkle";
           s.emoteUntil = now + 1800;
         }
+        return;
+      }
+
+      if (s.lastActivityAt > 0 && now - s.lastActivityAt > 18000 && s.mood !== "nap") {
+        s.mood = "nap";
+        s.moodElapsed = 0;
+        s.moodDuration = 8.5;
+        s.emote = "zzz";
+        s.emoteUntil = now + 8000;
         return;
       }
 
@@ -381,7 +355,7 @@ export function PixelDogCompanion({
           { mood: "yawnStretch", dur: 2.1 },
           { mood: "bow", dur: 1.6, emote: "sparkle" },
           { mood: "sneeze", dur: 1.2, emote: "alert" },
-          { mood: "nap", dur: 4.5, emote: "zzz" },
+          { mood: "nap", dur: 5.5, emote: "zzz" },
         ];
         const chosen = idlePool[Math.floor(Math.random() * idlePool.length)];
         s.mood = chosen.mood;
@@ -389,7 +363,7 @@ export function PixelDogCompanion({
         s.moodDuration = chosen.dur;
         if (chosen.emote) {
           s.emote = chosen.emote;
-          s.emoteUntil = now + Math.min(2600, chosen.dur * 1000);
+          s.emoteUntil = now + Math.min(4800, chosen.dur * 1000);
         }
       }
     };
@@ -397,7 +371,8 @@ export function PixelDogCompanion({
     const onPointerMove = (e: PointerEvent) => {
       s.pointerX = e.clientX;
       s.pointerY = e.clientY;
-      if (s.sleeping || s.modalOpen || reducedMotion) return;
+      s.lastActivityAt = performance.now();
+      if (s.modalOpen || reducedMotion) return;
 
       const dist = Math.hypot(e.clientX - s.x, e.clientY - s.y);
       if (dist < 130 && dist > 34 && s.mood !== "bellyRoll" && s.mood !== "hop") {
@@ -452,16 +427,6 @@ export function PixelDogCompanion({
               s.emoteUntil = now + 1600;
             }
           }
-        } else if (s.sleeping) {
-          const cornerX = clamp(vw - 58, 48, vw - 48);
-          const cornerY = clamp(vh - 44, 88, vh - 36);
-          const dist = Math.hypot(cornerX - s.x, cornerY - s.y);
-          if (dist > 10) {
-            s.facingRight = cornerX >= s.x;
-            const step = Math.min(dist, 125 * dt);
-            s.x += ((cornerX - s.x) / dist) * step;
-            s.y += ((cornerY - s.y) / dist) * step;
-          }
         }
 
         if (s.moodElapsed >= s.moodDuration) {
@@ -494,10 +459,7 @@ export function PixelDogCompanion({
       ctx.ellipse(s.x, s.y + 1, 20, 5.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      const frameName = getFrameForMood(
-        s.sleeping && Math.hypot(vw - 58 - s.x, vh - 44 - s.y) > 10 ? "trot" : s.mood,
-        s.moodElapsed
-      );
+      const frameName = getFrameForMood(s.mood, s.moodElapsed);
       const sprite = s.facingRight
         ? spriteRight[frameName]
         : spriteLeft[frameName];
@@ -544,10 +506,7 @@ export function PixelDogCompanion({
   const handlePetDog = useCallback(() => {
     const s = stateRef.current;
     const now = performance.now();
-    if (s.sleeping) {
-      setSleeping(false);
-      s.sleeping = false;
-    }
+    s.lastActivityAt = now;
     s.mood = "bellyRoll";
     s.moodElapsed = 0;
     s.moodDuration = 2.4;
@@ -560,11 +519,6 @@ export function PixelDogCompanion({
     const anchorY = clamp(s.y - DRAW_H - 14, 78, window.innerHeight - 84);
     setMenuAnchor({ x: anchorX, y: anchorY });
     setMenuOpen((prev) => !prev);
-  }, []);
-
-  const handleToggleSleep = useCallback(() => {
-    setMenuOpen(false);
-    setSleeping((prev) => !prev);
   }, []);
 
   return (
@@ -581,7 +535,7 @@ export function PixelDogCompanion({
         data-dog-ui="true"
         onClick={handlePetDog}
         aria-label="Liên hệ qua chú cún Locket"
-        title="Zalo · Facebook · TikTok"
+        title="Zalo · Facebook · TikTok · GitHub"
         style={{ width: DRAW_W, height: DRAW_H }}
         className="fixed left-0 top-0 z-40 rounded-full bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
       />
@@ -655,19 +609,17 @@ export function PixelDogCompanion({
             >
               <TiktokLogo size={19} weight="fill" />
             </a>
-            <button
-              type="button"
-              onClick={handleToggleSleep}
-              aria-label={sleeping ? "Gọi cún dậy" : "Cho cún ngủ"}
-              title={sleeping ? "Gọi cún dậy" : "Cho cún ngủ"}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-[var(--fg-muted)] transition-colors duration-200 hover:bg-white/[0.12] hover:text-[var(--fg)] cursor-pointer"
+            <a
+              href={CONTACT_CONFIG.githubCreditUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              title="GitHub"
+              onClick={() => setMenuOpen(false)}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[var(--fg)] transition-colors duration-200 hover:bg-white/[0.14] hover:text-[var(--accent)]"
             >
-              {sleeping ? (
-                <SunHorizon size={18} weight="duotone" />
-              ) : (
-                <MoonStars size={18} weight="duotone" />
-              )}
-            </button>
+              <GithubLogo size={19} weight="fill" />
+            </a>
           </motion.div>
         )}
       </AnimatePresence>
