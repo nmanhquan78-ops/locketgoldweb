@@ -932,7 +932,7 @@ export function StoryChapters({
               Khách đã nâng cấp nói gì.
             </h2>
           </div>
-          <p className="text-sm text-[var(--fg-muted)]">
+          <p className="hidden md:block text-sm text-[var(--fg-muted)]">
             Di chuột vào thẻ để dừng đọc từng phản hồi.
           </p>
         </div>

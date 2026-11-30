@@ -82,7 +82,6 @@ export function PaymentModal({
           onAutoPaid();
         }
       } catch {
-        // Silent retry on next polling cycle
       }
     };
 

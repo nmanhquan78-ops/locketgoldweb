@@ -96,7 +96,7 @@ export function InteractivePerkChips() {
               aria-selected={pressed}
               data-pressed={pressed}
               onClick={() => setSelectedId(chip.id)}
-              className={`tactile-chip inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 text-xs sm:text-[13px] font-medium cursor-pointer ${
+              className={`tactile-chip inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-xs sm:text-[13px] font-medium cursor-pointer ${
                 pressed
                   ? isGreen
                     ? "border-[var(--spotify-border)] bg-[var(--spotify-soft)] text-[var(--fg)]"

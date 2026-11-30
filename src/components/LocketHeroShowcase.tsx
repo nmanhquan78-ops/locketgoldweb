@@ -409,13 +409,15 @@ export function LocketHeroShowcase() {
                       </span>
                     </div>
 
-                    <div className="absolute inset-x-3 top-3 flex items-center justify-between">
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                        <span>{current.sender}</span>
-                        <span className="text-white/55">· {current.time}</span>
+                    <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                      <div className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/50 px-2.5 py-1 text-[10px] sm:text-[11px] font-medium text-white backdrop-blur-md">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                        <span className="truncate">{current.sender}</span>
+                        <span className="hidden sm:inline text-white/55">
+                          · {current.time}
+                        </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-2 py-0.5 font-mono-num text-[9px] font-bold uppercase tracking-[0.08em] text-[var(--accent-fg)]">
+                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent)] px-2 py-0.5 font-mono-num text-[9px] font-bold uppercase tracking-[0.08em] text-[var(--accent-fg)]">
                         <CrownSimple size={10} weight="fill" />
                         Gold
                       </span>

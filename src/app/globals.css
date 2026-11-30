@@ -251,7 +251,6 @@ body {
 }
 
 .shimmer-box {
-  position: relative;
   overflow: hidden;
   background: var(--surface-raised);
 }
