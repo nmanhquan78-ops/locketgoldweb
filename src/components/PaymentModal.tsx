@@ -342,8 +342,8 @@ export function PaymentModal({
                       />
                     )}
                   </div>
-                  <p className="mt-3 text-center text-xs text-[var(--fg-subtle)]">
-                    Quét bằng ứng dụng ngân hàng để tự điền số tiền và nội dung.
+                  <p className="mt-3 text-center text-xs text-[var(--fg-muted)]">
+                    Quét bằng app ngân hàng để tự điền số tiền và nội dung.
                   </p>
                 </div>
 
@@ -351,17 +351,19 @@ export function PaymentModal({
                 <div className="flex flex-col justify-between md:col-span-7">
                   <dl className="divide-y divide-[var(--border)] rounded-[16px] border border-[var(--border)] bg-[var(--bg)] px-4">
                     <div className="flex items-center justify-between gap-3 py-3">
-                      <dt className="text-xs text-[var(--fg-muted)]">
+                      <dt className="whitespace-nowrap text-xs text-[var(--fg-muted)]">
                         Ngân hàng
                       </dt>
-                      <dd className="text-sm font-semibold text-[var(--fg)]">
+                      <dd className="whitespace-nowrap text-sm font-semibold text-[var(--fg)]">
                         {BANK_CONFIG.BANK_LABEL}
                       </dd>
                     </div>
 
                     <div className="flex items-center justify-between gap-3 py-3">
-                      <dt className="text-xs text-[var(--fg-muted)]">Chủ TK</dt>
-                      <dd className="text-sm font-semibold text-[var(--fg)]">
+                      <dt className="whitespace-nowrap text-xs text-[var(--fg-muted)]">
+                        Chủ TK
+                      </dt>
+                      <dd className="whitespace-nowrap text-sm font-semibold text-[var(--fg)]">
                         {BANK_CONFIG.ACCOUNT_NAME}
                       </dd>
                     </div>

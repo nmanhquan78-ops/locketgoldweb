@@ -139,7 +139,7 @@ body {
 
 .gold-rim {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   isolation: isolate;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -549,13 +549,49 @@ body {
   box-shadow: 0 1px 0 0 #b8840e, 0 6px 18px -8px rgba(245, 196, 61, 0.4);
 }
 
+/* Crisp nearest-neighbor scaling for Pixel Shiba companion */
+.pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Orbital Halo Ring (adapted from PinUI blocx/orbit-hero) */
+@keyframes orbitSpinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.orbit-halo-ring {
+  animation: orbitSpinSlow 26s linear infinite;
+}
+
+/* Golden Horizon Beam (adapted from GetLayers golden-horizon-beams) */
+@keyframes horizonSweep {
+  0%,
+  100% {
+    transform: translate3d(-3%, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.06);
+    opacity: 0.72;
+  }
+}
+
+.horizon-beam {
+  animation: horizonSweep 12s var(--ease-io) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .eq-bars > span,
   .foil-sweep,
   .qr-scan-beam,
   .gold-ripple,
   .conic-beam,
-  .aurora-ribbon {
+  .aurora-ribbon,
+  .orbit-halo-ring,
+  .horizon-beam {
     animation: none;
   }
 

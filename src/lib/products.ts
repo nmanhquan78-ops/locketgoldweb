@@ -163,31 +163,31 @@ export const STEPS: readonly UpgradeStep[] = [
     step: 1,
     title: "Chọn gói phù hợp",
     description:
-      "Chọn gói Locket Gold hoặc Spotify Premium theo thời hạn 1 năm hay vĩnh viễn và thêm vào đơn.",
+      "Chọn Locket Gold hoặc Spotify Premium (1 năm / vĩnh viễn) rồi thêm vào giỏ.",
   },
   {
     step: 2,
     title: "Nhập thông tin nhận gói",
     description:
-      "Điền username hoặc link tài khoản cần nâng cấp kèm SĐT Zalo / link Facebook để nhận hỗ trợ.",
+      "Điền username hoặc link tài khoản cần nâng cấp cùng SĐT Zalo / link Facebook.",
   },
   {
     step: 3,
     title: "Quét mã VietQR thanh toán",
     description:
-      "Mở ứng dụng ngân hàng quét mã QR đã điền sẵn số tiền và nội dung chuyển khoản.",
+      "Mở app ngân hàng quét mã QR đã điền sẵn số tiền và nội dung chuyển khoản.",
   },
   {
     step: 4,
     title: "Tự động xác nhận SePay",
     description:
-      "Hệ thống tự đối soát giao dịch qua SePay trong vài giây hoặc bấm xác nhận để báo đơn ngay sang Telegram.",
+      "SePay tự đối soát trong vài giây hoặc bấm xác nhận để báo đơn ngay về Telegram.",
   },
   {
     step: 5,
-    title: "Kích hoạt trực tiếp 5–15 phút",
+    title: "Kích hoạt trong 5–15 phút",
     description:
-      "Nhắn tin hoặc chờ phản hồi qua Zalo để hoàn tất nâng cấp ngay trên máy, không cần gửi mật khẩu.",
+      "Hoàn tất nâng cấp thẳng trên máy chính chủ qua Zalo, không hỏi mật khẩu.",
   },
 ] as const;
 

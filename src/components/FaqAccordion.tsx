@@ -15,12 +15,11 @@ export function FaqAccordion() {
           <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
             Hỏi đáp nhanh
           </p>
-          <h2 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,3rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
-            Thắc mắc thường gặp trước khi chốt gói.
+          <h2 className="font-display mt-3 text-balance text-[clamp(1.85rem,3.6vw,3rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
+            Thắc mắc thường gặp.
           </h2>
           <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--fg-muted)]">
-            Mọi thắc mắc về iCloud, quà tặng kèm hay xác nhận chuyển khoản tự
-            động đều được giải đáp gọn ngay tại đây.
+            Giải đáp nhanh về iCloud, quà tặng kèm và đối soát tự động SePay.
           </p>
         </div>
 

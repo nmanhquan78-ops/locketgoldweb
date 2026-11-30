@@ -1,50 +1,56 @@
-# Locket Gold
+# Locket Gold — LocketChill
 
-Website bán gói nâng cấp Locket Gold và Spotify Premium kèm YouTube không quảng cáo, tích hợp tạo mã SePay VietQR MB Bank tự động và gửi thông báo đơn hàng trực tiếp qua Telegram Bot API.
+Website bán gói nâng cấp **Locket Gold** và **Spotify Premium** kèm **YouTube No-Ad**, thiết kế theo hệ màu **Obsidian Gold**, tích hợp **SePay VietQR (MB Bank)** tự động kiểm tra giao dịch mỗi 4 giây, thông báo đơn hàng qua **Telegram Bot API** và chú cún **Pixel Shiba** tương tác trực tiếp trên trang.
+
+**Trang chạy thực tế:** https://locketgold-vn.vercel.app
 
 ## Ảnh minh họa
 
-### Giao diện trang chủ & thẻ 3D (Desktop)
+### 1. Trang chủ, iPhone Locket Widget 3D & Chú cún Pixel Shiba
 
 ![Locket Gold Desktop Hero](docs/preview-desktop.png)
 
-### Bảng giá & bộ lọc gói
+### 2. Bảng giá 4 gói & Bộ lọc mượt
 
 ![Locket Gold Pricing](docs/preview-pricing.png)
 
-### Thanh toán SePay VietQR MB Bank
+### 3. Thanh toán SePay VietQR MB Bank tự động
 
 ![Locket Gold VietQR Checkout](docs/preview-vietqr.png)
 
-### Giao diện di động (390px)
+### 4. Giao diện di động (390px)
 
 ![Locket Gold Mobile](docs/preview-mobile.png)
 
 ## Tính năng chính
 
-- Danh mục 4 gói rõ giá (Locket Gold 1 Năm / Vĩnh Viễn tặng Spotify Premium + YouTube No-Ad; Spotify Premium 1 Năm / Vĩnh Viễn + YouTube No-Ad) quản lý tập trung tại `src/lib/products.ts`.
-- Giao diện Obsidian Gold kể chuyện theo 6 chương với cuộn mượt Lenis, thanh tiến trình đọc, thẻ thành viên 3D nghiêng theo con trỏ chuột và hiệu ứng viền spotlight.
-- Tự động tôn trọng thiết lập `prefers-reduced-motion` của hệ điều hành và tối ưu hiển thị trên cả desktop, tablet và mobile (`390px`).
-- Giỏ hàng dạng ngăn kéo trượt kèm form đặt hàng rút gọn, tự kiểm tra dữ liệu và tính lại tổng tiền phía server tại `POST /api/order`.
-- Sinh mã SePay VietQR MB Bank theo tổng tiền và nội dung chuyển khoản chuẩn hóa, tự động kiểm tra giao dịch mỗi 4 giây qua SePay Worker, kèm nút sao chép nhanh STK, số tiền và nội dung CK.
-- Gửi 2 trạng thái đơn hàng (`KHÁCH TẠO ĐƠN CHỜ CHUYỂN KHOẢN` và `KHÁCH BÁO ĐÃ CHUYỂN KHOẢN`) về Telegram qua server route, không lộ token bot xuống trình duyệt.
+- **4 gói rõ giá, không phí ẩn:** Locket Gold 1 Năm (`30.000đ`) & Vĩnh Viễn (`80.000đ`) tặng kèm Spotify Premium + YouTube No-Ad; Spotify Premium 1 Năm (`30.000đ`) & Vĩnh Viễn (`80.000đ`) kèm YouTube No-Ad, quản lý tập trung tại `src/lib/products.ts`.
+- **Chú cún Pixel Shiba tương tác:** Một chú cún pixel duy nhất (`src/components/PixelDogCompanion.tsx`) tự do chạy quanh trang, đánh hơi thẻ gói, phản ứng khi thêm giỏ hàng / thanh toán thành công và hỗ trợ bấm vuốt ve để dẫn thẳng tới bảng giá, mở giỏ hàng hoặc cho cún đi ngủ.
+- **Hiệu ứng Obsidian Gold & Aura phản hồi:** Con trỏ ánh kim 2 lớp tự đổi màu vàng Gold / xanh Spotify theo khu vực rê chuột, vòng quỹ đạo Hero, thẻ 3D nghiêng theo chuột, nút CTA hút từ tính nhẹ, chip đặc quyền nổi 3D và 15 phản hồi chạy 2 hàng ngược chiều.
+- **Thanh toán SePay VietQR tự động:** Tạo mã QR chính thức qua `qr.sepay.vn` cho tài khoản **MB Bank**, tự điền số tiền + mã đơn và tự đối soát giao dịch mỗi 4 giây qua `/api/order/status`, có sẵn nút sao chép nhanh STK, số tiền và nội dung chuyển khoản.
+- **Thông báo đơn hàng qua Telegram:** Gửi đủ 2 trạng thái (`KHÁCH TẠO ĐƠN CHỜ CHUYỂN KHOẢN` và `KHÁCH BÁO ĐÃ CHUYỂN KHOẢN`) từ server route `POST /api/order`, không lộ bot token xuống trình duyệt.
+- **Tối ưu đa thiết bị:** Tôn trọng `prefers-reduced-motion`, không tràn ngang trên desktop (`1440px`), tablet (`768px`) và mobile (`390px`).
 
-## Yêu cầu môi trường
+## Cấu trúc thư mục chính
 
-- Node.js 20 trở lên
-- npm 10 trở lên
-- Telegram Bot Token (tạo từ BotFather) và Chat ID nhận thông báo
+- `src/components/StoryChapters.tsx` — Luồng kể chuyện toàn trang, bảng giá, quy trình 5 bước và 15 đánh giá.
+- `src/components/LocketHeroShowcase.tsx` — Khung iPhone 3D với Locket Widget đổi tự động và thanh ứng dụng phóng to.
+- `src/components/PixelDogCompanion.tsx` — Chú cún Pixel Shiba chạy trên canvas 60fps tương tác với đồ vật và người dùng.
+- `src/components/PaymentModal.tsx` — Cửa sổ mã SePay VietQR, đếm ngược 15 phút và tự kiểm tra thanh toán.
+- `src/app/api/order/route.ts` & `src/app/api/order/status/route.ts` — Xác thực đơn hàng phía server, kết nối Telegram và kiểm tra trạng thái SePay.
 
-## Cài đặt
+## Cài đặt & chạy thử
+
+Yêu cầu Node.js 20+ và npm 10+.
 
 ```bash
-git clone https://github.com/nguyenmanhquan7-coder/locketgold.git
-cd locketgold
+git clone https://github.com/nguyenmanhquan7-coder/locketgoldweb.git
+cd locketgoldweb
 npm install
 cp .env.example .env.local
 ```
 
-Điền biến môi trường thật vào `.env.local`, sau đó khởi chạy:
+Điền các biến môi trường cần thiết vào `.env.local`, sau đó chạy:
 
 ```bash
 npm run dev
@@ -52,32 +58,31 @@ npm run dev
 
 Mở trình duyệt tại `http://localhost:3000`.
 
-## Kiểm tra & Build production
-
-```bash
-npm run typecheck
-npm run build
-npm run start
-```
-
 ## Cấu hình biến môi trường
 
 | Biến môi trường | Bắt buộc | Giá trị mẫu | Mục đích |
 | :--- | :---: | :--- | :--- |
 | `TELEGRAM_BOT_TOKEN` | Có | `123456789:AAExampleBotToken` | Token bot Telegram (chỉ đọc trên server) |
 | `TELEGRAM_CHAT_ID` | Có | `8458902635` | Chat ID nhận thông báo đơn hàng |
-| `NEXT_PUBLIC_DISCORD_URL` | Không | `https://discord.com` | Liên kết mở từ biểu tượng Discord ở chân trang |
-| `NEXT_PUBLIC_GITHUB_URL` | Không | `https://github.com/broamstuck-cybr` | Liên kết mở từ biểu tượng GitHub ở chân trang |
+| `NEXT_PUBLIC_DISCORD_URL` | Không | `https://discord.com` | Liên kết mở từ biểu tượng Discord cuối trang |
+| `NEXT_PUBLIC_GITHUB_URL` | Không | `https://github.com/broamstuck-cybr` | Liên kết mở từ biểu tượng GitHub cuối trang |
 
 ## Triển khai lên Vercel
 
-1. Import repository vào Vercel với preset mặc định là Next.js.
-2. Vào **Settings -> Environment Variables** và thêm `TELEGRAM_BOT_TOKEN` cùng `TELEGRAM_CHAT_ID` cho môi trường Production.
-3. Chạy Deploy để xuất bản lên tên miền `https://locketgold.vercel.app`.
+1. Import repo `locketgoldweb` vào Vercel với framework Next.js.
+2. Vào **Settings → Environment Variables** và thêm `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+3. Chạy Deploy để xuất bản lên tên miền của bạn.
 
-## Đóng góp & Giấy phép
+## Giấy phép
 
 Phát hành theo giấy phép MIT. Xem chi tiết tại tệp [LICENSE](LICENSE).
 
 ---
-Design By Bas · [GitHub](https://github.com/broamstuck-cybr) · [Discord](https://discord.com)
+
+<p align="right">
+  <a href="https://github.com/broamstuck-cybr" target="_blank" rel="noopener noreferrer">Design By Bas</a>
+  &nbsp;&nbsp;
+  <a href="https://discord.com" target="_blank" rel="noopener noreferrer" title="Discord"><img src="https://cdn.simpleicons.org/discord/8a8a96" alt="Discord" width="14" height="14" align="absmiddle" /></a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/broamstuck-cybr" target="_blank" rel="noopener noreferrer" title="GitHub"><img src="https://cdn.simpleicons.org/github/8a8a96" alt="GitHub" width="14" height="14" align="absmiddle" /></a>
+</p>

@@ -20,7 +20,7 @@ export function LocketCompareCard() {
   const isGold = mode === "gold";
 
   return (
-    <div className="double-bezel-gold h-full">
+    <div data-dog-poi="compare-card" className="double-bezel-gold h-full">
       <div className="double-bezel-core relative flex h-full flex-col justify-between overflow-hidden p-6 sm:p-8">
         <div
           aria-hidden="true"
@@ -37,16 +37,16 @@ export function LocketCompareCard() {
             <div className="inline-flex items-center gap-2.5">
               <LocketLogoMark
                 size={34}
-                className={`transition-[filter,transform] duration-500 ${
+                className={`shrink-0 transition-[filter,transform] duration-500 ${
                   isGold ? "grayscale-0 scale-100" : "grayscale opacity-50 scale-95"
                 }`}
               />
-              <div>
-                <p className="font-mono-num text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
-                  So sánh trực quan
+              <div className="min-w-0">
+                <p className="font-mono-num whitespace-nowrap text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
+                  So sánh nhanh
                 </p>
-                <h3 className="font-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-[var(--fg)]">
-                  Không cài ứng dụng thứ ba
+                <h3 className="font-display text-balance text-lg sm:text-xl font-bold tracking-[-0.02em] text-[var(--fg)]">
+                  Không cài app thứ ba
                 </h3>
               </div>
             </div>
@@ -54,7 +54,7 @@ export function LocketCompareCard() {
             <div
               role="tablist"
               aria-label="So sánh bản thường và Locket Gold"
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] p-1"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] p-1"
             >
               {(
                 [
@@ -70,7 +70,7 @@ export function LocketCompareCard() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setMode(tab.id)}
-                    className={`relative min-h-[42px] rounded-full px-4 text-xs font-semibold transition-colors duration-200 cursor-pointer ${
+                    className={`relative min-h-[44px] whitespace-nowrap rounded-full px-4 text-xs font-semibold transition-colors duration-200 cursor-pointer ${
                       active
                         ? "text-[var(--accent-fg)]"
                         : "text-[var(--fg-muted)] hover:text-[var(--fg)]"

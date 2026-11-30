@@ -126,7 +126,7 @@ const COMPANION_BENEFITS = [
     accent: "gold" as const,
     title: "Không đụng iCloud",
     description:
-      "Không đăng xuất hay đăng nhập iCloud lạ, giữ nguyên ảnh, danh bạ và dữ liệu máy.",
+      "Không đăng nhập iCloud lạ, giữ nguyên ảnh và dữ liệu máy.",
   },
   {
     id: "no-password",
@@ -134,23 +134,23 @@ const COMPANION_BENEFITS = [
     accent: "gold" as const,
     title: "Không cần mật khẩu",
     description:
-      "Chỉ cần username hoặc đường dẫn trang cá nhân để kích hoạt. Bạn giữ toàn quyền tài khoản.",
+      "Chỉ cần username hoặc link Locket. Bạn giữ trọn quyền tài khoản.",
   },
   {
     id: "bonus-pack",
     icon: Headphones,
     accent: "spotify" as const,
-    title: "Tặng Spotify + YouTube No-Ad",
+    title: "Tặng Spotify & YouTube",
     description:
-      "Mọi gói đều kèm YouTube không quảng cáo. Gói Locket Gold tặng thêm Spotify Premium cùng thời hạn.",
+      "Mọi gói kèm YouTube No-Ad. Mua Locket Gold tặng thêm Spotify cùng hạn.",
   },
   {
     id: "zalo-support",
     icon: ChatCircleDots,
     accent: "gold" as const,
-    title: "Hỗ trợ trực tiếp qua Zalo",
+    title: "Hỗ trợ nhanh qua Zalo",
     description:
-      "Xử lý nhanh trong 5–15 phút sau khi chuyển khoản và đồng hành bảo hành xuyên suốt gói.",
+      "Kích hoạt trong 5–15 phút và bảo hành xuyên suốt gói.",
   },
 ] as const;
 
@@ -162,7 +162,7 @@ function SplitHeadline({ lines }: SplitHeadlineProps) {
   let wordIndex = 0;
 
   return (
-    <h1 className="font-display max-w-5xl text-[clamp(2rem,3.85vw,3.75rem)] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--fg)]">
+    <h1 className="font-display max-w-5xl text-[clamp(1.7rem,3.75vw,3.65rem)] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--fg)]">
       {lines.map((line, lineIdx) => {
         const words = line.text.split(" ");
         return (
@@ -211,16 +211,16 @@ function ReviewMarqueeCard({ review }: { review: ReviewItem }) {
           &ldquo;{review.content}&rdquo;
         </blockquote>
         <figcaption className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5">
-          <span className="font-mono-num text-xs font-semibold text-[var(--fg)]">
+          <span className="font-mono-num whitespace-nowrap text-xs font-semibold text-[var(--fg)]">
             {review.author}
           </span>
-          <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] text-[var(--fg-muted)]">
+          <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap font-mono-num text-[11px] text-[var(--fg-muted)]">
             {isSpotifyReview ? (
-              <SpotifyLogoMark size={15} />
+              <SpotifyLogoMark size={15} className="shrink-0" />
             ) : (
-              <LocketLogoMark size={15} />
+              <LocketLogoMark size={15} className="shrink-0" />
             )}
-            <span>{review.packageName}</span>
+            <span className="truncate">{review.packageName}</span>
           </span>
         </figcaption>
       </div>
@@ -271,6 +271,7 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
       whileHover={{ y: -4 }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       className={isFeatured ? "double-bezel-gold" : "double-bezel"}
+      data-dog-poi={isFeatured ? "featured-pack" : undefined}
     >
       <div
         ref={cardRef}
@@ -326,7 +327,7 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
             </div>
 
             {isFeatured && (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1 font-mono-num text-[11px] font-bold text-[var(--accent-fg)]">
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent)] px-3 py-1 font-mono-num text-[11px] font-bold text-[var(--accent-fg)]">
                 <CrownSimple size={12} weight="fill" />
                 Phổ biến
               </span>
@@ -339,11 +340,11 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 360, damping: 28 }}
-              className="font-mono-num text-3xl sm:text-[36px] font-bold tracking-[-0.03em] text-[var(--fg)]"
+              className="font-mono-num whitespace-nowrap text-3xl sm:text-[36px] font-bold tracking-[-0.03em] text-[var(--fg)]"
             >
               {formatVND(product.price)}
             </motion.span>
-            <span className="text-xs text-[var(--fg-muted)]">
+            <span className="whitespace-nowrap text-xs text-[var(--fg-muted)]">
               / {product.duration.toLowerCase()}
             </span>
           </div>
@@ -417,15 +418,18 @@ function ProductCard({ product, justAdded, onAddToCart }: ProductCardProps) {
 interface StoryChaptersProps {
   recentlyAddedId: number | null;
   onAddToCart: (product: Product) => void;
+  onPerkInteract?: () => void;
 }
 
 export function StoryChapters({
   recentlyAddedId,
   onAddToCart,
+  onPerkInteract,
 }: StoryChaptersProps) {
   const { scrollTo } = useSmoothScroll();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
   const [activeStep, setActiveStep] = useState<number>(1);
+  const [ctaOffset, setCtaOffset] = useState({ x: 0, y: 0 });
 
   const heroStageRef = useRef<HTMLDivElement | null>(null);
   const heroShowcaseParallaxRef = useRef<HTMLDivElement | null>(null);
@@ -522,15 +526,23 @@ export function StoryChapters({
         ref={heroStageRef}
         className="pt-20 sm:pt-24 lg:pt-28"
       >
-        <div className="double-bezel overflow-hidden">
-          <div className="gold-rim relative overflow-hidden rounded-[23px] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16 shadow-[var(--shadow-stage)]">
-            {/* Aural Aurora Ribbon + Cross-Beam Glow (ThreeUI) */}
+        <div className="double-bezel overflow-clip">
+          <div className="gold-rim relative overflow-clip rounded-[23px] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16 shadow-[var(--shadow-stage)]">
+            {/* Aural Aurora Ribbon + Golden Horizon Beams (ThreeUI / GetLayers) */}
             <div
               aria-hidden="true"
-              className="aurora-ribbon pointer-events-none absolute -right-28 -top-32 h-[420px] w-[620px] rounded-full opacity-55 blur-[100px]"
+              className="aurora-ribbon pointer-events-none absolute -right-28 -top-32 h-[420px] w-[620px] rounded-full opacity-60 blur-[100px]"
               style={{
                 background:
-                  "linear-gradient(125deg, rgba(245, 196, 61, 0.24) 0%, rgba(29, 185, 84, 0.12) 55%, transparent 100%)",
+                  "linear-gradient(125deg, rgba(245, 196, 61, 0.28) 0%, rgba(29, 185, 84, 0.14) 55%, transparent 100%)",
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="horizon-beam pointer-events-none absolute -left-24 bottom-0 h-[260px] w-[540px] rounded-full blur-[90px]"
+              style={{
+                background:
+                  "linear-gradient(60deg, rgba(245, 196, 61, 0.16) 0%, rgba(255, 210, 87, 0.06) 55%, transparent 100%)",
               }}
             />
 
@@ -542,7 +554,7 @@ export function StoryChapters({
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                  className="mb-5 inline-flex items-center gap-3 rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/70 py-1.5 pl-2 pr-4"
+                  className="mb-5 inline-flex items-center gap-3 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/70 py-1.5 pl-2 pr-4"
                 >
                   <div className="flex items-center -space-x-1.5">
                     <LocketLogoMark
@@ -578,11 +590,10 @@ export function StoryChapters({
                     delay: 0.42,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="mt-6 max-w-xl text-[15px] sm:text-base leading-relaxed text-[var(--fg-muted)]"
+                  className="mt-6 max-w-lg text-[15px] sm:text-base leading-relaxed text-[var(--fg-muted)]"
                 >
-                  Nâng cấp trực tiếp trên tài khoản của bạn. Mở khóa huy hiệu
-                  Gold, gửi ảnh thư viện HD, nhận ngay Spotify Premium và
-                  YouTube phát nền không quảng cáo.
+                  Nâng cấp thẳng trên tài khoản của bạn. Mở huy hiệu Gold, ảnh
+                  HD, kèm Spotify Premium và YouTube không quảng cáo.
                 </motion.p>
 
                 <motion.div
@@ -595,11 +606,22 @@ export function StoryChapters({
                   }}
                   className="mt-8 flex flex-wrap items-center gap-4"
                 >
-                  <span className="conic-beam inline-block">
+                  <motion.span
+                    animate={{ x: ctaOffset.x, y: ctaOffset.y }}
+                    transition={{ type: "spring", stiffness: 260, damping: 18 }}
+                    onPointerMove={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+                      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+                      setCtaOffset({ x: nx * 10, y: ny * 8 });
+                    }}
+                    onPointerLeave={() => setCtaOffset({ x: 0, y: 0 })}
+                    className="conic-beam inline-block"
+                  >
                     <button
                       type="button"
                       onClick={() => scrollTo("#bang-gia")}
-                      className="cta-3d-press group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-[var(--accent)] pl-7 pr-2.5 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
+                      className="cta-3d-press group inline-flex min-h-[52px] items-center gap-3 whitespace-nowrap rounded-full bg-[var(--accent)] pl-7 pr-2.5 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
                     >
                       <span>Xem bảng giá</span>
                       <span
@@ -609,7 +631,7 @@ export function StoryChapters({
                         <ArrowUpRight size={17} weight="bold" />
                       </span>
                     </button>
-                  </span>
+                  </motion.span>
                 </motion.div>
 
                 <motion.ul
@@ -699,7 +721,7 @@ export function StoryChapters({
             </p>
 
             {/* 3D Tactile Pressed Perk Chips (PinUI components-chips) */}
-            <InteractivePerkChips />
+            <InteractivePerkChips onSelectPerk={onPerkInteract} />
           </div>
 
           <div className="min-w-0 lg:col-span-5">
@@ -714,7 +736,7 @@ export function StoryChapters({
           <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
             Quyền lợi an toàn
           </p>
-          <h2 className="font-display max-w-2xl text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
+          <h2 className="font-display max-w-2xl text-balance text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
             An toàn tài khoản là ưu tiên số một.
           </h2>
         </div>
@@ -781,12 +803,12 @@ export function StoryChapters({
             <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
               Cách làm
             </p>
-            <h2 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
+            <h2 className="font-display mt-3 text-balance text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
               Năm bước, gọn trong vài phút.
             </h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--fg-muted)]">
-              Chọn gói, nhập tài khoản nhận, quét mã VietQR MB Bank và hệ
-              thống tự xác nhận giao dịch qua SePay.
+              Chọn gói, điền tài khoản, quét VietQR MB Bank — SePay tự xác nhận
+              giao dịch.
             </p>
 
             <StepStageVisual activeStep={activeStep} />
@@ -843,13 +865,24 @@ export function StoryChapters({
       </section>
 
       {/* BẢNG GIÁ 4 GÓI & LIQUID TABS */}
-      <section id="bang-gia" className="scroll-mt-20 pt-24 sm:pt-32 lg:pt-36">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <section
+        id="bang-gia"
+        className="relative scroll-mt-20 pt-24 sm:pt-32 lg:pt-36"
+      >
+        <div
+          aria-hidden="true"
+          className="horizon-beam pointer-events-none absolute -top-6 left-1/2 h-[220px] w-[min(780px,92vw)] -translate-x-1/2 rounded-full blur-[110px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(245, 196, 61, 0.14) 0%, rgba(29, 185, 84, 0.06) 54%, transparent 74%)",
+          }}
+        />
+        <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
               Bảng giá
             </p>
-            <h2 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
+            <h2 className="font-display mt-3 text-balance text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
               Bốn gói rõ giá, không phí ẩn.
             </h2>
           </div>

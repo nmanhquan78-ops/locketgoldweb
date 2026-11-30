@@ -61,13 +61,23 @@ export function Footer() {
         </div>
 
         {/* Bottom Row: Copyright left, Subtle Design By Bas + Discord/GitHub right */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-5">
-          <p className="text-xs text-[var(--fg-subtle)]">
+        <div
+          data-dog-poi="footer-credit"
+          className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-5"
+        >
+          <p className="text-xs whitespace-nowrap text-[var(--fg-subtle)]">
             © 2026 LocketChill
           </p>
 
-          <div className="flex items-center gap-2 text-[11px] text-[var(--fg-subtle)]">
-            <span>Design By Bas</span>
+          <div className="flex items-center gap-1 text-[11px] whitespace-nowrap text-[var(--fg-subtle)]">
+            <a
+              href="https://github.com/broamstuck-cybr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center px-1.5 text-[11px] text-[var(--fg-subtle)] transition-colors duration-200 hover:text-[var(--fg-muted)]"
+            >
+              Design By Bas
+            </a>
             <a
               href={CONTACT_CONFIG.discordCreditUrl}
               target="_blank"

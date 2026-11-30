@@ -89,7 +89,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                   key={link.id}
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
-                  className={`inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-medium transition-colors duration-200 ${
+                  className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors duration-200 ${
                     isActive
                       ? "text-[var(--accent)]"
                       : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
@@ -105,6 +105,7 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
           <div className="flex items-center justify-end gap-1.5">
             <button
               type="button"
+              data-dog-poi="cart-btn"
               onClick={onOpenCart}
               aria-label="Mở giỏ hàng"
               title="Giỏ hàng"

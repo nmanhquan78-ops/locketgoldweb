@@ -17,6 +17,7 @@ import { Footer } from "./Footer";
 import { GoldSparkBurst, emitGoldSparks } from "./GoldSparkBurst";
 import { Navbar } from "./Navbar";
 import { PaymentModal } from "./PaymentModal";
+import { PixelDogCompanion, type DogSignal } from "./PixelDogCompanion";
 import {
   SmoothScrollProvider,
   useSmoothScroll,
@@ -50,8 +51,13 @@ function StorefrontContent() {
   const [paidSuccess, setPaidSuccess] = useState(false);
 
   const [toast, setToast] = useState<string | null>(null);
+  const [dogSignal, setDogSignal] = useState<DogSignal | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const emitDogSignal = useCallback((type: DogSignal["type"]) => {
+    setDogSignal((prev) => ({ type, seq: (prev?.seq ?? 0) + 1 }));
+  }, []);
 
   const showToast = useCallback((message: string) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -99,8 +105,9 @@ function StorefrontContent() {
       }, 900);
 
       showToast(`Đã thêm ${product.name}`);
+      emitDogSignal("cart-add");
     },
-    [showToast]
+    [showToast, emitDogSignal]
   );
 
   const handleUpdateQty = useCallback((id: number, delta: number) => {
@@ -257,17 +264,19 @@ function StorefrontContent() {
       setPaidSuccess(true);
       setCart([]);
       emitGoldSparks(undefined, undefined, "gold");
+      emitDogSignal("paid-success");
     } catch {
       setConfirmError("Lỗi kết nối mạng. Vui lòng bấm thử lại.");
     } finally {
       setConfirming(false);
     }
-  }, [orderSnapshot, activeOrder?.orderId]);
+  }, [orderSnapshot, activeOrder?.orderId, emitDogSignal]);
 
   const handleAutoPaid = useCallback(() => {
     setPaidSuccess(true);
     setCart([]);
     emitGoldSparks(undefined, undefined, "gold");
+    emitDogSignal("paid-success");
     showToast("Đã nhận thanh toán tự động qua SePay");
 
     if (orderSnapshot) {
@@ -283,7 +292,7 @@ function StorefrontContent() {
         } satisfies OrderPayload),
       }).catch(() => {});
     }
-  }, [orderSnapshot, activeOrder?.orderId, showToast]);
+  }, [orderSnapshot, activeOrder?.orderId, showToast, emitDogSignal]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
@@ -291,11 +300,19 @@ function StorefrontContent() {
     <div className="min-h-dvh bg-[var(--bg)] text-[var(--fg)]">
       <CursorAura />
       <GoldSparkBurst />
+      <PixelDogCompanion
+        signal={dogSignal}
+        modalOpen={paymentModalOpen}
+        onGuidePricing={() => scrollTo("#bang-gia")}
+        onOpenCart={() => setCartOpen(true)}
+        onNotify={showToast}
+      />
       <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
 
       <StoryChapters
         onAddToCart={handleAddToCart}
         recentlyAddedId={recentlyAddedId}
+        onPerkInteract={() => emitDogSignal("perk-click")}
       />
 
       <Footer />

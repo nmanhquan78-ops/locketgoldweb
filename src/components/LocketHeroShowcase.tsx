@@ -37,7 +37,7 @@ const LOCKET_MOMENTS: readonly LocketMoment[] = [
   {
     id: "gold-moment",
     sender: "@khang.ng",
-    time: "Vừa xong",
+    time: "Mới",
     caption: "Hoàng hôn hôm nay",
     tag: "Ảnh thư viện HD",
     backdrop:
@@ -49,9 +49,9 @@ const LOCKET_MOMENTS: readonly LocketMoment[] = [
   {
     id: "spotify-moment",
     sender: "@trucly.05",
-    time: "2 phút trước",
+    time: "2p",
     caption: "Playlist đêm khuya",
-    tag: "Tặng Spotify Premium",
+    tag: "Tặng Spotify",
     backdrop:
       "radial-gradient(115% 95% at 78% 20%, rgba(29, 185, 84, 0.68) 0%, rgba(16, 78, 48, 0.56) 46%, rgba(11, 16, 15, 0.96) 100%)",
     orbA: "rgba(94, 240, 146, 0.45)",
@@ -61,8 +61,8 @@ const LOCKET_MOMENTS: readonly LocketMoment[] = [
   {
     id: "youtube-moment",
     sender: "@duytuan_",
-    time: "5 phút trước",
-    caption: "Phát nền khóa màn hình",
+    time: "5p",
+    caption: "Phát nền khóa màn",
     tag: "YouTube No-Ad",
     backdrop:
       "radial-gradient(115% 95% at 50% 18%, rgba(245, 196, 61, 0.56) 0%, rgba(196, 56, 56, 0.44) 48%, rgba(14, 12, 16, 0.96) 100%)",
@@ -184,6 +184,7 @@ export function LocketHeroShowcase() {
   return (
     <div
       ref={stageRef}
+      data-dog-poi="hero-phone"
       onPointerMove={handlePointerMove}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={handlePointerLeave}
@@ -191,10 +192,24 @@ export function LocketHeroShowcase() {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-6 rounded-full opacity-80 blur-3xl"
+        className="pointer-events-none absolute inset-6 rounded-full opacity-85 blur-3xl"
         style={{
           background:
-            "radial-gradient(circle, rgba(245, 196, 61, 0.24) 0%, rgba(29, 185, 84, 0.1) 52%, transparent 74%)",
+            "radial-gradient(circle, rgba(245, 196, 61, 0.28) 0%, rgba(29, 185, 84, 0.12) 52%, transparent 74%)",
+        }}
+      />
+
+      {/* Orbital Halo Ring (PinUI blocx/orbit-hero) */}
+      <div
+        aria-hidden="true"
+        className="orbit-halo-ring pointer-events-none absolute h-[340px] w-[340px] sm:h-[388px] sm:w-[388px] rounded-full border border-[var(--accent-border)]/35"
+        style={{
+          background:
+            "conic-gradient(from 0deg, transparent 0deg, rgba(245, 196, 61, 0.22) 60deg, transparent 140deg, rgba(29, 185, 84, 0.16) 240deg, transparent 320deg)",
+          WebkitMaskImage:
+            "radial-gradient(closest-side, transparent 96%, #000 97%, #000 100%)",
+          maskImage:
+            "radial-gradient(closest-side, transparent 96%, #000 97%, #000 100%)",
         }}
       />
 
@@ -204,7 +219,7 @@ export function LocketHeroShowcase() {
         initial={{ opacity: 0, x: -20, y: -10 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ duration: 0.8, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
-        className="hidden xl:flex absolute -left-12 -top-1 z-20 items-center gap-2.5 rounded-[18px] border border-[var(--accent-border)] bg-[var(--surface-glass)] p-2 pr-3.5 backdrop-blur-[16px] shadow-[var(--shadow-card)] will-change-transform"
+        className="pointer-events-none hidden xl:flex absolute -left-12 -top-1 z-20 items-center gap-2.5 rounded-[18px] border border-[var(--accent-border)] bg-[var(--surface-glass)] p-2 pr-3.5 backdrop-blur-[16px] shadow-[var(--shadow-card)] will-change-transform"
       >
         <div className="relative">
           <LocketLogoMark
@@ -218,12 +233,12 @@ export function LocketHeroShowcase() {
             <CrownSimple size={9} weight="fill" />
           </span>
         </div>
-        <div>
+        <div className="whitespace-nowrap">
           <p className="font-display text-[11px] font-bold text-[var(--fg)]">
             Locket Gold
           </p>
           <p className="font-mono-num text-[10px] text-[var(--accent)]">
-            Huy hiệu &amp; Icon vàng
+            Huy hiệu vàng
           </p>
         </div>
       </motion.div>
@@ -234,10 +249,10 @@ export function LocketHeroShowcase() {
         initial={{ opacity: 0, x: 20, y: -8 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ duration: 0.8, delay: 0.58, ease: [0.22, 1, 0.36, 1] }}
-        className="hidden xl:flex absolute -right-5 top-[58%] -translate-y-1/2 z-20 items-center gap-2 rounded-[16px] border border-[var(--border-strong)] bg-[var(--surface-glass)] p-2 pr-3 backdrop-blur-[16px] shadow-[var(--shadow-card)] will-change-transform"
+        className="pointer-events-none hidden xl:flex absolute -right-5 top-[58%] -translate-y-1/2 z-20 items-center gap-2 rounded-[16px] border border-[var(--border-strong)] bg-[var(--surface-glass)] p-2 pr-3 backdrop-blur-[16px] shadow-[var(--shadow-card)] will-change-transform"
       >
         <YouTubeNoAdMark size={28} />
-        <div>
+        <div className="whitespace-nowrap">
           <p className="font-display text-[11px] font-bold text-[var(--fg)]">
             YouTube No-Ad
           </p>
@@ -253,10 +268,10 @@ export function LocketHeroShowcase() {
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="hidden xl:flex absolute -left-8 bottom-2 z-20 items-center gap-2.5 rounded-[18px] border border-[var(--spotify-border)] bg-[var(--surface-glass)] p-2 pr-3.5 backdrop-blur-[16px] shadow-[var(--shadow-card)] will-change-transform"
+        className="pointer-events-none hidden xl:flex absolute -left-8 bottom-2 z-20 items-center gap-2.5 rounded-[18px] border border-[var(--spotify-border)] bg-[var(--surface-glass)] p-2 pr-3.5 backdrop-blur-[16px] shadow-[var(--shadow-card)] will-change-transform"
       >
         <SpotifyLogoMark size={30} />
-        <div className="min-w-0">
+        <div className="min-w-0 whitespace-nowrap">
           <p className="font-display text-[11px] font-bold text-[var(--fg)]">
             Spotify Premium
           </p>
@@ -385,7 +400,7 @@ export function LocketHeroShowcase() {
                         )}
                       </motion.div>
 
-                      <span className="mt-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-3 py-1 font-mono-num text-[10px] font-semibold tracking-[0.06em] text-white backdrop-blur-md">
+                      <span className="mt-3.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-black/45 px-3 py-1 font-mono-num text-[10px] font-semibold tracking-[0.06em] text-white backdrop-blur-md">
                         {current.accentKind === "locket" ? (
                           <ImageIcon
                             size={12}
@@ -410,10 +425,10 @@ export function LocketHeroShowcase() {
                     </div>
 
                     <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                      <div className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/50 px-2.5 py-1 text-[10px] sm:text-[11px] font-medium text-white backdrop-blur-md">
+                      <div className="inline-flex min-w-0 max-w-[calc(100%-64px)] items-center gap-1.5 whitespace-nowrap rounded-full bg-black/50 px-2.5 py-1 text-[10px] sm:text-[11px] font-medium text-white backdrop-blur-md">
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
                         <span className="truncate">{current.sender}</span>
-                        <span className="hidden sm:inline text-white/55">
+                        <span className="shrink-0 whitespace-nowrap text-white/60">
                           · {current.time}
                         </span>
                       </div>

@@ -108,7 +108,10 @@ export function GoldPassCard3D() {
   }, []);
 
   return (
-    <div className="relative mx-auto w-full max-w-[420px] select-none">
+    <div
+      data-dog-poi="gold-pass"
+      className="relative mx-auto w-full max-w-[420px] select-none"
+    >
       <div
         ref={stageRef}
         onPointerMove={handlePointerMove}

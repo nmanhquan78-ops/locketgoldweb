@@ -71,7 +71,11 @@ const PERK_CHIPS: readonly PerkChip[] = [
   },
 ] as const;
 
-export function InteractivePerkChips() {
+interface InteractivePerkChipsProps {
+  onSelectPerk?: () => void;
+}
+
+export function InteractivePerkChips({ onSelectPerk }: InteractivePerkChipsProps) {
   const [selectedId, setSelectedId] = useState<string>(PERK_CHIPS[0].id);
   const current =
     PERK_CHIPS.find((c) => c.id === selectedId) ?? PERK_CHIPS[0];
@@ -95,8 +99,11 @@ export function InteractivePerkChips() {
               role="tab"
               aria-selected={pressed}
               data-pressed={pressed}
-              onClick={() => setSelectedId(chip.id)}
-              className={`tactile-chip inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-xs sm:text-[13px] font-medium cursor-pointer ${
+              onClick={() => {
+                setSelectedId(chip.id);
+                onSelectPerk?.();
+              }}
+              className={`tactile-chip inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border px-4 text-xs sm:text-[13px] font-medium cursor-pointer ${
                 pressed
                   ? isGreen
                     ? "border-[var(--spotify-border)] bg-[var(--spotify-soft)] text-[var(--fg)]"
