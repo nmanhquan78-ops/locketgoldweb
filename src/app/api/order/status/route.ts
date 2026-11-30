@@ -39,7 +39,12 @@ export async function GET(request: Request) {
     const statusText = String(
       data.status ?? data.payment_status ?? "PENDING"
     ).toUpperCase();
-    const paid = statusText === "PAID" || data.paid === true;
+    const paid =
+      statusText === "PAID" ||
+      statusText === "COMPLETED" ||
+      statusText === "SUCCESS" ||
+      data.paid === true ||
+      data.isPaid === true;
 
     return NextResponse.json({
       ok: true,

@@ -223,8 +223,8 @@ function buildTelegramMessage(
 }
 
 function generateOrderCode(): string {
-  const suffix = crypto.randomBytes(3).toString("hex").toUpperCase();
-  return `LG${suffix}`;
+  const digits = crypto.randomInt(100000, 1000000);
+  return `LG${digits}`;
 }
 
 function buildCombinedTransferNote(orderCode: string, contact: string): string {

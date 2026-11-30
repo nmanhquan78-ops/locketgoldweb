@@ -49,11 +49,13 @@ function StorefrontContent() {
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [paidSuccess, setPaidSuccess] = useState(false);
+  const [checkingPayment, setCheckingPayment] = useState(false);
 
   const [toast, setToast] = useState<string | null>(null);
   const [dogSignal, setDogSignal] = useState<DogSignal | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const paidNotifiedOrderRef = useRef<string | null>(null);
 
   const emitDogSignal = useCallback((type: DogSignal["type"]) => {
     setDogSignal((prev) => ({ type, seq: (prev?.seq ?? 0) + 1 }));
@@ -261,6 +263,9 @@ function StorefrontContent() {
       }
 
       setActiveOrder(data);
+      if (data.orderId) {
+        paidNotifiedOrderRef.current = data.orderId;
+      }
       setPaidSuccess(true);
       setCart([]);
       emitGoldSparks(undefined, undefined, "gold");
@@ -273,8 +278,18 @@ function StorefrontContent() {
   }, [orderSnapshot, activeOrder?.orderId, emitDogSignal]);
 
   const handleAutoPaid = useCallback(() => {
+    const currentId = activeOrder?.orderId ?? null;
+    if (currentId && paidNotifiedOrderRef.current === currentId) {
+      return;
+    }
+    if (currentId) {
+      paidNotifiedOrderRef.current = currentId;
+    }
+
     setPaidSuccess(true);
     setCart([]);
+    setCartOpen(false);
+    setPaymentModalOpen(true);
     emitGoldSparks(undefined, undefined, "gold");
     emitDogSignal("paid-success");
     showToast("Đã nhận thanh toán tự động qua SePay");
@@ -288,11 +303,63 @@ function StorefrontContent() {
           account: orderSnapshot.account,
           contact: orderSnapshot.contact,
           status: "paid",
-          orderCode: activeOrder?.orderId,
+          orderCode: currentId ?? undefined,
         } satisfies OrderPayload),
       }).catch(() => {});
     }
   }, [orderSnapshot, activeOrder?.orderId, showToast, emitDogSignal]);
+
+  const checkOrderStatus = useCallback(
+    async (manual = false) => {
+      if (!activeOrder || paidSuccess) return;
+      if (manual) setCheckingPayment(true);
+      try {
+        const res = await fetch(
+          `/api/order/status?orderCode=${encodeURIComponent(activeOrder.orderId)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) {
+          if (manual) showToast("Chưa kết nối được SePay, thử lại sau");
+          return;
+        }
+        const data = (await res.json()) as { paid?: boolean };
+        if (data.paid === true) {
+          handleAutoPaid();
+        } else if (manual) {
+          showToast("Chưa thấy giao dịch mới trên SePay");
+        }
+      } catch {
+        if (manual) showToast("Lỗi mạng khi kiểm tra SePay");
+      } finally {
+        if (manual) setCheckingPayment(false);
+      }
+    },
+    [activeOrder, paidSuccess, handleAutoPaid, showToast]
+  );
+
+  // WHY: Keep polling active across modal close and mobile app-switching back from banking apps.
+  useEffect(() => {
+    if (!activeOrder || paidSuccess) return;
+
+    const poll = setInterval(() => {
+      void checkOrderStatus(false);
+    }, 3500);
+
+    const onWake = () => {
+      if (document.visibilityState === "visible") {
+        void checkOrderStatus(false);
+      }
+    };
+
+    window.addEventListener("focus", onWake);
+    document.addEventListener("visibilitychange", onWake);
+
+    return () => {
+      clearInterval(poll);
+      window.removeEventListener("focus", onWake);
+      document.removeEventListener("visibilitychange", onWake);
+    };
+  }, [activeOrder, paidSuccess, checkOrderStatus]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
@@ -319,6 +386,13 @@ function StorefrontContent() {
         fieldErrors={fieldErrors}
         submitting={submitting}
         submitError={submitError}
+        pendingOrder={!paidSuccess ? activeOrder : null}
+        checkingPayment={checkingPayment}
+        onOpenPendingQr={() => {
+          setCartOpen(false);
+          setPaymentModalOpen(true);
+        }}
+        onCheckPaymentNow={() => void checkOrderStatus(true)}
         onAccountChange={handleAccountChange}
         onContactChange={handleContactChange}
         onUpdateQty={handleUpdateQty}
@@ -334,8 +408,9 @@ function StorefrontContent() {
         confirming={confirming}
         confirmError={confirmError}
         paidSuccess={paidSuccess}
+        checkingPayment={checkingPayment}
+        onCheckPaymentNow={() => void checkOrderStatus(true)}
         onConfirmPaid={handleConfirmPaid}
-        onAutoPaid={handleAutoPaid}
         onClose={() => setPaymentModalOpen(false)}
         onCopyFeedback={showToast}
       />

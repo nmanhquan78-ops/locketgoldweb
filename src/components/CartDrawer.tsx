@@ -8,16 +8,22 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  ArrowCounterClockwise,
   CircleNotch,
   Minus,
   Plus,
+  QrCode,
   ShoppingBag,
   Trash,
   WarningCircle,
   X,
 } from "@phosphor-icons/react";
 import { formatVND } from "@/lib/config";
-import { getProductById, type CartItem } from "@/lib/products";
+import {
+  getProductById,
+  type CartItem,
+  type OrderResponse,
+} from "@/lib/products";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
 interface CartDrawerProps {
@@ -28,6 +34,10 @@ interface CartDrawerProps {
   fieldErrors: Record<string, string>;
   submitting: boolean;
   submitError: string | null;
+  pendingOrder: OrderResponse | null;
+  checkingPayment: boolean;
+  onOpenPendingQr: () => void;
+  onCheckPaymentNow: () => void;
   onAccountChange: (value: string) => void;
   onContactChange: (value: string) => void;
   onUpdateQty: (id: number, delta: number) => void;
@@ -45,6 +55,10 @@ export function CartDrawer({
   fieldErrors,
   submitting,
   submitError,
+  pendingOrder,
+  checkingPayment,
+  onOpenPendingQr,
+  onCheckPaymentNow,
   onAccountChange,
   onContactChange,
   onUpdateQty,
@@ -138,6 +152,46 @@ export function CartDrawer({
                 <X size={20} weight="regular" />
               </button>
             </header>
+
+            {pendingOrder && (
+              <div className="border-b border-[var(--accent-border)] bg-[var(--accent-soft)] px-5 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="inline-flex items-center gap-1.5 font-mono-num text-xs font-bold text-[var(--accent)]">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]" />
+                      <span>Đơn {pendingOrder.orderId} chờ SePay</span>
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[var(--fg-muted)]">
+                      Đang tự kiểm tra giao dịch {formatVND(pendingOrder.totalPrice)}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={onCheckPaymentNow}
+                      disabled={checkingPayment}
+                      aria-label="Kiểm tra thanh toán ngay"
+                      title="Kiểm tra thanh toán ngay"
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-border)] bg-[var(--surface)] text-[var(--accent)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] disabled:opacity-50 cursor-pointer"
+                    >
+                      <ArrowCounterClockwise
+                        size={15}
+                        weight="bold"
+                        className={checkingPayment ? "animate-spin" : ""}
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onOpenPendingQr}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--accent)] px-3.5 text-xs font-semibold text-[var(--accent-fg)] transition-colors duration-150 hover:bg-[var(--accent-hover)] cursor-pointer"
+                    >
+                      <QrCode size={14} weight="bold" />
+                      <span>Mở QR</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Empty vs Populated */}
             {items.length === 0 ? (

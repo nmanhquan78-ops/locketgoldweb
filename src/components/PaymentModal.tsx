@@ -26,8 +26,9 @@ interface PaymentModalProps {
   confirming: boolean;
   confirmError: string | null;
   paidSuccess: boolean;
+  checkingPayment: boolean;
+  onCheckPaymentNow: () => void;
   onConfirmPaid: () => Promise<void>;
-  onAutoPaid: () => void;
   onClose: () => void;
   onCopyFeedback: (message: string) => void;
 }
@@ -40,8 +41,9 @@ export function PaymentModal({
   confirming,
   confirmError,
   paidSuccess,
+  checkingPayment,
+  onCheckPaymentNow,
   onConfirmPaid,
-  onAutoPaid,
   onClose,
   onCopyFeedback,
 }: PaymentModalProps) {
@@ -63,36 +65,11 @@ export function PaymentModal({
 
   useEffect(() => {
     if (!open || !order || paidSuccess) return;
-
-    let cancelled = false;
-
     const countdown = setInterval(() => {
       setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
-
-    const checkPayment = async () => {
-      try {
-        const res = await fetch(
-          `/api/order/status?orderCode=${encodeURIComponent(order.orderId)}`,
-          { cache: "no-store" }
-        );
-        if (!res.ok || cancelled) return;
-        const data = (await res.json()) as { paid?: boolean };
-        if (data.paid === true && !cancelled) {
-          onAutoPaid();
-        }
-      } catch {
-      }
-    };
-
-    const poll = setInterval(checkPayment, 4000);
-
-    return () => {
-      cancelled = true;
-      clearInterval(countdown);
-      clearInterval(poll);
-    };
-  }, [open, order, paidSuccess, onAutoPaid]);
+    return () => clearInterval(countdown);
+  }, [open, order, paidSuccess]);
 
   useEffect(() => {
     if (!open) return;
@@ -285,18 +262,34 @@ export function PaymentModal({
             ) : (
               /* Pending VietQR Payment State */
               <div className="p-5 sm:p-6">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-2.5 text-xs">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 py-2 text-xs">
                   <span className="inline-flex items-center gap-2 font-medium text-[var(--accent)]">
-                    <span className="relative flex h-2 w-2">
+                    <span className="relative flex h-2 w-2 shrink-0">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-75" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
                     </span>
-                    Tự động kiểm tra giao dịch SePay mỗi 4 giây
+                    Tự động kiểm tra giao dịch SePay
                   </span>
-                  <span className="font-mono-num text-[11px] font-semibold text-[var(--fg)]">
-                    {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
-                    {String(secondsLeft % 60).padStart(2, "0")}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono-num text-[11px] font-semibold text-[var(--fg)]">
+                      {String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:
+                      {String(secondsLeft % 60).padStart(2, "0")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={onCheckPaymentNow}
+                      disabled={checkingPayment}
+                      aria-label="Kiểm tra giao dịch ngay"
+                      title="Kiểm tra giao dịch ngay"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent-border)] bg-[var(--bg)]/60 text-[var(--accent)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] disabled:opacity-50 cursor-pointer"
+                    >
+                      <ArrowCounterClockwise
+                        size={14}
+                        weight="bold"
+                        className={checkingPayment ? "animate-spin" : ""}
+                      />
+                    </button>
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
                 {/* Left: VietQR Image with Loading & Error States */}
