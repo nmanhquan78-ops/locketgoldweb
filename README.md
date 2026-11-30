@@ -44,7 +44,7 @@ Website bán gói nâng cấp **Locket Gold** và **Spotify Premium** kèm **You
 Yêu cầu Node.js 20+ và npm 10+.
 
 ```bash
-git clone https://github.com/nguyenmanhquan7-coder/locketgoldweb.git
+git clone https://github.com/nmanhquan78-ops/locketgoldweb.git
 cd locketgoldweb
 npm install
 cp .env.example .env.local
