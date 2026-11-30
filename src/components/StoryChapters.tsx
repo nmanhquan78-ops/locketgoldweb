@@ -785,7 +785,7 @@ export function StoryChapters({
               Năm bước, gọn trong vài phút.
             </h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--fg-muted)]">
-              Chọn gói, nhập tài khoản nhận, quét mã VietQR Techcombank và hệ
+              Chọn gói, nhập tài khoản nhận, quét mã VietQR MB Bank và hệ
               thống tự xác nhận giao dịch qua SePay.
             </p>
 

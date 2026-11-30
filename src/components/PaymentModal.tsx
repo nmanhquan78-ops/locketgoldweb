@@ -333,7 +333,7 @@ export function PaymentModal({
                     ) : (
                       <img
                         src={qrImageSrc}
-                        alt={`Mã VietQR Techcombank cho đơn ${order.orderId}`}
+                        alt={`Mã SePay VietQR MB Bank cho đơn ${order.orderId}`}
                         onLoad={() => setQrState("loaded")}
                         onError={() => setQrState("error")}
                         className={`h-full w-full object-contain transition-opacity duration-300 ${

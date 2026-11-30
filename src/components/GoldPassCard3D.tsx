@@ -266,7 +266,7 @@ export function GoldPassCard3D() {
                     </div>
                     <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
                       <span className="text-[var(--fg-subtle)]">THANH TOÁN</span>
-                      <span className="text-[var(--fg)]">TCB VIETQR · 24/7</span>
+                      <span className="text-[var(--fg)]">MB SEPAY · 24/7</span>
                     </div>
                     <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
                       <span className="text-[var(--fg-subtle)]">HỖ TRỢ</span>

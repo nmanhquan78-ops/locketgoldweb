@@ -1,6 +1,6 @@
 # Locket Gold
 
-Website bán gói nâng cấp Locket Gold và Spotify Premium kèm YouTube không quảng cáo, tích hợp tạo mã VietQR Techcombank tự động và gửi thông báo đơn hàng trực tiếp qua Telegram Bot API.
+Website bán gói nâng cấp Locket Gold và Spotify Premium kèm YouTube không quảng cáo, tích hợp tạo mã SePay VietQR MB Bank tự động và gửi thông báo đơn hàng trực tiếp qua Telegram Bot API.
 
 ## Ảnh minh họa
 
@@ -12,7 +12,7 @@ Website bán gói nâng cấp Locket Gold và Spotify Premium kèm YouTube khôn
 
 ![Locket Gold Pricing](docs/preview-pricing.png)
 
-### Thanh toán VietQR Techcombank
+### Thanh toán SePay VietQR MB Bank
 
 ![Locket Gold VietQR Checkout](docs/preview-vietqr.png)
 
@@ -26,7 +26,7 @@ Website bán gói nâng cấp Locket Gold và Spotify Premium kèm YouTube khôn
 - Giao diện Obsidian Gold kể chuyện theo 6 chương với cuộn mượt Lenis, thanh tiến trình đọc, thẻ thành viên 3D nghiêng theo con trỏ chuột và hiệu ứng viền spotlight.
 - Tự động tôn trọng thiết lập `prefers-reduced-motion` của hệ điều hành và tối ưu hiển thị trên cả desktop, tablet và mobile (`390px`).
 - Giỏ hàng dạng ngăn kéo trượt kèm form đặt hàng rút gọn, tự kiểm tra dữ liệu và tính lại tổng tiền phía server tại `POST /api/order`.
-- Sinh mã VietQR Techcombank theo tổng tiền và nội dung chuyển khoản chuẩn hóa, kèm nút sao chép nhanh STK, số tiền và nội dung CK.
+- Sinh mã SePay VietQR MB Bank theo tổng tiền và nội dung chuyển khoản chuẩn hóa, tự động kiểm tra giao dịch mỗi 4 giây qua SePay Worker, kèm nút sao chép nhanh STK, số tiền và nội dung CK.
 - Gửi 2 trạng thái đơn hàng (`KHÁCH TẠO ĐƠN CHỜ CHUYỂN KHOẢN` và `KHÁCH BÁO ĐÃ CHUYỂN KHOẢN`) về Telegram qua server route, không lộ token bot xuống trình duyệt.
 
 ## Yêu cầu môi trường

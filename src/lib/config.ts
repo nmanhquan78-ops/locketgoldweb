@@ -1,8 +1,8 @@
 export const BANK_CONFIG = {
-  BANK_ID: "TCB",
-  ACCOUNT_NO: "29032009999999",
+  BANK_ID: "MBBank",
+  ACCOUNT_NO: "0889662225",
   ACCOUNT_NAME: "NGUYEN MANH QUAN",
-  BANK_LABEL: "Techcombank",
+  BANK_LABEL: "MB Bank",
 } as const;
 
 export const SEPAY_WORKER_URL =
@@ -59,13 +59,23 @@ export function buildVietQRUrl(amount: number, transferNote: string): string {
   const safeAmount = Number.isFinite(amount)
     ? Math.max(0, Math.round(amount))
     : 0;
-  const safeNote = sanitizeTransferNote(transferNote);
+  const safeNote = transferNote
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .replace(/[^a-zA-Z0-9 ]/g, "")
+    .replace(/\s+/g, " ")
+    .slice(0, MAX_TRANSFER_NOTE_LENGTH)
+    .trim();
 
   const query = [
+    `acc=${encodeURIComponent(BANK_CONFIG.ACCOUNT_NO)}`,
+    `bank=${encodeURIComponent(BANK_CONFIG.BANK_ID)}`,
     `amount=${safeAmount}`,
-    `addInfo=${encodeURIComponent(safeNote)}`,
-    `accountName=${encodeURIComponent(BANK_CONFIG.ACCOUNT_NAME)}`,
+    `des=${encodeURIComponent(safeNote)}`,
+    `template=compact`,
   ].join("&");
 
-  return `https://img.vietqr.io/image/${BANK_CONFIG.BANK_ID}-${BANK_CONFIG.ACCOUNT_NO}-compact2.png?${query}`;
+  return `https://qr.sepay.vn/img?${query}`;
 }

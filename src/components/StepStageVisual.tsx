@@ -108,7 +108,7 @@ export function StepStageVisual({ activeStep }: StepStageVisualProps) {
               </div>
               <div className="space-y-1">
                 <p className="font-mono-num text-[10px] uppercase tracking-[0.14em] text-[var(--accent)]">
-                  VietQR Techcombank
+                  SePay VietQR · MB Bank
                 </p>
                 <p className="font-display text-sm font-bold text-[var(--fg)]">
                   Tự điền số tiền &amp; nội dung

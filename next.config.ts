@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "qr.sepay.vn",
+      },
+      {
+        protocol: "https",
         hostname: "img.vietqr.io",
       },
     ],
