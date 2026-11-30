@@ -5,7 +5,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ChatCircleDots,
   FacebookLogo,
   MoonStars,
   SunHorizon,
@@ -556,7 +555,7 @@ export function PixelDogCompanion({
     s.emoteUntil = now + 2600;
     emitGoldSparks(s.x, s.y - 22, "gold");
 
-    const halfW = Math.min(168, Math.floor(window.innerWidth / 2) - 12);
+    const halfW = Math.min(108, Math.floor(window.innerWidth / 2) - 12);
     const anchorX = clamp(s.x, halfW, window.innerWidth - halfW);
     const anchorY = clamp(s.y - DRAW_H - 14, 78, window.innerHeight - 84);
     setMenuAnchor({ x: anchorX, y: anchorY });
@@ -582,7 +581,7 @@ export function PixelDogCompanion({
         data-dog-ui="true"
         onClick={handlePetDog}
         aria-label="Liên hệ qua chú cún Locket"
-        title="Bấm xem Zalo, Facebook, TikTok"
+        title="Zalo · Facebook · TikTok"
         style={{ width: DRAW_W, height: DRAW_H }}
         className="fixed left-0 top-0 z-40 rounded-full bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
       />
@@ -605,31 +604,56 @@ export function PixelDogCompanion({
               href={CONTACT_CONFIG.zaloUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Zalo"
+              title="Zalo"
               onClick={() => setMenuOpen(false)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent)] transition-colors duration-200 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] transition-colors duration-200 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
             >
-              <ChatCircleDots size={15} weight="fill" />
-              <span>Zalo</span>
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 2.75C6.89 2.75 2.75 6.53 2.75 11.2c0 2.55 1.24 4.84 3.2 6.4l-.8 3.35 3.45-1.54c1.06.34 2.21.54 3.4.54 5.11 0 9.25-3.78 9.25-8.45S17.11 2.75 12 2.75Z"
+                  fill="currentColor"
+                  fillOpacity="0.2"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M8.5 8.8h7l-7 5.6h7"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </a>
             <a
               href={CONTACT_CONFIG.facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Facebook"
+              title="Facebook"
               onClick={() => setMenuOpen(false)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.06] px-3 text-xs font-semibold text-[var(--fg)] transition-colors duration-200 hover:bg-white/[0.14] hover:text-[var(--accent)]"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[var(--fg)] transition-colors duration-200 hover:bg-white/[0.14] hover:text-[var(--accent)]"
             >
-              <FacebookLogo size={15} weight="fill" />
-              <span>Facebook</span>
+              <FacebookLogo size={19} weight="fill" />
             </a>
             <a
               href={CONTACT_CONFIG.tiktokUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="TikTok"
+              title="TikTok"
               onClick={() => setMenuOpen(false)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-white/[0.06] px-3 text-xs font-semibold text-[var(--fg)] transition-colors duration-200 hover:bg-white/[0.14] hover:text-[var(--accent)]"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[var(--fg)] transition-colors duration-200 hover:bg-white/[0.14] hover:text-[var(--accent)]"
             >
-              <TiktokLogo size={15} weight="fill" />
-              <span>TikTok</span>
+              <TiktokLogo size={19} weight="fill" />
             </a>
             <button
               type="button"
@@ -639,9 +663,9 @@ export function PixelDogCompanion({
               className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-[var(--fg-muted)] transition-colors duration-200 hover:bg-white/[0.12] hover:text-[var(--fg)] cursor-pointer"
             >
               {sleeping ? (
-                <SunHorizon size={17} weight="duotone" />
+                <SunHorizon size={18} weight="duotone" />
               ) : (
-                <MoonStars size={17} weight="duotone" />
+                <MoonStars size={18} weight="duotone" />
               )}
             </button>
           </motion.div>
