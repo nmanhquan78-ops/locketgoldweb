@@ -354,8 +354,6 @@ function StorefrontContent() {
         open={paymentModalOpen}
         order={activeOrder}
         paidSuccess={paidSuccess}
-        checkingPayment={checkingPayment}
-        onCheckPaymentNow={() => void checkOrderStatus(true)}
         onClose={() => setPaymentModalOpen(false)}
         onCopyFeedback={showToast}
       />
