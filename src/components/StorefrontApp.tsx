@@ -46,8 +46,6 @@ function StorefrontContent() {
   const [activeOrder, setActiveOrder] = useState<OrderResponse | null>(null);
   const [orderSnapshot, setOrderSnapshot] = useState<OrderSnapshot | null>(null);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [confirmError, setConfirmError] = useState<string | null>(null);
   const [paidSuccess, setPaidSuccess] = useState(false);
   const [checkingPayment, setCheckingPayment] = useState(false);
 
@@ -218,7 +216,6 @@ function StorefrontContent() {
       });
       setActiveOrder(data);
       setPaidSuccess(false);
-      setConfirmError(null);
       setCartOpen(false);
       setPaymentModalOpen(true);
     } catch {
@@ -227,55 +224,6 @@ function StorefrontContent() {
       setSubmitting(false);
     }
   }, [account, contact, cart]);
-
-  const handleConfirmPaid = useCallback(async () => {
-    if (!orderSnapshot) return;
-
-    const payload: OrderPayload = {
-      items: orderSnapshot.items,
-      account: orderSnapshot.account,
-      contact: orderSnapshot.contact,
-      status: "paid",
-      orderCode: activeOrder?.orderId,
-    };
-
-    setConfirming(true);
-    setConfirmError(null);
-
-    try {
-      const response = await fetch("/api/order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = (await response.json().catch(() => null)) as
-        | OrderResponse
-        | OrderErrorResponse
-        | null;
-
-      if (!response.ok || !data || !data.ok) {
-        setConfirmError(
-          data?.message ??
-            "Chưa gửi được xác nhận thanh toán. Vui lòng bấm thử lại."
-        );
-        return;
-      }
-
-      setActiveOrder(data);
-      if (data.orderId) {
-        paidNotifiedOrderRef.current = data.orderId;
-      }
-      setPaidSuccess(true);
-      setCart([]);
-      emitGoldSparks(undefined, undefined, "gold");
-      emitDogSignal("paid-success");
-    } catch {
-      setConfirmError("Lỗi kết nối mạng. Vui lòng bấm thử lại.");
-    } finally {
-      setConfirming(false);
-    }
-  }, [orderSnapshot, activeOrder?.orderId, emitDogSignal]);
 
   const handleAutoPaid = useCallback(() => {
     const currentId = activeOrder?.orderId ?? null;
@@ -405,12 +353,9 @@ function StorefrontContent() {
       <PaymentModal
         open={paymentModalOpen}
         order={activeOrder}
-        confirming={confirming}
-        confirmError={confirmError}
         paidSuccess={paidSuccess}
         checkingPayment={checkingPayment}
         onCheckPaymentNow={() => void checkOrderStatus(true)}
-        onConfirmPaid={handleConfirmPaid}
         onClose={() => setPaymentModalOpen(false)}
         onCopyFeedback={showToast}
       />

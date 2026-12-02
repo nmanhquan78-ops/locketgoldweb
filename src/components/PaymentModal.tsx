@@ -11,7 +11,6 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowCounterClockwise,
   Check,
-  CircleNotch,
   Copy,
   WarningCircle,
   X,
@@ -23,12 +22,9 @@ import { useSmoothScroll } from "./SmoothScrollProvider";
 interface PaymentModalProps {
   open: boolean;
   order: OrderResponse | null;
-  confirming: boolean;
-  confirmError: string | null;
   paidSuccess: boolean;
   checkingPayment: boolean;
   onCheckPaymentNow: () => void;
-  onConfirmPaid: () => Promise<void>;
   onClose: () => void;
   onCopyFeedback: (message: string) => void;
 }
@@ -38,12 +34,9 @@ type CopyKey = "account" | "amount" | "note";
 export function PaymentModal({
   open,
   order,
-  confirming,
-  confirmError,
   paidSuccess,
   checkingPayment,
   onCheckPaymentNow,
-  onConfirmPaid,
   onClose,
   onCopyFeedback,
 }: PaymentModalProps) {
@@ -78,7 +71,7 @@ export function PaymentModal({
     document.body.style.overflow = "hidden";
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !confirming) {
+      if (e.key === "Escape" && paidSuccess) {
         onClose();
       }
     };
@@ -89,7 +82,7 @@ export function PaymentModal({
       start();
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, confirming, onClose, stop, start]);
+  }, [open, paidSuccess, onClose, stop, start]);
 
   const handleCopy = useCallback(
     async (key: CopyKey, text: string) => {
@@ -146,7 +139,7 @@ export function PaymentModal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={() => {
-              if (!confirming) onClose();
+              if (paidSuccess) onClose();
             }}
             className="fixed inset-0 bg-[var(--scrim)] backdrop-blur-[6px]"
           />
@@ -173,16 +166,17 @@ export function PaymentModal({
                   Mã đơn: {order.orderId}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={confirming}
-                aria-label="Đóng"
-                title="Đóng"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg-muted)] transition-[background-color,color] duration-200 hover:bg-[var(--surface-raised)] hover:text-[var(--fg)] disabled:opacity-40 cursor-pointer"
-              >
-                <X size={20} weight="regular" />
-              </button>
+              {paidSuccess && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Đóng"
+                  title="Đóng"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg-muted)] transition-[background-color,color] duration-200 hover:bg-[var(--surface-raised)] hover:text-[var(--fg)] cursor-pointer"
+                >
+                  <X size={20} weight="regular" />
+                </button>
+              )}
             </header>
 
             {paidSuccess ? (
@@ -450,51 +444,10 @@ export function PaymentModal({
                     </div>
                   </dl>
 
-                  {confirmError && (
-                    <div
-                      role="alert"
-                      className="mt-4 flex items-start justify-between gap-3 rounded-[12px] border border-[var(--danger-border)] bg-[var(--danger-soft)] p-3 text-xs text-[var(--danger)]"
-                    >
-                      <div className="flex items-start gap-2 min-w-0">
-                        <WarningCircle
-                          size={16}
-                          weight="fill"
-                          className="mt-0.5 shrink-0"
-                        />
-                        <span className="leading-relaxed">{confirmError}</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => void onConfirmPaid()}
-                        disabled={confirming}
-                        className="shrink-0 rounded-[8px] border border-[var(--danger-border)] px-2.5 py-1 text-xs font-semibold text-[var(--fg)] cursor-pointer"
-                      >
-                        Thử lại
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="mt-5">
-                    <button
-                      type="button"
-                      onClick={() => void onConfirmPaid()}
-                      disabled={confirming}
-                      className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--accent)] px-5 text-sm font-bold text-[var(--accent-fg)] transition-[background-color,transform,opacity] duration-200 hover:bg-[var(--accent-hover)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-                    >
-                      {confirming ? (
-                        <>
-                          <CircleNotch
-                            size={18}
-                            weight="bold"
-                            className="animate-spin"
-                          />
-                          <span>Đang gửi...</span>
-                        </>
-                      ) : (
-                        <span>Đã chuyển khoản</span>
-                      )}
-                    </button>
-                  </div>
+                  <p className="mt-4 rounded-[12px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-xs leading-relaxed text-[var(--fg-muted)]">
+                    Chờ hệ thống tự động xác nhận giao dịch từ SePay — cửa sổ sẽ
+                    mở khóa sau khi thanh toán thành công.
+                  </p>
                 </div>
               </div>
               </div>
