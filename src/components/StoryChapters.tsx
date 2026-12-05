@@ -17,6 +17,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUpRight,
+  CaretDown,
   ChatCircleDots,
   Check,
   CloudSlash,
@@ -34,6 +35,7 @@ import {
   UserCircle,
 } from "@phosphor-icons/react";
 import { formatVND } from "@/lib/config";
+import { getSeasonMeta, type SeasonId } from "@/lib/season";
 import {
   PRODUCTS,
   REVIEWS,
@@ -47,6 +49,7 @@ import {
   SpotifyLogoMark,
   YouTubeNoAdMark,
 } from "./BrandMarks";
+import { CeoStorySection } from "./CeoStorySection";
 import { EmberCanvas } from "./EmberCanvas";
 import { FaqAccordion } from "./FaqAccordion";
 import { GoldPassCard3D } from "./GoldPassCard3D";
@@ -54,6 +57,7 @@ import { emitGoldSparks } from "./GoldSparkBurst";
 import { InteractivePerkChips } from "./InteractivePerkChips";
 import { LocketCompareCard } from "./LocketCompareCard";
 import { LocketHeroShowcase } from "./LocketHeroShowcase";
+import { SeasonSwitcher } from "./SeasonEffects";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 import { StepStageVisual } from "./StepStageVisual";
 
@@ -75,43 +79,6 @@ const COMMITMENT_TICKER: readonly string[] = [
   "Kèm YouTube No-Ad",
   "56 khung widget miễn phí",
   "Tự động xác nhận SePay",
-] as const;
-
-const MANIFESTO_TOKENS: readonly { text: string; tone?: "gold" | "spotify" }[] = [
-  { text: "Bạn" },
-  { text: "mở" },
-  { text: "Locket", tone: "gold" },
-  { text: "mỗi" },
-  { text: "sáng" },
-  { text: "không" },
-  { text: "vì" },
-  { text: "ứng" },
-  { text: "dụng," },
-  { text: "mà" },
-  { text: "vì" },
-  { text: "người" },
-  { text: "ở" },
-  { text: "đầu" },
-  { text: "bên" },
-  { text: "kia." },
-  { text: "Một" },
-  { text: "lần" },
-  { text: "nâng" },
-  { text: "cấp" },
-  { text: "Gold", tone: "gold" },
-  { text: "—" },
-  { text: "giữ" },
-  { text: "trọn" },
-  { text: "ảnh" },
-  { text: "HD," },
-  { text: "tặng" },
-  { text: "kèm" },
-  { text: "Spotify", tone: "spotify" },
-  { text: "và" },
-  { text: "YouTube" },
-  { text: "sạch" },
-  { text: "quảng" },
-  { text: "cáo." },
 ] as const;
 
 const STEP_ICONS = [
@@ -162,36 +129,26 @@ interface SplitHeadlineProps {
 }
 
 function SplitHeadline({ lines }: SplitHeadlineProps) {
-  let wordIndex = 0;
-
   return (
-    <h1 className="font-display max-w-5xl text-[clamp(1.7rem,3.75vw,3.65rem)] font-bold leading-[1.12] tracking-[-0.03em] text-[var(--fg)]">
+    <h1 className="font-display max-w-5xl text-[clamp(1.75rem,3.8vw,3.65rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--fg)]">
       {lines.map((line, lineIdx) => {
         const words = line.text.split(" ");
         return (
           <span key={line.text} className="block">
             {words.map((word, idx) => {
-              const currentIdx = wordIndex++;
               const isHighlighted =
                 line.highlightWord &&
                 word.toLowerCase().includes(line.highlightWord.toLowerCase());
               return (
                 <span key={`${lineIdx}-${idx}`}>
                   <span className="split-word-mask">
-                    <motion.span
-                      initial={{ y: "108%", opacity: 0 }}
-                      animate={{ y: "0%", opacity: 1 }}
-                      transition={{
-                        duration: 0.72,
-                        delay: 0.08 + currentIdx * 0.065,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
+                    <span
                       className={`inline-block ${
                         isHighlighted ? "text-[var(--accent)]" : ""
                       }`}
                     >
                       {word}
-                    </motion.span>
+                    </span>
                   </span>
                   {idx < words.length - 1 ? " " : ""}
                 </span>
@@ -470,6 +427,9 @@ function ProductCard({
 
 interface StoryChaptersProps {
   recentlyAddedId: number | null;
+  season: SeasonId;
+  onChangeSeason: (season: SeasonId) => void;
+  onReplayWelcome: () => void;
   onAddToCart: (product: Product) => void;
   onPerkInteract?: () => void;
   onOpenWidgetFrames?: () => void;
@@ -477,6 +437,9 @@ interface StoryChaptersProps {
 
 export function StoryChapters({
   recentlyAddedId,
+  season,
+  onChangeSeason,
+  onReplayWelcome,
   onAddToCart,
   onPerkInteract,
   onOpenWidgetFrames,
@@ -485,11 +448,10 @@ export function StoryChapters({
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
   const [activeStep, setActiveStep] = useState<number>(1);
   const [ctaOffset, setCtaOffset] = useState({ x: 0, y: 0 });
+  const seasonMeta = getSeasonMeta(season);
 
   const heroStageRef = useRef<HTMLDivElement | null>(null);
   const heroShowcaseParallaxRef = useRef<HTMLDivElement | null>(null);
-  const manifestoRef = useRef<HTMLElement | null>(null);
-  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
 
   const filteredProducts = useMemo(() => {
@@ -518,28 +480,6 @@ export function StoryChapters({
             scrub: 0.7,
           },
         });
-      }
-
-      const words = wordRefs.current.filter(
-        (el): el is HTMLSpanElement => el !== null
-      );
-      if (manifestoRef.current && words.length > 0) {
-        gsap.fromTo(
-          words,
-          { opacity: 0.36, y: 5 },
-          {
-            opacity: 1,
-            y: 0,
-            stagger: 0.04,
-            ease: "none",
-            scrollTrigger: {
-              trigger: manifestoRef.current,
-              start: "top 85%",
-              end: "bottom 50%",
-              scrub: 0.6,
-            },
-          }
-        );
       }
     });
 
@@ -603,32 +543,36 @@ export function StoryChapters({
 
             <EmberCanvas />
 
+            <div className="relative z-20 mb-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/70 py-1.5 pl-2 pr-3.5">
+                <div className="flex shrink-0 items-center -space-x-1.5">
+                  <LocketLogoMark
+                    size={24}
+                    className="rounded-[7px] ring-2 ring-[var(--bg)]"
+                  />
+                  <SpotifyLogoMark
+                    size={24}
+                    className="rounded-full ring-2 ring-[var(--bg)]"
+                  />
+                  <YouTubeNoAdMark
+                    size={24}
+                    className="rounded-[7px] ring-2 ring-[var(--bg)]"
+                  />
+                </div>
+                <span className="font-mono-num truncate text-[10px] sm:text-[11px] font-bold tracking-[0.06em] text-[var(--accent)]">
+                  {seasonMeta.heroGreeting}
+                </span>
+              </div>
+
+              <SeasonSwitcher
+                season={season}
+                onChangeSeason={onChangeSeason}
+                onReplayWelcome={onReplayWelcome}
+              />
+            </div>
+
             <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
               <div className="min-w-0 lg:col-span-7">
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                  className="mb-5 inline-flex items-center gap-3 whitespace-nowrap rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/70 py-1.5 pl-2 pr-4"
-                >
-                  <div className="flex items-center -space-x-1.5">
-                    <LocketLogoMark
-                      size={24}
-                      className="rounded-[7px] ring-2 ring-[var(--bg)]"
-                    />
-                    <SpotifyLogoMark
-                      size={24}
-                      className="rounded-full ring-2 ring-[var(--bg)]"
-                    />
-                    <YouTubeNoAdMark
-                      size={24}
-                      className="rounded-[7px] ring-2 ring-[var(--bg)]"
-                    />
-                  </div>
-                  <span className="font-mono-num text-[11px] tracking-[0.1em] text-[var(--accent)]">
-                    COMBO 3 TRONG 1 · TỪ 35K
-                  </span>
-                </motion.div>
 
                 <SplitHeadline
                   lines={[
@@ -637,30 +581,12 @@ export function StoryChapters({
                   ]}
                 />
 
-                <motion.p
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.65,
-                    delay: 0.42,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="mt-6 max-w-lg text-[15px] sm:text-base leading-relaxed text-[var(--fg-muted)]"
-                >
+                <p className="mt-6 max-w-lg text-[15px] sm:text-base leading-relaxed text-[var(--fg-muted)]">
                   Kiểm tra tài khoản Locket trực tiếp, quét SePay nhận ngay hồ
                   sơ DNS kèm FREE Spotify Premium và YouTube không quảng cáo.
-                </motion.p>
+                </p>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.65,
-                    delay: 0.54,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="mt-8 flex flex-wrap items-center gap-4"
-                >
+                <div className="mt-8 flex flex-wrap items-center gap-4">
                   <motion.span
                     animate={{ x: ctaOffset.x, y: ctaOffset.y }}
                     transition={{ type: "spring", stiffness: 260, damping: 18 }}
@@ -687,18 +613,9 @@ export function StoryChapters({
                       </span>
                     </button>
                   </motion.span>
-                </motion.div>
+                </div>
 
-                <motion.ul
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.65,
-                    delay: 0.66,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-[var(--border)] pt-6 text-xs sm:text-[13px] text-[var(--fg-muted)]"
-                >
+                <ul className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-[var(--border)] pt-6 text-xs sm:text-[13px] text-[var(--fg-muted)]">
                   <li className="inline-flex items-center gap-2">
                     <ShieldCheck
                       size={16}
@@ -723,69 +640,40 @@ export function StoryChapters({
                     />
                     <span>Không mật khẩu</span>
                   </li>
-                </motion.ul>
+                </ul>
               </div>
 
-              <motion.div
+              <div
                 ref={heroShowcaseParallaxRef}
-                initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{
-                  duration: 0.9,
-                  delay: 0.22,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
                 className="min-w-0 lg:col-span-5"
               >
-                <LocketHeroShowcase />
-              </motion.div>
+                <LocketHeroShowcase season={season} />
+              </div>
+            </div>
+
+            {/* Subtle scroll-down anchor cue (Uplocket Hero pattern) */}
+            <div className="relative z-10 mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => scrollTo("#cau-chuyen")}
+                aria-label="Cuộn xem câu chuyện"
+                title="Xem tiếp"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)]/60 text-[var(--fg-muted)] transition-transform hover:translate-y-0.5 hover:border-[var(--accent-border)] hover:text-[var(--accent)] cursor-pointer"
+              >
+                <CaretDown size={16} weight="bold" />
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* STORYTELLING MANIFESTO + TACTILE PERK CHIPS + 3D PASS */}
-      <section
-        ref={manifestoRef}
-        aria-label="Câu chuyện Locket Gold"
-        className="pt-20 sm:pt-28 lg:pt-32"
-      >
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="min-w-0 lg:col-span-7">
-            <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-              Câu chuyện khung hình
-            </p>
-            <p className="font-display mt-5 text-[clamp(1.6rem,3vw,2.55rem)] font-bold leading-[1.28] tracking-[-0.025em] text-[var(--fg)]">
-              {MANIFESTO_TOKENS.map((tok, i) => (
-                <span
-                  key={`${tok.text}-${i}`}
-                  ref={(el) => {
-                    wordRefs.current[i] = el;
-                  }}
-                  className={`inline-block mr-[0.28em] will-change-transform ${
-                    tok.tone === "gold"
-                      ? "text-[var(--accent)]"
-                      : tok.tone === "spotify"
-                        ? "text-[var(--spotify)]"
-                        : ""
-                  }`}
-                >
-                  {tok.text}
-                </span>
-              ))}
-            </p>
+      {/* CÂU CHUYỆN 4 CHƯƠNG ĐỘNG THEO CUỘN (CODEFRONTS STICKY STORYTELLING) */}
+      <CeoStorySection
+        onOpenWidgetFrames={onOpenWidgetFrames}
+        onScrollToPricing={() => scrollTo("#bang-gia")}
+      />
 
-            {/* 3D Tactile Pressed Perk Chips (PinUI components-chips) */}
-            <InteractivePerkChips onSelectPerk={onPerkInteract} />
-          </div>
-
-          <div className="min-w-0 lg:col-span-5">
-            <GoldPassCard3D />
-          </div>
-        </div>
-      </section>
-
-      {/* QUYỀN LỢI AN TOÀN & SO SÁNH THƯỜNG VS GOLD */}
+      {/* QUYỀN LỢI AN TOÀN, SO SÁNH THƯỜNG VS GOLD & THẺ ĐẶC QUYỀN 3D */}
       <section id="quyen-loi" className="scroll-mt-20 pt-24 sm:pt-32 lg:pt-36">
         <div className="mb-8 flex flex-col gap-3 sm:mb-10">
           <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
@@ -847,6 +735,22 @@ export function StoryChapters({
                 </motion.div>
               );
             })}
+          </div>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="min-w-0 lg:col-span-7">
+            <p className="font-mono-num text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+              Trải nghiệm mở khóa
+            </p>
+            <p className="font-display mt-3 text-[clamp(1.35rem,2.4vw,2rem)] font-bold leading-[1.3] tracking-[-0.02em] text-[var(--fg)]">
+              Chạm từng chip đặc quyền bên dưới để xem chi tiết gói Gold trước
+              khi chọn.
+            </p>
+            <InteractivePerkChips onSelectPerk={onPerkInteract} />
+          </div>
+          <div className="min-w-0 lg:col-span-5">
+            <GoldPassCard3D />
           </div>
         </div>
       </section>

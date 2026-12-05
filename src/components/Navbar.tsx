@@ -4,28 +4,34 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   DiscordLogo,
+  FlowerLotus,
+  Ghost,
   GithubLogo,
   List,
   ShoppingBag,
+  Snowflake,
   X,
 } from "@phosphor-icons/react";
 import { CONTACT_CONFIG } from "@/lib/config";
+import type { SeasonId } from "@/lib/season";
 import { LocketLogoMark } from "./BrandMarks";
+import { SeasonalNavbarGarland } from "./SeasonEffects";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
 const NAV_LINKS = [
+  { href: "#cau-chuyen", id: "cau-chuyen", label: "Câu chuyện" },
   { href: "#quyen-loi", id: "quyen-loi", label: "Quyền lợi" },
-  { href: "#cach-lam", id: "cach-lam", label: "Cách làm" },
   { href: "#bang-gia", id: "bang-gia", label: "Bảng giá" },
   { href: "#danh-gia", id: "danh-gia", label: "Đánh giá" },
 ] as const;
 
 interface NavbarProps {
   cartCount: number;
+  season: SeasonId;
   onOpenCart: () => void;
 }
 
-export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
+export function Navbar({ cartCount, season, onOpenCart }: NavbarProps) {
   const { scrollTo, activeChapter } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -78,9 +84,33 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
                 size={26}
                 className="shrink-0 shadow-[0_4px_14px_-4px_rgba(245,196,61,0.55)]"
               />
-              <span className="font-display text-base font-bold tracking-[-0.02em]">
+              <span className="font-display text-base font-extrabold tracking-[-0.02em]">
                 LocketChill
               </span>
+              {season === "christmas" && (
+                <Snowflake
+                  size={15}
+                  weight="fill"
+                  aria-hidden="true"
+                  className="text-[var(--accent)]"
+                />
+              )}
+              {season === "tet" && (
+                <FlowerLotus
+                  size={15}
+                  weight="fill"
+                  aria-hidden="true"
+                  className="text-[var(--accent)]"
+                />
+              )}
+              {season === "halloween" && (
+                <Ghost
+                  size={15}
+                  weight="fill"
+                  aria-hidden="true"
+                  className="text-[var(--accent)]"
+                />
+              )}
             </a>
           </div>
 
@@ -177,6 +207,8 @@ export function Navbar({ cartCount, onOpenCart }: NavbarProps) {
           </div>
         </div>
       </header>
+
+      <SeasonalNavbarGarland season={season} />
 
       {/* Compact Mobile Navigation Overlay */}
       <AnimatePresence>

@@ -1,22 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Be_Vietnam_Pro,
-  Bricolage_Grotesque,
-  JetBrains_Mono,
-} from "next/font/google";
+import { JetBrains_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
+const montserrat = Montserrat({
   subsets: ["latin", "vietnamese"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-bricolage",
-  display: "swap",
-});
-
-const beVietnam = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-be-vietnam",
+  weight: ["400", "500", "600", "700", "800", "900"],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
@@ -54,7 +43,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${bricolage.variable} ${beVietnam.variable} ${jetbrains.variable}`}
+      className={`${montserrat.variable} ${jetbrains.variable}`}
     >
       <body className="antialiased selection:bg-[var(--accent)] selection:text-[var(--accent-fg)]">
         <div className="grain-overlay" aria-hidden="true" />

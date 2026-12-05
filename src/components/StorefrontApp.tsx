@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CheckCircle } from "@phosphor-icons/react";
 import {
@@ -13,6 +19,7 @@ import {
   type OrderResponse,
   type Product,
 } from "@/lib/products";
+import { detectCurrentSeason, type SeasonId } from "@/lib/season";
 import { CartDrawer } from "./CartDrawer";
 import { CursorAura } from "./CursorAura";
 import { Footer } from "./Footer";
@@ -20,12 +27,17 @@ import { GoldSparkBurst, emitGoldSparks } from "./GoldSparkBurst";
 import { Navbar } from "./Navbar";
 import { PaymentModal, type CheckoutStage } from "./PaymentModal";
 import { PixelDogCompanion, type DogSignal } from "./PixelDogCompanion";
+import { SeasonalBackdrop } from "./SeasonEffects";
 import {
   SmoothScrollProvider,
   useSmoothScroll,
 } from "./SmoothScrollProvider";
 import { StoryChapters } from "./StoryChapters";
+import { WelcomeSplash } from "./WelcomeSplash";
 import { WidgetFrameModal } from "./WidgetFrameModal";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface OrderSnapshot {
   items: OrderItemInput[];
@@ -68,6 +80,8 @@ function StorefrontContent() {
 
   const [widgetFrameOpen, setWidgetFrameOpen] = useState(false);
   const [widgetFrameUsername, setWidgetFrameUsername] = useState("");
+  const [season, setSeason] = useState<SeasonId>("normal");
+  const [welcomeVisible, setWelcomeVisible] = useState(false);
 
   const [toast, setToast] = useState<string | null>(null);
   const [dogSignal, setDogSignal] = useState<DogSignal | null>(null);
@@ -454,19 +468,87 @@ function StorefrontContent() {
     setWidgetFrameOpen(true);
   }, []);
 
+  useIsomorphicLayoutEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paramSeason = params.get("season");
+    const valid = new Set<SeasonId>(["normal", "tet", "halloween", "christmas"]);
+    if (paramSeason && valid.has(paramSeason as SeasonId)) {
+      setSeason(paramSeason as SeasonId);
+    } else {
+      const saved = window.localStorage.getItem("locketchill_season");
+      if (saved && valid.has(saved as SeasonId)) {
+        setSeason(saved as SeasonId);
+      } else {
+        setSeason(detectCurrentSeason());
+      }
+    }
+
+    if (params.get("nosplash") !== "1") {
+      const seen = window.sessionStorage.getItem("locketchill_welcome_seen");
+      if (seen !== "1") {
+        setWelcomeVisible(true);
+      }
+    }
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    document.documentElement.dataset.season = season;
+  }, [season]);
+
+  const handleChangeSeason = useCallback(
+    (nextSeason: SeasonId) => {
+      setSeason(nextSeason);
+      try {
+        window.localStorage.setItem("locketchill_season", nextSeason);
+      } catch {
+        // WHY: Ignore storage errors in private browsing modes.
+      }
+      const labels: Record<SeasonId, string> = {
+        normal: "Chủ đề Ngày thường",
+        tet: "Chủ đề Tết Nguyên Đán",
+        halloween: "Chủ đề Halloween",
+        christmas: "Chủ đề Giáng Sinh",
+      };
+      showToast(labels[nextSeason]);
+    },
+    [showToast]
+  );
+
+  const handleFinishWelcome = useCallback(() => {
+    setWelcomeVisible(false);
+    try {
+      window.sessionStorage.setItem("locketchill_welcome_seen", "1");
+    } catch {
+      // WHY: Ignore storage errors in private browsing modes.
+    }
+  }, []);
+
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
-    <div className="min-h-dvh bg-[var(--bg)] text-[var(--fg)]">
+    <div className="relative min-h-dvh bg-[var(--bg)] text-[var(--fg)] transition-colors duration-500">
+      <WelcomeSplash
+        visible={welcomeVisible}
+        season={season}
+        onFinish={handleFinishWelcome}
+      />
+      <SeasonalBackdrop season={season} />
       <CursorAura />
       <GoldSparkBurst />
       <PixelDogCompanion
         signal={dogSignal}
-        modalOpen={paymentModalOpen || widgetFrameOpen}
+        modalOpen={paymentModalOpen || widgetFrameOpen || welcomeVisible}
       />
-      <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
+      <Navbar
+        cartCount={cartCount}
+        season={season}
+        onOpenCart={() => setCartOpen(true)}
+      />
 
       <StoryChapters
+        season={season}
+        onChangeSeason={handleChangeSeason}
+        onReplayWelcome={() => setWelcomeVisible(true)}
         onAddToCart={handleAddToCart}
         recentlyAddedId={recentlyAddedId}
         onPerkInteract={() => emitDogSignal("perk-click")}

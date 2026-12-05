@@ -80,44 +80,45 @@ function bakeGrid(
 }
 
 function getFrameForMood(mood: DogMood, elapsed: number): DogFrameName {
+  const safeElapsed = Number.isFinite(elapsed) && elapsed >= 0 ? elapsed : 0;
   switch (mood) {
     case "trot": {
       const seq: DogFrameName[] = ["trot0", "trot1", "trot2", "trot3"];
-      return seq[Math.floor(elapsed * 8.5) % seq.length];
+      return seq[Math.floor(safeElapsed * 8.5) % seq.length] ?? "trot0";
     }
     case "run":
-      return Math.floor(elapsed * 11) % 2 === 0 ? "run0" : "run1";
+      return Math.floor(safeElapsed * 11) % 2 === 0 ? "run0" : "run1";
     case "sit": {
-      const cycle = elapsed % 3.6;
+      const cycle = safeElapsed % 3.6;
       if (cycle > 3.25) return "sitBlink";
-      return Math.floor(elapsed * 2.4) % 2 === 0 ? "sit0" : "sit1";
+      return Math.floor(safeElapsed * 2.4) % 2 === 0 ? "sit0" : "sit1";
     }
     case "sitTilt":
       return "sitTilt";
     case "sitEar":
-      return Math.floor(elapsed * 3.5) % 2 === 0 ? "sitEar" : "sit0";
+      return Math.floor(safeElapsed * 3.5) % 2 === 0 ? "sitEar" : "sit0";
     case "sniff":
-      return Math.floor(elapsed * 5.2) % 2 === 0 ? "sniff0" : "sniff1";
+      return Math.floor(safeElapsed * 5.2) % 2 === 0 ? "sniff0" : "sniff1";
     case "sneeze":
-      return Math.floor(elapsed * 6) % 2 === 0 ? "sneeze0" : "sneeze1";
+      return Math.floor(safeElapsed * 6) % 2 === 0 ? "sneeze0" : "sneeze1";
     case "stalk":
-      return Math.floor(elapsed * 4.5) % 2 === 0 ? "stalk0" : "stalk1";
+      return Math.floor(safeElapsed * 4.5) % 2 === 0 ? "stalk0" : "stalk1";
     case "pounce":
-      return Math.floor(elapsed * 6.5) % 2 === 0 ? "pounce0" : "pounce1";
+      return Math.floor(safeElapsed * 6.5) % 2 === 0 ? "pounce0" : "pounce1";
     case "bellyRoll": {
       const seq: DogFrameName[] = ["bellyRoll0", "bellyRoll1", "bellyRoll2", "bellyRoll1"];
-      return seq[Math.floor(elapsed * 5.2) % seq.length];
+      return seq[Math.floor(safeElapsed * 5.2) % seq.length] ?? "bellyRoll0";
     }
     case "scratchEar":
-      return Math.floor(elapsed * 7.2) % 2 === 0 ? "scratchEar0" : "scratchEar1";
+      return Math.floor(safeElapsed * 7.2) % 2 === 0 ? "scratchEar0" : "scratchEar1";
     case "yawnStretch":
-      return elapsed % 2 < 1.1 ? "yawnStretch0" : "yawnStretch1";
+      return safeElapsed % 2 < 1.1 ? "yawnStretch0" : "yawnStretch1";
     case "bow":
       return "bow";
     case "hop":
-      return Math.floor(elapsed * 7.5) % 2 === 0 ? "hop" : "trot1";
+      return Math.floor(safeElapsed * 7.5) % 2 === 0 ? "hop" : "trot1";
     case "nap":
-      return Math.floor(elapsed * 1.4) % 2 === 0 ? "nap0" : "nap1";
+      return Math.floor(safeElapsed * 1.4) % 2 === 0 ? "nap0" : "nap1";
   }
 }
 
@@ -460,9 +461,9 @@ export function PixelDogCompanion({
       ctx.fill();
 
       const frameName = getFrameForMood(s.mood, s.moodElapsed);
-      const sprite = s.facingRight
-        ? spriteRight[frameName]
-        : spriteLeft[frameName];
+      const sprite =
+        (s.facingRight ? spriteRight[frameName] : spriteLeft[frameName]) ??
+        spriteRight.sit0;
 
       const hopLift =
         s.mood === "hop" || s.mood === "pounce"
@@ -470,13 +471,15 @@ export function PixelDogCompanion({
           : 0;
 
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(
-        sprite,
-        Math.round(s.x - DRAW_W / 2),
-        Math.round(s.y - DRAW_H + 8 - hopLift),
-        DRAW_W,
-        DRAW_H
-      );
+      if (sprite && sprite.width > 0) {
+        ctx.drawImage(
+          sprite,
+          Math.round(s.x - DRAW_W / 2),
+          Math.round(s.y - DRAW_H + 8 - hopLift),
+          DRAW_W,
+          DRAW_H
+        );
+      }
 
       if (s.emote && now < s.emoteUntil) {
         const emoteImg = emoteBank[s.emote];

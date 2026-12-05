@@ -412,7 +412,7 @@ export function PaymentModal({
                           <span>Đang tạo mã QR...</span>
                         </>
                       ) : (
-                        <span>Tạo MÃ QR · {formatVND(cartTotal)}</span>
+                        <span>Tạo mã QR · {formatVND(cartTotal)}</span>
                       )}
                     </button>
                   </form>
@@ -583,7 +583,7 @@ export function PaymentModal({
                       <span>Đang tạo mã QR...</span>
                     </>
                   ) : (
-                    <span>Tạo MÃ QR · {formatVND(cartTotal)}</span>
+                    <span>Tạo mã QR · {formatVND(cartTotal)}</span>
                   )}
                 </button>
               </div>
