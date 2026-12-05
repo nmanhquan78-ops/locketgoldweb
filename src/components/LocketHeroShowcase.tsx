@@ -283,7 +283,7 @@ export function LocketHeroShowcase() {
               <span />
             </span>
             <span className="font-mono-num text-[10px] text-[var(--spotify)]">
-              Tặng kèm miễn phí
+              FREE trong hồ sơ DNS
             </span>
           </div>
         </div>

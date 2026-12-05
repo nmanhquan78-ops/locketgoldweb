@@ -6,7 +6,7 @@
   <a href="https://discord.com" target="_blank" rel="noopener noreferrer" title="Discord"><img src="https://cdn.simpleicons.org/discord/5865F2" alt="Discord" width="17" height="17" align="absmiddle" /></a>
 </p>
 
-Website bán gói nâng cấp **Locket Gold** và **Spotify Premium** kèm **YouTube No-Ad**, thiết kế theo hệ màu **Obsidian Gold**, tích hợp **SePay VietQR (MB Bank)** tự động kiểm tra giao dịch mỗi 4 giây, thông báo đơn hàng qua **Telegram Bot API** và chú cún **Pixel Shiba** tương tác trực tiếp trên trang.
+Website bán gói nâng cấp **Locket Gold** (tích hợp sẵn **FREE Spotify Premium** & **YouTube No-Ad** trong hồ sơ DNS Safari) và **YouTube Premium chính hãng**, thiết kế theo hệ màu **Obsidian Gold**, kiểm tra tài khoản Locket trực tiếp, thanh toán **SePay VietQR (MB Bank)** tự cấp QR hồ sơ DNS, đổi **56 khung widget** trực tiếp trên web và chú cún **Pixel Shiba** tương tác.
 
 **Trang chạy thực tế:** https://locketgold-vn.vercel.app
 
@@ -16,7 +16,7 @@ Website bán gói nâng cấp **Locket Gold** và **Spotify Premium** kèm **You
 
 ![Locket Gold Desktop Hero](docs/preview-desktop.png)
 
-### 2. Bảng giá 5 gói, bộ lọc & lưu ý phân biệt YouTube
+### 2. Bảng giá 3 gói, callout FREE Spotify DNS & đổi khung widget
 
 ![Locket Gold Pricing](docs/preview-pricing.png)
 
@@ -30,20 +30,20 @@ Website bán gói nâng cấp **Locket Gold** và **Spotify Premium** kèm **You
 
 ## Tính năng chính
 
-- **5 gói rõ giá, không phí ẩn:** Locket Gold 1 Năm (`30.000đ`) & Vĩnh Viễn (`80.000đ`) tặng kèm Spotify Premium + YouTube No-Ad; Spotify Premium 1 Năm (`30.000đ`) & Vĩnh Viễn (`80.000đ`) kèm YouTube No-Ad; và gói **YouTube Premium – 1 Tháng (`45.000đ`)** nâng cấp trực tiếp tài khoản Google chính chủ (chính hãng + YouTube Music), kèm mục lưu ý phân biệt rõ ngay dưới bảng giá.
-- **Chú cún Pixel Shiba tương tác:** Một chú cún pixel duy nhất (`src/components/PixelDogCompanion.tsx`) tự do chạy quanh trang, đánh hơi thẻ gói, phản ứng khi thêm giỏ hàng / thanh toán thành công và bấm trực tiếp vào chú cún để mở nhanh liên hệ **Zalo**, **Facebook**, **TikTok**.
-- **Hiệu ứng Obsidian Gold & Aura phản hồi:** Con trỏ ánh kim 2 lớp tự đổi màu vàng Gold / xanh Spotify theo khu vực rê chuột, vòng quỹ đạo Hero, thẻ 3D nghiêng theo chuột, nút CTA hút từ tính nhẹ, chip đặc quyền nổi 3D và 15 phản hồi chạy 2 hàng ngược chiều.
-- **Thanh toán SePay VietQR tự động:** Tạo mã QR chính thức qua `qr.sepay.vn` cho tài khoản **MB Bank**, tự điền số tiền + mã đơn và tự đối soát giao dịch mỗi 4 giây qua `/api/order/status`, có sẵn nút sao chép nhanh STK, số tiền và nội dung chuyển khoản.
-- **Thông báo đơn hàng qua Telegram:** Gửi đủ 2 trạng thái (`KHÁCH TẠO ĐƠN CHỜ CHUYỂN KHOẢN` và `KHÁCH BÁO ĐÃ CHUYỂN KHOẢN`) từ server route `POST /api/order`, không lộ bot token xuống trình duyệt.
+- **3 gói rõ giá, không phí ẩn:** Locket Gold 1 Năm (`35.000đ`) & Vĩnh Viễn (`85.000đ`) đi kèm **FREE Spotify Premium + YouTube No-Ad có sẵn trong hồ sơ DNS**, và gói **YouTube Premium – 1 Tháng (`45.000đ`)** nâng cấp trực tiếp tài khoản Google chính chủ.
+- **Quy trình thanh toán 4 bước thông minh:** Kiểm tra link/username Locket thật -> xem ảnh đại diện & trạng thái, chọn ngày *Thành viên từ* (Hôm nay hoặc tùy chọn) -> quét mã **SePay VietQR MB Bank** -> tự động xác nhận và cấp mã **QR cài hồ sơ DNS qua Safari (iPhone/iPad)**.
+- **Đổi 56 khung widget trực tiếp trên web:** Thư viện 56 khung ảnh Locket (`GET /api/locket/frames`) kèm lọc danh mục, xem thử khung và áp dụng ngay cho tài khoản (`POST /api/locket/frame`).
+- **Chú cún Pixel Shiba tương tác:** Một chú cún pixel duy nhất (`src/components/PixelDogCompanion.tsx`) chạy quanh trang, đánh hơi thẻ gói, phản ứng khi thêm giỏ hàng / thanh toán thành công và mở nhanh liên hệ **Zalo**, **Facebook**, **TikTok**.
+- **Thông báo đơn hàng qua Telegram:** Báo chi tiết đơn chờ thanh toán, kích hoạt DNS thành công hoặc cảnh báo xử lý thủ công qua server route `POST /api/order` và `POST /api/order/activate`, không lộ khóa bí mật xuống trình duyệt.
 - **Tối ưu đa thiết bị:** Tôn trọng `prefers-reduced-motion`, không tràn ngang trên desktop (`1440px`), tablet (`768px`) và mobile (`390px`).
 
 ## Cấu trúc thư mục chính
 
-- `src/components/StoryChapters.tsx` — Luồng kể chuyện toàn trang, bảng giá, quy trình 5 bước và 15 đánh giá.
-- `src/components/LocketHeroShowcase.tsx` — Khung iPhone 3D với Locket Widget đổi tự động và thanh ứng dụng phóng to.
-- `src/components/PixelDogCompanion.tsx` — Chú cún Pixel Shiba chạy trên canvas 60fps tương tác với đồ vật và người dùng.
-- `src/components/PaymentModal.tsx` — Cửa sổ mã SePay VietQR, đếm ngược 15 phút và tự kiểm tra thanh toán.
-- `src/app/api/order/route.ts` & `src/app/api/order/status/route.ts` — Xác thực đơn hàng phía server, kết nối Telegram và kiểm tra trạng thái SePay.
+- `src/components/StoryChapters.tsx` — Luồng kể chuyện toàn trang, bảng giá 3 gói, callout FREE Spotify DNS, quy trình 5 bước và 15 đánh giá.
+- `src/components/CartDrawer.tsx` — Ngăn giỏ hàng gọn sạch xem trước gói đã chọn và theo dõi đơn SePay chờ thanh toán.
+- `src/components/PaymentModal.tsx` — Luồng thanh toán 4 bước (kiểm tra Locket, chọn ngày thành viên, SePay VietQR, QR cài Safari DNS).
+- `src/components/WidgetFrameModal.tsx` — Thư viện 56 khung widget Locket xem thử và áp dụng trực tiếp.
+- `src/app/api/locket/*` & `src/app/api/order/*` — API xác thực đơn hàng, tra cứu Locket, cấp hồ sơ DNS tự động và đổi khung widget phía server.
 
 ## Cài đặt & chạy thử
 
@@ -71,13 +71,14 @@ Mở trình duyệt tại `http://localhost:3000`.
 | `TELEGRAM_BOT_TOKEN` | Có | `123456789:AAExampleBotToken` | Token bot Telegram (chỉ đọc trên server) |
 | `TELEGRAM_CHAT_ID` | Có | `8458902635` | Chat ID nhận thông báo đơn hàng |
 | `SEPAY_API_TOKEN` | Có | `your_sepay_api_token_here` | API Token SePay đọc lịch sử tiền vào MB Bank (chỉ đọc trên server) |
-| `NEXT_PUBLIC_DISCORD_URL` | Không | `https://discord.com` | Liên kết mở từ biểu tượng Discord cuối trang |
-| `NEXT_PUBLIC_GITHUB_URL` | Không | `https://github.com/broamstuck-cybr` | Liên kết mở từ biểu tượng GitHub cuối trang |
+| `UPLOCKET_API_KEY` | Có | `your_uplocket_api_key_here` | API Key CTV Uplocket để tra cứu tài khoản, cấp hồ sơ DNS và đổi khung widget |
+| `NEXT_PUBLIC_DISCORD_URL` | Không | `https://discord.com` | Liên kết mở từ biểu tượng Discord đầu trang |
+| `NEXT_PUBLIC_GITHUB_URL` | Không | `https://github.com/broamstuck-cybr` | Liên kết mở từ biểu tượng GitHub đầu trang |
 
 ## Triển khai lên Vercel
 
 1. Import repo `locketgoldweb` vào Vercel với framework Next.js.
-2. Vào **Settings → Environment Variables** và thêm `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+2. Vào **Settings → Environment Variables** và thêm `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SEPAY_API_TOKEN`, `UPLOCKET_API_KEY`.
 3. Chạy Deploy để xuất bản lên tên miền của bạn.
 
 ## Giấy phép

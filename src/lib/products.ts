@@ -1,4 +1,4 @@
-export type ProductCategory = "locket" | "spotify" | "youtube";
+export type ProductCategory = "locket" | "youtube";
 
 export type OrderStatus = "pending" | "paid";
 
@@ -11,6 +11,8 @@ export interface Product {
   badge: string;
   bonusTag: string;
   featured?: boolean;
+  uplocketPackageId?: string;
+  durationDays?: number;
   description: string;
   features: readonly string[];
 }
@@ -31,6 +33,7 @@ export interface OrderPayload {
   items: OrderItemInput[];
   account: string;
   contact: string;
+  memberSinceDate?: string;
   status: OrderStatus;
   orderCode?: string;
 }
@@ -50,6 +53,39 @@ export interface OrderErrorResponse {
   delivered: false;
   message: string;
   fieldErrors?: Record<string, string>;
+}
+
+export interface LocketProfile {
+  username: string;
+  uid: string;
+  name: string;
+  avatar: string | null;
+  isGold: boolean;
+  packageName?: string | null;
+  expiresAt?: string | null;
+}
+
+export interface ActivationResult {
+  ok: boolean;
+  orderId: string;
+  requiresDns?: boolean;
+  activationCode?: string;
+  username?: string;
+  installUrl?: string;
+  expiresAt?: string;
+  packageName?: string;
+  memberSinceDate?: string;
+  reused?: boolean;
+  error?: string;
+  errorCode?: number;
+}
+
+export interface WidgetFrameItem {
+  uid: string;
+  name: string;
+  url: string;
+  category: string;
+  categoryName: string;
 }
 
 export interface UpgradeStep {
@@ -82,70 +118,40 @@ export const PRODUCTS: readonly Product[] = [
   {
     id: 1,
     name: "Locket Gold – 1 Năm",
-    price: 30000,
+    price: 35000,
     duration: "1 Năm",
     category: "locket",
     badge: "Tiết kiệm",
-    bonusTag: "Tặng Spotify 1 Năm + YouTube No-Ad",
+    bonusTag: "FREE Spotify Premium có sẵn trong hồ sơ DNS",
+    uplocketPackageId: "cmvf4bdjr0016muqknkf92ksy",
+    durationDays: 365,
     description:
-      "Mở khóa trọn bộ tính năng Locket Gold trong 12 tháng, tặng kèm Spotify Premium và YouTube không quảng cáo.",
+      "Mở khóa trọn bộ Locket Gold 365 ngày kèm FREE Spotify Premium & YouTube No-Ad tích hợp sẵn trong hồ sơ DNS.",
     features: [
-      "Huy hiệu Gold và đổi biểu tượng ứng dụng",
-      "Đăng ảnh từ thư viện, quay video dài hơn",
-      "Tặng kèm Spotify 1 Năm + YouTube No-Ad",
-      "Bảo hành ổn định trọn 12 tháng",
+      "Huy hiệu Gold, video 30s & ảnh thư viện HD",
+      "FREE Spotify Premium có sẵn trong hồ sơ DNS",
+      "Kèm YouTube No-Ad & 56 khung viền widget",
+      "Chọn ngày kích hoạt & cài QR tự động 24/7",
     ],
   },
   {
     id: 2,
     name: "Locket Gold – Vĩnh Viễn",
-    price: 80000,
+    price: 85000,
     duration: "Vĩnh viễn",
     category: "locket",
     badge: "Trọn đời",
-    bonusTag: "Tặng Spotify Vĩnh Viễn + YouTube No-Ad",
     featured: true,
+    uplocketPackageId: "cmvf4bdjv0017muqkpqy1k3v4",
+    durationDays: 9999,
+    bonusTag: "FREE Spotify Premium có sẵn trong hồ sơ DNS",
     description:
-      "Nâng cấp một lần dùng lâu dài, bao gồm trọn gói Spotify Vĩnh Viễn và YouTube phát nền không quảng cáo.",
+      "Nâng cấp một lần dùng trọn đời, tích hợp sẵn FREE Spotify Premium và YouTube No-Ad ngay trong hồ sơ DNS Safari.",
     features: [
-      "Mở khóa toàn bộ tính năng Locket Gold trọn đời",
-      "Tặng kèm Spotify Vĩnh Viễn + YouTube No-Ad",
-      "Không gia hạn hàng tháng, không phát sinh phí",
-      "Hỗ trợ kỹ thuật trực tiếp qua Zalo",
-    ],
-  },
-  {
-    id: 3,
-    name: "Spotify Premium – 1 Năm",
-    price: 30000,
-    duration: "1 Năm",
-    category: "spotify",
-    badge: "1 Năm",
-    bonusTag: "Kèm YouTube No-Ad + phát nền",
-    description:
-      "Nghe nhạc liền mạch không quảng cáo suốt 1 năm, tặng kèm YouTube No-Ad phát nền khi tắt màn hình.",
-    features: [
-      "Không quảng cáo, chuyển bài không giới hạn",
-      "Âm thanh chất lượng cao trên mọi thiết bị",
-      "Kèm YouTube không quảng cáo + phát nền",
-      "Bảo hành xuyên suốt 12 tháng sử dụng",
-    ],
-  },
-  {
-    id: 4,
-    name: "Spotify Premium – Vĩnh Viễn",
-    price: 80000,
-    duration: "Vĩnh viễn",
-    category: "spotify",
-    badge: "Trọn đời",
-    bonusTag: "Kèm YouTube No-Ad + phát nền",
-    description:
-      "Thanh toán một lần để nghe Spotify Premium lâu dài, kèm sẵn YouTube không quảng cáo và phát nhạc nền.",
-    features: [
-      "Nghe nhạc không quảng cáo, tua bài thoải mái",
-      "Kèm YouTube No-Ad + phát khi tắt màn hình",
-      "Kích hoạt nhanh, không cần cung cấp mật khẩu",
-      "Hỗ trợ bảo hành trực tiếp qua Zalo",
+      "Locket Gold trọn đời + 56 khung viền widget",
+      "FREE Spotify Premium vĩnh viễn trong hồ sơ DNS",
+      "Kèm YouTube No-Ad tắt màn hình không quảng cáo",
+      "Cấp mã QR cài đặt tự động ngay sau khi chuyển khoản",
     ],
   },
   {
@@ -178,33 +184,33 @@ export function getProductById(id: number): Product | undefined {
 export const STEPS: readonly UpgradeStep[] = [
   {
     step: 1,
-    title: "Chọn gói phù hợp",
+    title: "Chọn gói Locket Gold",
     description:
-      "Chọn Locket Gold hoặc Spotify Premium (1 năm / vĩnh viễn) rồi thêm vào giỏ.",
+      "Chọn gói 1 Năm (35k) hoặc Vĩnh Viễn (85k) — cả hai đều có sẵn FREE Spotify Premium trong hồ sơ DNS.",
   },
   {
     step: 2,
-    title: "Nhập thông tin nhận gói",
+    title: "Kiểm tra tài khoản Locket",
     description:
-      "Điền username hoặc link tài khoản cần nâng cấp cùng SĐT Zalo / link Facebook.",
+      "Dán link hoặc username Locket để hệ thống xác nhận đúng tên và ảnh đại diện trước khi thanh toán.",
   },
   {
     step: 3,
-    title: "Quét mã VietQR thanh toán",
+    title: "Chọn ngày kích hoạt huy hiệu",
     description:
-      "Mở app ngân hàng quét mã QR đã điền sẵn số tiền và nội dung chuyển khoản.",
+      "Tự chọn ngày Thành viên từ là hôm nay hoặc một ngày kỷ niệm riêng bạn muốn hiển thị trên Locket.",
   },
   {
     step: 4,
-    title: "Tự động xác nhận SePay",
+    title: "Quét mã SePay VietQR",
     description:
-      "SePay tự đối soát trong vài giây hoặc bấm xác nhận để báo đơn ngay về Telegram.",
+      "Quét mã QR MB Bank điền sẵn số tiền và nội dung, hệ thống SePay tự xác nhận trong vài giây.",
   },
   {
     step: 5,
-    title: "Kích hoạt trong 5–15 phút",
+    title: "Nhận QR cài hồ sơ DNS ngay",
     description:
-      "Hoàn tất nâng cấp thẳng trên máy chính chủ qua Zalo, không hỏi mật khẩu.",
+      "Quét mã bằng camera iPhone để cài hồ sơ DNS qua Safari, mở Locket nhận Gold & đổi khung widget ngay.",
   },
 ] as const;
 
@@ -238,11 +244,11 @@ export const BENEFITS: readonly BenefitItem[] = [
       "Mở huy hiệu Gold, gửi ảnh từ thư viện, quay video dài hơn và tùy chỉnh biểu tượng trên màn hình chính.",
   },
   {
-    id: "spotify-premium-perks",
+    id: "spotify-dns-free",
     group: "perk",
-    title: "Tặng kèm Spotify Premium",
+    title: "FREE Spotify trong hồ sơ DNS",
     description:
-      "Nghe nhạc không bị quảng cáo chen ngang, chọn bài và chuyển bài tùy ý với chất lượng âm thanh cao.",
+      "Không tốn tiền mua lẻ Spotify — cài 1 hồ sơ DNS là mở khóa sẵn Spotify Premium nghe nhạc không quảng cáo.",
   },
   {
     id: "youtube-noad-perks",
@@ -258,74 +264,74 @@ export const REVIEWS: readonly ReviewItem[] = [
     id: "rv-1",
     author: "@khang.ng",
     packageName: "Locket Gold – 1 Năm",
-    content: "30k một năm, hời hơn ly trà sữa.",
+    content: "35k một năm mà có sẵn FREE Spotify trong DNS luôn, quá hời.",
   },
   {
     id: "rv-2",
     author: "@trucly.05",
     packageName: "Locket Gold – Vĩnh Viễn",
     content:
-      "Lấy gói vĩnh viễn cho nhẹ đầu, khỏi lo hết hạn giữa chừng. Quét QR cái vèo là dùng được liền.",
+      "Lấy gói vĩnh viễn cho nhẹ đầu, check đúng nick xong quét QR cái là ra link cài DNS liền.",
   },
   {
     id: "rv-3",
     author: "@duytuan_",
-    packageName: "Spotify Premium – 1 Năm",
+    packageName: "Locket Gold – Vĩnh Viễn",
     content:
-      "Hết quảng cáo chen ngang giữa bài, nghe album liền mạch. Shop rep nhanh, hỏi gì cũng trả lời tới nơi.",
+      "Tự chọn được ngày thành viên theo ngày kỷ niệm luôn, Spotify trong hồ sơ DNS chạy mượt.",
   },
   {
     id: "rv-4",
     author: "@nhatlinh.2k7",
     packageName: "Locket Gold – 1 Năm",
-    content: "Okela nha, mua tối qua sáng vẫn chạy ngon.",
+    content: "Okela nha, mua xong cài Safari 10 giây là thấy huy hiệu Gold.",
   },
   {
     id: "rv-5",
     author: "@b.ngocanh",
     packageName: "Locket Gold – Vĩnh Viễn",
     content:
-      "Gói 80k tính ra dùng lâu dài quá rẻ. Không phải đưa mật khẩu hay đụng tới iCloud nên yên tâm hẳn.",
+      "Gói 85k tính ra dùng lâu dài quá rẻ. Không phải đưa mật khẩu hay đụng tới iCloud nên yên tâm hẳn.",
   },
   {
     id: "rv-6",
     author: "@hm.04",
-    packageName: "Spotify Premium – Vĩnh Viễn",
+    packageName: "Locket Gold – 1 Năm",
     content:
-      "Mua gói vĩnh viễn xong thấy đúng đắn, khỏi tháng nào cũng nhớ gia hạn. Nghe nhạc cả ngày không vướng gì.",
+      "Đổi được cả khung viền widget dễ thương ngay trên web luôn, bạn bè hỏi suốt.",
   },
   {
     id: "rv-7",
     author: "@phuc.ng.2k8",
     packageName: "Locket Gold – 1 Năm",
-    content: "Tưởng đâu khó làm, ai ngờ chuyển khoản xong có liền.",
+    content: "Tưởng đâu khó cài, ai ngờ quét QR Safari 1 phát lên Gold luôn.",
   },
   {
     id: "rv-8",
     author: "@thuha.2k6",
-    packageName: "Spotify Premium – 1 Năm",
+    packageName: "Locket Gold – Vĩnh Viễn",
     content:
-      "Nghe rõ hơn hẳn, tải nhạc offline đi học cũng tiện. Nói chung đáng tiền.",
+      "Chủ yếu thích cái Spotify Premium có sẵn trong DNS, đỡ phải mua riêng hàng tháng.",
   },
   {
     id: "rv-9",
     author: "@linhchi.1705",
     packageName: "Locket Gold – Vĩnh Viễn",
     content:
-      "Có kèm YouTube không quảng cáo, xem video đỡ bực mình. Tính ra lời hơn mua lẻ từng cái.",
+      "Có kèm YouTube không quảng cáo lẫn Spotify DNS, tính ra lời hơn mua lẻ từng cái.",
   },
   {
     id: "rv-10",
     author: "@kien.2k5",
     packageName: "Locket Gold – 1 Năm",
-    content: "Nửa đêm nhắn vẫn có người rep, hơi bất ngờ.",
+    content: "Thanh toán tự động nửa đêm vẫn nhận QR cài DNS liền tay.",
   },
   {
     id: "rv-11",
     author: "@my.tran.05",
-    packageName: "Spotify Premium – 1 Năm",
+    packageName: "Locket Gold – 1 Năm",
     content:
-      "Dùng mấy tháng rồi chưa trục trặc gì, giá này sinh viên chịu được. Lúc đầu hơi ngại, giờ thấy ổn.",
+      "Check đúng avatar nick mình mới chuyển tiền nên đỡ sợ nhầm tài khoản hẳn.",
   },
   {
     id: "rv-12",
@@ -339,20 +345,20 @@ export const REVIEWS: readonly ReviewItem[] = [
     author: "@ngoc.han.05",
     packageName: "Locket Gold – 1 Năm",
     content:
-      "Mua xong có hướng dẫn rõ ràng, làm theo vài phút là xong. Bạn nào không rành máy cũng tự làm được.",
+      "Mới nâng cấp xong gắn thêm khung Gấu Teddy nhìn widget xinh xỉu.",
   },
   {
     id: "rv-14",
     author: "@trunghieu.2k7",
-    packageName: "Spotify Premium – Vĩnh Viễn",
+    packageName: "YouTube Premium – 1 Tháng",
     content:
-      "Chốt vĩnh viễn cho khỏi lăn tăn, tính ra mỗi năm rẻ hơn ly cà phê.",
+      "Lấy thêm gói YouTube chính hãng cho TV ở nhà xem 4K không dính quảng cáo.",
   },
   {
     id: "rv-15",
     author: "@peach.mai.2k6",
     packageName: "Locket Gold – 1 Năm",
-    content: "Xịn nha, widget với ảnh Locket mượt, không giật.",
+    content: "Xịn nha, widget với ảnh thư viện HD đăng mượt, không giật.",
   },
 ] as const;
 
@@ -361,30 +367,30 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "faq-icloud",
     question: "Nâng cấp có cần mật khẩu hay đụng tới iCloud không?",
     answer:
-      "Không. Bạn chỉ cần gửi tên người dùng hoặc link Locket. Tuyệt đối không đăng nhập iCloud lạ, không cài ứng dụng ngoài App Store.",
+      "Không. Bạn chỉ cần nhập username hoặc dán link Locket, hệ thống kiểm tra đúng tên tài khoản và cấp hồ sơ DNS cài trực tiếp qua Safari trên iPhone.",
+  },
+  {
+    id: "faq-spotify-dns",
+    question: "FREE Spotify Premium có sẵn trong hồ sơ DNS dùng thế nào?",
+    answer:
+      "Khi cài xong hồ sơ DNS từ mã QR thành công, Spotify và YouTube No-Ad trên iPhone sẽ được kích hoạt tự động cùng Locket Gold mà không cần mua gói Spotify riêng.",
+  },
+  {
+    id: "faq-sepay",
+    question: "Chuyển khoản xong bao lâu thì nhận được mã cài đặt?",
+    answer:
+      "Ngay lập tức. Khi SePay xác nhận tiền vào MB Bank, web sẽ tự động tạo hồ sơ DNS và hiện ngay mã QR + link cài đặt Safari trên màn hình.",
   },
   {
     id: "faq-combo",
     question: "YouTube tặng kèm khác gì gói YouTube Premium 45k/tháng?",
     answer:
-      "YouTube tặng kèm khi mua Locket Gold hoặc Spotify là bản chặn quảng cáo và phát nền. Còn gói 45.000đ/tháng là gói YouTube Premium chính hãng riêng, nâng cấp trực tiếp lên tài khoản Google chính chủ (kèm YouTube Music và dùng trên mọi thiết bị).",
-  },
-  {
-    id: "faq-sepay",
-    question: "Quét mã VietQR xong hệ thống có tự xác nhận không?",
-    answer:
-      "Có. Ngay khi bạn chuyển khoản đúng nội dung QR, hệ thống SePay sẽ tự đối soát trong vài giây và báo đơn về máy shop để kích hoạt ngay.",
-  },
-  {
-    id: "faq-time",
-    question: "Mất bao lâu thì tài khoản lên huy hiệu Gold?",
-    answer:
-      "Thông thường khoảng 5–15 phút sau khi xác nhận chuyển khoản. Nếu cần gấp, bạn nhắn thẳng Zalo 0889662225 kèm ảnh biên lai để ưu tiên xử lý.",
+      "YouTube No-Ad trong hồ sơ DNS chặn quảng cáo trên iPhone. Còn gói 45.000đ/tháng là gói YouTube Premium chính hãng nâng cấp thẳng lên tài khoản Google để xem trên cả TV, Android và máy tính.",
   },
   {
     id: "faq-device",
-    question: "Điện thoại Android có nâng cấp được không?",
+    question: "Điện thoại Android có cài được Locket Gold không?",
     answer:
-      "Không. Hiện tại các gói Locket Gold và Spotify chỉ hỗ trợ iPhone (iOS), không hỗ trợ Android. Riêng gói YouTube Premium 45.000đ/tháng nâng cấp trực tiếp trên tài khoản Google chính chủ.",
+      "Không. Hồ sơ DNS Locket Gold và FREE Spotify chỉ cài được trên iPhone/iPad bằng trình duyệt Safari (không hỗ trợ Android hay máy tính). Riêng gói YouTube Premium 45.000đ/tháng dùng được trên mọi thiết bị.",
   },
 ] as const;

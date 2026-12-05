@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "img.vietqr.io",
       },
+      {
+        protocol: "https",
+        hostname: "uplocket.io.vn",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.roflix.top",
+      },
     ],
   },
 };

@@ -30,6 +30,7 @@ import {
   QrCode,
   ShieldCheck,
   ShoppingBag,
+  Sparkle,
   UserCircle,
 } from "@phosphor-icons/react";
 import { formatVND } from "@/lib/config";
@@ -63,17 +64,16 @@ type FilterTab = "all" | ProductCategory;
 const FILTER_TABS: readonly { id: FilterTab; label: string }[] = [
   { id: "all", label: "Tất cả" },
   { id: "locket", label: "Locket Gold" },
-  { id: "spotify", label: "Spotify" },
   { id: "youtube", label: "YouTube" },
 ] as const;
 
 const COMMITMENT_TICKER: readonly string[] = [
-  "30.000đ / 1 Năm",
-  "80.000đ / Vĩnh Viễn",
+  "35.000đ / 1 Năm",
+  "85.000đ / Vĩnh Viễn",
   "YouTube Premium 45.000đ / Tháng",
-  "Tặng Spotify Premium",
+  "FREE Spotify trong hồ sơ DNS",
   "Kèm YouTube No-Ad",
-  "Không đụng iCloud",
+  "56 khung widget miễn phí",
   "Tự động xác nhận SePay",
 ] as const;
 
@@ -143,9 +143,9 @@ const COMPANION_BENEFITS = [
     id: "bonus-pack",
     icon: Headphones,
     accent: "spotify" as const,
-    title: "Tặng Spotify & YouTube",
+    title: "FREE Spotify trong DNS",
     description:
-      "Mọi gói kèm YouTube No-Ad. Mua Locket Gold tặng thêm Spotify cùng hạn.",
+      "Hồ sơ DNS tích hợp sẵn Spotify Premium & YouTube No-Ad hoàn toàn miễn phí.",
   },
   {
     id: "zalo-support",
@@ -153,7 +153,7 @@ const COMPANION_BENEFITS = [
     accent: "gold" as const,
     title: "Hỗ trợ nhanh qua Zalo",
     description:
-      "Kích hoạt trong 5–15 phút và bảo hành xuyên suốt gói.",
+      "Xuất hồ sơ DNS tự động sau thanh toán và bảo hành xuyên suốt gói.",
   },
 ] as const;
 
@@ -245,7 +245,6 @@ function ProductCard({
   onAddToCart,
 }: ProductCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const isSpotify = product.category === "spotify";
   const isYoutube = product.category === "youtube";
   const isFeatured = Boolean(product.featured);
 
@@ -268,7 +267,7 @@ function ProductCard({
   }, []);
 
   const handleAddClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    emitGoldSparks(e.clientX, e.clientY, isSpotify ? "spotify" : "gold");
+    emitGoldSparks(e.clientX, e.clientY, "gold");
     onAddToCart(product);
   };
 
@@ -289,17 +288,10 @@ function ProductCard({
         ref={cardRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        data-accent={isSpotify ? "spotify" : isYoutube ? "youtube" : "gold"}
+        data-accent={isYoutube ? "youtube" : "gold"}
         className="spotlight-card double-bezel-core relative flex h-full flex-col justify-between overflow-hidden p-6 sm:p-7"
       >
         {isFeatured && <div aria-hidden="true" className="foil-sweep" />}
-
-        {isSpotify && (
-          <span
-            aria-hidden="true"
-            className="absolute inset-x-7 top-0 h-[2px] rounded-b-full bg-[var(--spotify)]"
-          />
-        )}
 
         {isYoutube && (
           <span
@@ -312,9 +304,7 @@ function ProductCard({
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-4 min-w-0">
               <div className="relative shrink-0">
-                {isSpotify ? (
-                  <SpotifyLogoMark size={44} />
-                ) : isYoutube ? (
+                {isYoutube ? (
                   <YouTubeNoAdMark size={44} />
                 ) : (
                   <LocketLogoMark
@@ -330,7 +320,7 @@ function ProductCard({
                     <YouTubeNoAdMark size={16} />
                   </span>
                 )}
-                {!isSpotify && !isYoutube && (
+                {!isYoutube && (
                   <span
                     aria-hidden="true"
                     className="absolute -bottom-1 -right-1.5 rounded-full ring-2 ring-[var(--surface)]"
@@ -345,11 +335,7 @@ function ProductCard({
                   <span
                     aria-hidden="true"
                     className={`h-1.5 w-1.5 rounded-full ${
-                      isSpotify
-                        ? "bg-[var(--spotify)]"
-                        : isYoutube
-                          ? "bg-[var(--youtube)]"
-                          : "bg-[var(--accent)]"
+                      isYoutube ? "bg-[var(--youtube)]" : "bg-[var(--accent)]"
                     }`}
                   />
                   <span className="font-mono-num text-[11px] uppercase tracking-[0.14em] text-[var(--fg-muted)]">
@@ -394,11 +380,9 @@ function ProductCard({
 
           <div
             className={`mt-5 flex items-center justify-between gap-2.5 rounded-[14px] border px-3.5 py-2.5 text-xs font-medium ${
-              isSpotify
-                ? "border-[var(--spotify-border)] bg-[var(--spotify-soft)] text-[var(--fg)]"
-                : isYoutube
-                  ? "border-[var(--youtube-border)] bg-[var(--youtube-soft)] text-[var(--fg)]"
-                  : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+              isYoutube
+                ? "border-[var(--youtube-border)] bg-[var(--youtube-soft)] text-[var(--fg)]"
+                : "border-[var(--spotify-border)] bg-[var(--spotify-soft)] text-[var(--fg)]"
             }`}
           >
             <div className="flex items-center gap-2 min-w-0">
@@ -409,11 +393,19 @@ function ProductCard({
                   className="shrink-0 text-[var(--youtube)]"
                 />
               ) : (
-                <Gift size={15} weight="duotone" className="shrink-0" />
+                <Gift
+                  size={15}
+                  weight="duotone"
+                  className="shrink-0 text-[var(--spotify)]"
+                />
               )}
               <span className="leading-snug">{product.bonusTag}</span>
             </div>
-            <YouTubeNoAdMark size={20} className="shrink-0" />
+            {isYoutube ? (
+              <YouTubeNoAdMark size={20} className="shrink-0" />
+            ) : (
+              <SpotifyLogoMark size={20} className="shrink-0" />
+            )}
           </div>
 
           <ul
@@ -427,11 +419,9 @@ function ProductCard({
               <li key={feat} className="flex items-start gap-2.5">
                 <span
                   className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                    isSpotify
-                      ? "border-[var(--spotify-border)] text-[var(--spotify)]"
-                      : isYoutube
-                        ? "border-[var(--youtube-border)] text-[var(--youtube)]"
-                        : "border-[var(--accent-border)] text-[var(--accent)]"
+                    isYoutube
+                      ? "border-[var(--youtube-border)] text-[var(--youtube)]"
+                      : "border-[var(--accent-border)] text-[var(--accent)]"
                   }`}
                 >
                   <Check size={10} weight="bold" />
@@ -445,12 +435,14 @@ function ProductCard({
         <button
           type="button"
           onClick={handleAddClick}
-          className={`group relative z-10 mt-7 flex min-h-[50px] w-full items-center justify-between rounded-full pl-6 pr-2 text-sm font-semibold transition-[background-color,color,border-color,transform] duration-200 cursor-pointer ${
+          className={`group relative z-10 mt-7 flex min-h-[50px] w-full items-center justify-between rounded-full pl-6 pr-2 text-sm font-bold transition-[background-color,color,border-color,transform,filter,box-shadow] duration-200 cursor-pointer ${
             justAdded
-              ? "bg-[var(--ok)] text-[var(--accent-fg)]"
+              ? "bg-[var(--ok)] text-[var(--accent-fg)] shadow-[0_10px_28px_-10px_rgba(34,197,94,0.55)]"
               : isFeatured
-                ? "cta-3d-press bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
-                : "border border-[var(--border-strong)] bg-[var(--surface-raised)] text-[var(--fg)] hover:border-[var(--accent-border)] hover:text-[var(--accent)] active:scale-[0.98]"
+                ? "cta-3d-press bg-[var(--accent)] text-[var(--accent-fg)] shadow-[0_14px_34px_-10px_rgba(245,196,61,0.65)] hover:bg-[var(--accent-hover)]"
+                : isYoutube
+                  ? "bg-[var(--youtube)] text-white shadow-[0_12px_30px_-10px_rgba(255,68,68,0.48)] hover:brightness-110 active:scale-[0.98]"
+                  : "bg-[var(--accent)] text-[var(--accent-fg)] shadow-[0_12px_30px_-10px_rgba(245,196,61,0.48)] hover:bg-[var(--accent-hover)] active:scale-[0.98]"
           }`}
         >
           <span>{justAdded ? "Đã thêm" : "Thêm vào giỏ"}</span>
@@ -459,9 +451,9 @@ function ProductCard({
             className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-105 ${
               justAdded
                 ? "bg-black/15 text-[var(--accent-fg)]"
-                : isFeatured
-                  ? "bg-black/15 text-[var(--accent-fg)]"
-                  : "bg-white/[0.06] text-[var(--fg)] group-hover:bg-[var(--accent-soft)] group-hover:text-[var(--accent)]"
+                : isYoutube
+                  ? "bg-black/20 text-white"
+                  : "bg-black/15 text-[var(--accent-fg)]"
             }`}
           >
             {justAdded ? (
@@ -480,12 +472,14 @@ interface StoryChaptersProps {
   recentlyAddedId: number | null;
   onAddToCart: (product: Product) => void;
   onPerkInteract?: () => void;
+  onOpenWidgetFrames?: () => void;
 }
 
 export function StoryChapters({
   recentlyAddedId,
   onAddToCart,
   onPerkInteract,
+  onOpenWidgetFrames,
 }: StoryChaptersProps) {
   const { scrollTo } = useSmoothScroll();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
@@ -632,14 +626,14 @@ export function StoryChapters({
                     />
                   </div>
                   <span className="font-mono-num text-[11px] tracking-[0.1em] text-[var(--accent)]">
-                    COMBO 3 TRONG 1 · TỪ 30K
+                    COMBO 3 TRONG 1 · TỪ 35K
                   </span>
                 </motion.div>
 
                 <SplitHeadline
                   lines={[
                     { text: "Locket Gold chính chủ.", highlightWord: "Gold" },
-                    { text: "Tặng kèm Spotify." },
+                    { text: "Kèm FREE Spotify DNS." },
                   ]}
                 />
 
@@ -653,8 +647,8 @@ export function StoryChapters({
                   }}
                   className="mt-6 max-w-lg text-[15px] sm:text-base leading-relaxed text-[var(--fg-muted)]"
                 >
-                  Nâng cấp thẳng trên tài khoản của bạn. Mở huy hiệu Gold, ảnh
-                  HD, kèm Spotify Premium và YouTube không quảng cáo.
+                  Kiểm tra tài khoản Locket trực tiếp, quét SePay nhận ngay hồ
+                  sơ DNS kèm FREE Spotify Premium và YouTube không quảng cáo.
                 </motion.p>
 
                 <motion.div
@@ -925,7 +919,7 @@ export function StoryChapters({
         </div>
       </section>
 
-      {/* BẢNG GIÁ 4 GÓI & LIQUID TABS */}
+      {/* BẢNG GIÁ 3 GÓI & CALLOUT FREE SPOTIFY DNS */}
       <section
         id="bang-gia"
         className="relative scroll-mt-20 pt-24 sm:pt-32 lg:pt-36"
@@ -986,6 +980,31 @@ export function StoryChapters({
           </div>
         </div>
 
+        <div className="relative z-10 mt-7 flex flex-col gap-4 rounded-[22px] border border-[var(--spotify-border)] bg-[var(--spotify-soft)] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-start gap-3.5 sm:items-center">
+            <SpotifyLogoMark size={38} className="shrink-0" />
+            <div className="min-w-0">
+              <p className="font-display text-sm sm:text-base font-bold text-[var(--fg)]">
+                FREE Spotify Premium có sẵn trong hồ sơ DNS
+              </p>
+              <p className="mt-0.5 text-xs sm:text-sm text-[var(--fg-muted)]">
+                Mua Locket Gold tự động kèm Spotify Premium + YouTube No-Ad trên iPhone, không cần mua riêng.
+              </p>
+            </div>
+          </div>
+
+          {onOpenWidgetFrames && (
+            <button
+              type="button"
+              onClick={onOpenWidgetFrames}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 text-xs sm:text-sm font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] cursor-pointer"
+            >
+              <Sparkle size={16} weight="duotone" />
+              <span>Đổi khung widget</span>
+            </button>
+          )}
+        </div>
+
         {filteredProducts.length === 0 ? (
           <div className="mt-10 flex flex-col items-center justify-center rounded-[24px] border border-[var(--border)] bg-[var(--surface)] px-6 py-16 text-center">
             <p className="text-base font-medium text-[var(--fg)]">
@@ -1029,14 +1048,15 @@ export function StoryChapters({
                 <strong className="font-semibold text-[var(--fg)]">
                   Thiết bị hỗ trợ:
                 </strong>{" "}
-                Các gói Locket Gold và Spotify chỉ hỗ trợ iPhone (iOS), không hỗ
-                trợ Android.
+                Gói Locket Gold tự động xuất hồ sơ DNS cài qua Safari trên iPhone
+                / iPad (tích hợp sẵn FREE Spotify Premium &amp; YouTube chặn quảng
+                cáo). Không hỗ trợ Android.
               </p>
               <p className="text-[var(--fg-muted)]">
                 <strong className="font-semibold text-[var(--fg)]">
-                  YouTube tặng kèm khi mua Locket / Spotify:
+                  YouTube trong hồ sơ DNS:
                 </strong>{" "}
-                chỉ chặn quảng cáo và phát nền khi tắt màn hình.
+                chặn quảng cáo và phát nền khi tắt màn hình ngay trên máy cài DNS.
               </p>
               <p className="text-[var(--fg-muted)]">
                 <strong className="font-semibold text-[var(--fg)]">

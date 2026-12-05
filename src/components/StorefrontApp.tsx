@@ -3,31 +3,35 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CheckCircle } from "@phosphor-icons/react";
-import type {
-  CartItem,
-  OrderErrorResponse,
-  OrderItemInput,
-  OrderPayload,
-  OrderResponse,
-  Product,
+import {
+  type ActivationResult,
+  type CartItem,
+  type LocketProfile,
+  type OrderErrorResponse,
+  type OrderItemInput,
+  type OrderPayload,
+  type OrderResponse,
+  type Product,
 } from "@/lib/products";
 import { CartDrawer } from "./CartDrawer";
 import { CursorAura } from "./CursorAura";
 import { Footer } from "./Footer";
 import { GoldSparkBurst, emitGoldSparks } from "./GoldSparkBurst";
 import { Navbar } from "./Navbar";
-import { PaymentModal } from "./PaymentModal";
+import { PaymentModal, type CheckoutStage } from "./PaymentModal";
 import { PixelDogCompanion, type DogSignal } from "./PixelDogCompanion";
 import {
   SmoothScrollProvider,
   useSmoothScroll,
 } from "./SmoothScrollProvider";
 import { StoryChapters } from "./StoryChapters";
+import { WidgetFrameModal } from "./WidgetFrameModal";
 
 interface OrderSnapshot {
   items: OrderItemInput[];
   account: string;
   contact: string;
+  memberSinceDate?: string;
 }
 
 function StorefrontContent() {
@@ -37,17 +41,33 @@ function StorefrontContent() {
   const [cartOpen, setCartOpen] = useState(false);
   const [recentlyAddedId, setRecentlyAddedId] = useState<number | null>(null);
 
-  const [account, setAccount] = useState("");
-  const [contact, setContact] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [checkoutStage, setCheckoutStage] = useState<CheckoutStage>("input");
+  const [locketProfile, setLocketProfile] = useState<LocketProfile | null>(
+    null
+  );
+  const [memberSinceMode, setMemberSinceMode] = useState<"today" | "custom">(
+    "today"
+  );
+  const [customDate, setCustomDate] = useState("2024-05-03");
+  const [zaloContact, setZaloContact] = useState("");
+  const [youtubeEmail, setYoutubeEmail] = useState("");
+  const [checkingLocket, setCheckingLocket] = useState(false);
+  const [creatingOrder, setCreatingOrder] = useState(false);
+  const [activatingDns, setActivatingDns] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const [activeOrder, setActiveOrder] = useState<OrderResponse | null>(null);
-  const [orderSnapshot, setOrderSnapshot] = useState<OrderSnapshot | null>(null);
+  const [orderSnapshot, setOrderSnapshot] = useState<OrderSnapshot | null>(
+    null
+  );
+  const [activationResult, setActivationResult] =
+    useState<ActivationResult | null>(null);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [paidSuccess, setPaidSuccess] = useState(false);
   const [checkingPayment, setCheckingPayment] = useState(false);
+
+  const [widgetFrameOpen, setWidgetFrameOpen] = useState(false);
+  const [widgetFrameUsername, setWidgetFrameUsername] = useState("");
 
   const [toast, setToast] = useState<string | null>(null);
   const [dogSignal, setDogSignal] = useState<DogSignal | null>(null);
@@ -64,7 +84,7 @@ function StorefrontContent() {
     setToast(message);
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
-    }, 2200);
+    }, 2400);
   }, []);
 
   useEffect(() => {
@@ -131,44 +151,109 @@ function StorefrontContent() {
     scrollTo("#bang-gia");
   }, [scrollTo]);
 
-  const handleAccountChange = useCallback((value: string) => {
-    setAccount(value);
-    setFieldErrors((prev) => {
-      if (!prev.account) return prev;
-      const next = { ...prev };
-      delete next.account;
-      return next;
-    });
-  }, []);
+  const handleProceedCheckout = useCallback(() => {
+    if (cart.length === 0) return;
 
-  const handleContactChange = useCallback((value: string) => {
-    setContact(value);
-    setFieldErrors((prev) => {
-      if (!prev.contact) return prev;
-      const next = { ...prev };
-      delete next.contact;
-      return next;
-    });
-  }, []);
-
-  const handleSubmitPendingOrder = useCallback(async () => {
-    const trimmedAccount = account.trim();
-    const trimmedContact = contact.trim();
-    const nextErrors: Record<string, string> = {};
-
-    if (trimmedAccount.length < 2) {
-      nextErrors.account = "Nhập username hoặc link tài khoản cần nâng cấp.";
-    }
-    if (trimmedContact.length < 2) {
-      nextErrors.contact = "Nhập SĐT Zalo hoặc UID Facebook để liên hệ.";
+    if (paidSuccess) {
+      setActiveOrder(null);
+      setOrderSnapshot(null);
+      setPaidSuccess(false);
+      setActivationResult(null);
+      setLocketProfile(null);
     }
 
-    if (Object.keys(nextErrors).length > 0) {
-      setFieldErrors(nextErrors);
+    setFormError(null);
+    setCheckoutStage("input");
+    setCartOpen(false);
+    setPaymentModalOpen(true);
+  }, [cart.length, paidSuccess]);
+
+  const handleLookupLocket = useCallback(async (rawInput: string) => {
+    const trimmed = rawInput.trim();
+    if (trimmed.length < 2) {
+      setFormError("Nhập link Locket hoặc username cần nâng cấp.");
       return;
     }
 
-    if (cart.length === 0) return;
+    setCheckingLocket(true);
+    setFormError(null);
+
+    try {
+      const response = await fetch("/api/locket/lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: trimmed, input: trimmed }),
+      });
+
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        profile?: LocketProfile;
+        message?: string;
+      } | null;
+
+      if (!response.ok || !data?.ok || !data.profile) {
+        setFormError(
+          data?.message ??
+            "Không tìm thấy tài khoản Locket này. Kiểm tra lại link hoặc username."
+        );
+        return;
+      }
+
+      setLocketProfile(data.profile);
+      setCheckoutStage("confirm");
+    } catch {
+      setFormError("Chưa kết nối được máy chủ kiểm tra Locket. Thử lại sau.");
+    } finally {
+      setCheckingLocket(false);
+    }
+  }, []);
+
+  const handleCreateQrOrder = useCallback(async () => {
+    if (cart.length === 0) {
+      setFormError("Giỏ hàng đang trống. Chọn ít nhất 1 gói trước nhé.");
+      return;
+    }
+
+    const hasLocket = cart.some((item) => item.category === "locket");
+    let accountValue = "";
+    let memberSinceDate: string | undefined;
+
+    if (hasLocket) {
+      if (!locketProfile?.username) {
+        setFormError("Vui lòng kiểm tra tài khoản Locket trước.");
+        setCheckoutStage("input");
+        return;
+      }
+      accountValue = locketProfile.username;
+      if (memberSinceMode === "today") {
+        memberSinceDate = "today";
+      } else {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(customDate)) {
+          setFormError("Chọn ngày thành viên hợp lệ.");
+          return;
+        }
+        memberSinceDate = customDate;
+      }
+    } else {
+      const trimmedEmail = youtubeEmail.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        setFormError("Nhập đúng Gmail cần nâng YouTube Premium.");
+        return;
+      }
+      accountValue = trimmedEmail;
+    }
+
+    const contactValue =
+      zaloContact.trim().length >= 2
+        ? zaloContact.trim()
+        : hasLocket
+          ? `Locket @${accountValue}`
+          : "";
+
+    if (!hasLocket && contactValue.length < 2) {
+      setFormError("Nhập SĐT Zalo hoặc cách liên hệ để nhận kích hoạt.");
+      return;
+    }
 
     const itemsPayload: OrderItemInput[] = cart.map(({ id, qty }) => ({
       id,
@@ -177,14 +262,14 @@ function StorefrontContent() {
 
     const payload: OrderPayload = {
       items: itemsPayload,
-      account: trimmedAccount,
-      contact: trimmedContact,
+      account: accountValue,
+      contact: contactValue,
+      memberSinceDate,
       status: "pending",
     };
 
-    setSubmitting(true);
-    setSubmitError(null);
-    setFieldErrors({});
+    setCreatingOrder(true);
+    setFormError(null);
 
     try {
       const response = await fetch("/api/order", {
@@ -199,63 +284,114 @@ function StorefrontContent() {
         | null;
 
       if (!response.ok || !data || !data.ok) {
-        if (data && "fieldErrors" in data && data.fieldErrors) {
-          setFieldErrors(data.fieldErrors);
-        }
-        setSubmitError(
+        setFormError(
           data?.message ??
-            "Chưa tạo được đơn hàng. Vui lòng kiểm tra mạng và thử lại."
+            "Chưa tạo được mã QR thanh toán. Vui lòng thử lại sau."
         );
         return;
       }
 
+      paidNotifiedOrderRef.current = null;
       setOrderSnapshot({
         items: itemsPayload,
-        account: trimmedAccount,
-        contact: trimmedContact,
+        account: accountValue,
+        contact: contactValue,
+        memberSinceDate,
       });
       setActiveOrder(data);
       setPaidSuccess(false);
-      setCartOpen(false);
+      setActivationResult(null);
+      setCheckoutStage("qr");
       setPaymentModalOpen(true);
     } catch {
-      setSubmitError("Không thể kết nối máy chủ. Vui lòng thử lại.");
+      setFormError("Không thể kết nối máy chủ tạo đơn. Vui lòng thử lại.");
     } finally {
-      setSubmitting(false);
+      setCreatingOrder(false);
     }
-  }, [account, contact, cart]);
+  }, [
+    cart,
+    locketProfile,
+    memberSinceMode,
+    customDate,
+    youtubeEmail,
+    zaloContact,
+  ]);
+
+  const triggerOrderActivation = useCallback(
+    async (order: OrderResponse, snapshot: OrderSnapshot | null) => {
+      if (!snapshot) return;
+      setActivatingDns(true);
+
+      try {
+        const response = await fetch("/api/order/activate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderCode: order.orderId,
+            items: snapshot.items,
+            account: snapshot.account,
+            contact: snapshot.contact,
+            memberSinceDate: snapshot.memberSinceDate,
+          }),
+        });
+
+        const data = (await response.json().catch(() => null)) as
+          | ActivationResult
+          | null;
+
+        if (data) {
+          setActivationResult(data);
+          if (!data.ok && data.error) {
+            showToast(data.error);
+          }
+        } else if (!response.ok) {
+          setActivationResult({
+            ok: false,
+            orderId: order.orderId,
+            username: snapshot.account,
+            error:
+              "Hệ thống đang cấp hồ sơ DNS chậm. Bấm thử lại hoặc nhắn Zalo shop hỗ trợ ngay.",
+          });
+        }
+      } catch {
+        setActivationResult({
+          ok: false,
+          orderId: order.orderId,
+          username: snapshot.account,
+          error: "Lỗi mạng khi lấy link DNS. Vui lòng bấm thử lại.",
+        });
+      } finally {
+        setActivatingDns(false);
+      }
+    },
+    [showToast]
+  );
 
   const handleAutoPaid = useCallback(() => {
-    const currentId = activeOrder?.orderId ?? null;
-    if (currentId && paidNotifiedOrderRef.current === currentId) {
+    if (!activeOrder) return;
+    const currentId = activeOrder.orderId;
+    if (paidNotifiedOrderRef.current === currentId) {
       return;
     }
-    if (currentId) {
-      paidNotifiedOrderRef.current = currentId;
-    }
+    paidNotifiedOrderRef.current = currentId;
 
     setPaidSuccess(true);
     setCart([]);
     setCartOpen(false);
+    setCheckoutStage("success");
     setPaymentModalOpen(true);
     emitGoldSparks(undefined, undefined, "gold");
     emitDogSignal("paid-success");
     showToast("Đã nhận thanh toán tự động qua SePay");
 
-    if (orderSnapshot) {
-      fetch("/api/order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: orderSnapshot.items,
-          account: orderSnapshot.account,
-          contact: orderSnapshot.contact,
-          status: "paid",
-          orderCode: currentId ?? undefined,
-        } satisfies OrderPayload),
-      }).catch(() => {});
-    }
-  }, [orderSnapshot, activeOrder?.orderId, showToast, emitDogSignal]);
+    void triggerOrderActivation(activeOrder, orderSnapshot);
+  }, [
+    activeOrder,
+    orderSnapshot,
+    triggerOrderActivation,
+    emitDogSignal,
+    showToast,
+  ]);
 
   const checkOrderStatus = useCallback(
     async (manual = false) => {
@@ -309,19 +445,34 @@ function StorefrontContent() {
     };
   }, [activeOrder, paidSuccess, checkOrderStatus]);
 
+  const handleOpenWidgetFrames = useCallback((initialUser?: string) => {
+    setPaymentModalOpen(false);
+    setCartOpen(false);
+    if (initialUser) {
+      setWidgetFrameUsername(initialUser);
+    }
+    setWidgetFrameOpen(true);
+  }, []);
+
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
     <div className="min-h-dvh bg-[var(--bg)] text-[var(--fg)]">
       <CursorAura />
       <GoldSparkBurst />
-      <PixelDogCompanion signal={dogSignal} modalOpen={paymentModalOpen} />
+      <PixelDogCompanion
+        signal={dogSignal}
+        modalOpen={paymentModalOpen || widgetFrameOpen}
+      />
       <Navbar cartCount={cartCount} onOpenCart={() => setCartOpen(true)} />
 
       <StoryChapters
         onAddToCart={handleAddToCart}
         recentlyAddedId={recentlyAddedId}
         onPerkInteract={() => emitDogSignal("perk-click")}
+        onOpenWidgetFrames={() =>
+          handleOpenWidgetFrames(locketProfile?.username ?? "")
+        }
       />
 
       <Footer />
@@ -329,33 +480,61 @@ function StorefrontContent() {
       <CartDrawer
         open={cartOpen}
         items={cart}
-        account={account}
-        contact={contact}
-        fieldErrors={fieldErrors}
-        submitting={submitting}
-        submitError={submitError}
         pendingOrder={!paidSuccess ? activeOrder : null}
         checkingPayment={checkingPayment}
         onOpenPendingQr={() => {
           setCartOpen(false);
+          setCheckoutStage("qr");
           setPaymentModalOpen(true);
         }}
         onCheckPaymentNow={() => void checkOrderStatus(true)}
-        onAccountChange={handleAccountChange}
-        onContactChange={handleContactChange}
         onUpdateQty={handleUpdateQty}
         onRemove={handleRemoveItem}
         onClose={() => setCartOpen(false)}
         onBrowsePackages={handleBrowsePackages}
-        onSubmitOrder={handleSubmitPendingOrder}
+        onProceedCheckout={handleProceedCheckout}
       />
 
       <PaymentModal
         open={paymentModalOpen}
+        stage={checkoutStage}
+        cart={cart}
         order={activeOrder}
-        paidSuccess={paidSuccess}
+        locketProfile={locketProfile}
+        memberSinceMode={memberSinceMode}
+        customDate={customDate}
+        zaloContact={zaloContact}
+        youtubeEmail={youtubeEmail}
+        checkingLocket={checkingLocket}
+        creatingOrder={creatingOrder}
+        activatingDns={activatingDns}
+        formError={formError}
+        activationResult={activationResult}
+        onChangeStage={(nextStage) => {
+          setFormError(null);
+          setCheckoutStage(nextStage);
+        }}
+        onLookupLocket={handleLookupLocket}
+        onChangeMemberSinceMode={setMemberSinceMode}
+        onChangeCustomDate={setCustomDate}
+        onChangeZaloContact={setZaloContact}
+        onChangeYoutubeEmail={setYoutubeEmail}
+        onCreateQrOrder={handleCreateQrOrder}
+        onRetryActivation={async () => {
+          if (activeOrder) {
+            await triggerOrderActivation(activeOrder, orderSnapshot);
+          }
+        }}
+        onOpenWidgetFrames={handleOpenWidgetFrames}
         onClose={() => setPaymentModalOpen(false)}
         onCopyFeedback={showToast}
+      />
+
+      <WidgetFrameModal
+        open={widgetFrameOpen}
+        initialUsername={widgetFrameUsername}
+        onClose={() => setWidgetFrameOpen(false)}
+        onNotify={showToast}
       />
 
       {/* Single compact non-intrusive toast */}

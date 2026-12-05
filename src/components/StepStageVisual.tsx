@@ -45,7 +45,7 @@ export function StepStageVisual({ activeStep }: StepStageVisualProps) {
                     Locket Gold
                   </p>
                   <p className="font-mono-num text-[11px] font-semibold text-[var(--accent)]">
-                    30k / 80k
+                    35k / 85k
                   </p>
                 </div>
               </div>
@@ -56,7 +56,7 @@ export function StepStageVisual({ activeStep }: StepStageVisualProps) {
                     Spotify
                   </p>
                   <p className="font-mono-num text-[11px] font-semibold text-[var(--spotify)]">
-                    Tặng kèm
+                    FREE trong DNS
                   </p>
                 </div>
               </div>
@@ -134,10 +134,10 @@ export function StepStageVisual({ activeStep }: StepStageVisualProps) {
               </div>
               <div>
                 <p className="font-mono-num text-[10px] uppercase tracking-[0.14em] text-[var(--ok)]">
-                  Báo đơn tức thì
+                  Xử lý tức thì
                 </p>
                 <p className="font-display text-sm font-bold text-[var(--fg)]">
-                  Đơn chuyển thẳng Telegram
+                  Xuất hồ sơ DNS &amp; báo Telegram
                 </p>
                 <p className="font-mono-num text-[11px] text-[var(--fg-muted)]">
                   Đối soát tự động 24/7
@@ -171,10 +171,10 @@ export function StepStageVisual({ activeStep }: StepStageVisualProps) {
                   Đã lên Gold
                 </span>
                 <p className="mt-1.5 font-display text-sm font-bold text-[var(--fg)]">
-                  Huy hiệu Gold &amp; quà tặng sẵn sàng
+                  QR cài Safari &amp; FREE Spotify DNS
                 </p>
                 <p className="font-mono-num text-[11px] text-[var(--fg-muted)]">
-                  Hỗ trợ Zalo trong 5–15 phút
+                  Cài nhanh 1 chạm trên iPhone
                 </p>
               </div>
             </motion.div>

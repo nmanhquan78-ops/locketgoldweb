@@ -28,13 +28,13 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Locket Gold — Mua Locket Tặng Spotify Premium & YouTube No-Ad",
+  title: "Locket Gold — Locket Gold Chính Chủ & FREE Spotify DNS",
   description:
-    "Nâng cấp Locket Gold 30.000đ/năm hoặc 80.000đ vĩnh viễn. Tặng kèm Spotify Premium và YouTube không quảng cáo, không tải app thứ 3, không đụng iCloud, không cần mật khẩu.",
+    "Nâng cấp Locket Gold 35.000đ/năm hoặc 85.000đ vĩnh viễn. Có sẵn FREE Spotify Premium và YouTube chặn quảng cáo trong hồ sơ DNS Safari, hỗ trợ đổi 56 khung widget.",
   openGraph: {
-    title: "Locket Gold — Mua Locket Tặng Spotify Premium",
+    title: "Locket Gold — Locket Gold Chính Chủ & FREE Spotify DNS",
     description:
-      "30.000đ/năm hoặc 80.000đ vĩnh viễn. Tặng Spotify Premium + YouTube No-Ad. Kích hoạt trực tiếp trong 5 bước.",
+      "35.000đ/năm hoặc 85.000đ vĩnh viễn. Kèm FREE Spotify Premium trong hồ sơ DNS và tự động cấp QR cài Safari.",
     type: "website",
     locale: "vi_VN",
   },

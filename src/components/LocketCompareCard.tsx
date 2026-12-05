@@ -160,8 +160,9 @@ export function LocketCompareCard() {
                     freeText: "Không có huy hiệu Gold & biểu tượng riêng",
                   },
                   {
-                    goldText: "Tặng Spotify Premium + YouTube No-Ad phát nền",
-                    freeText: "Không đi kèm Spotify Premium hay YouTube No-Ad",
+                    goldText:
+                      "FREE Spotify Premium + YouTube No-Ad trong hồ sơ DNS",
+                    freeText: "Không kèm FREE Spotify DNS hay YouTube No-Ad",
                   },
                 ].map((row) => (
                   <li
