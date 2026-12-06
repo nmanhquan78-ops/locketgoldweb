@@ -480,10 +480,7 @@ function StorefrontContent() {
     }
 
     if (params.get("nosplash") !== "1") {
-      const seen = window.sessionStorage.getItem("locketchill_welcome_seen");
-      if (seen !== "1") {
-        setWelcomeVisible(true);
-      }
+      setWelcomeVisible(true);
     }
   }, []);
 
@@ -493,11 +490,6 @@ function StorefrontContent() {
 
   const handleFinishWelcome = useCallback(() => {
     setWelcomeVisible(false);
-    try {
-      window.sessionStorage.setItem("locketchill_welcome_seen", "1");
-    } catch {
-      // WHY: Ignore storage errors in private browsing modes.
-    }
   }, []);
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
