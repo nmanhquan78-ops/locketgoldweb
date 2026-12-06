@@ -19,10 +19,10 @@ import { SeasonalNavbarGarland } from "./SeasonEffects";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
 const NAV_LINKS = [
-  { href: "#cau-chuyen", id: "cau-chuyen", label: "Câu chuyện" },
-  { href: "#quyen-loi", id: "quyen-loi", label: "Quyền lợi" },
+  { href: "#quyen-loi", id: "quyen-loi", label: "Ưu đãi" },
   { href: "#bang-gia", id: "bang-gia", label: "Bảng giá" },
   { href: "#danh-gia", id: "danh-gia", label: "Đánh giá" },
+  { href: "#hoi-dap", id: "hoi-dap", label: "Hỏi đáp" },
 ] as const;
 
 interface NavbarProps {

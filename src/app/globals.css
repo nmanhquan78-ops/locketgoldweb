@@ -736,6 +736,147 @@ body {
   animation-delay: var(--bulb-delay, 0s);
 }
 
+/* F-Forum Oversized Expressive Bottom Signature */
+.foot__graffiti {
+  margin-top: 1.75rem;
+  margin-inline: calc(50% - 50vw);
+  width: 100vw;
+  max-width: 100vw;
+  padding-block: clamp(12px, 2.4vw, 28px) clamp(18px, 3.6vw, 40px);
+  overflow-x: clip;
+}
+
+.foot__sig {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: visible;
+  user-select: text;
+}
+
+.foot__sigText {
+  position: relative;
+  display: inline-block;
+  padding: 0.06em 0.3em 0.04em;
+  font-family: var(--font-signature), "Great Vibes", cursive;
+  font-size: clamp(3.6rem, 15vw, 12.6rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  color: var(--fg);
+  text-shadow:
+    0 4px 24px rgba(245, 196, 61, 0.34),
+    0.02em 0.03em 0 rgba(245, 196, 61, 0.44);
+  transform: rotate(-4.2deg) skewX(-6deg);
+  transform-origin: center center;
+  white-space: nowrap;
+}
+
+.foot__sigFlourish {
+  width: min(94vw, 1140px);
+  height: clamp(36px, 4.8vw, 72px);
+  margin-top: clamp(-1.2rem, -1.5vw, -0.45rem);
+  color: var(--accent);
+  transform: rotate(-1.2deg);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0.94;
+}
+
+.foot__sigPath {
+  stroke-dasharray: 1850;
+  stroke-dashoffset: 1850;
+  animation: signatureStrokeDraw 2.3s var(--ease-out) forwards;
+}
+
+.foot__sig:hover .foot__sigPath {
+  animation: signatureStrokeDraw 1.5s var(--ease-out) forwards;
+}
+
+.foot__sigStar {
+  transform-origin: 1164px 24px;
+  animation: garlandTwinkle 2.4s ease-in-out infinite;
+}
+
+/* Sticker Style Feature Cards (CodeFronts brt-04 MIT) */
+.sticker-card {
+  position: relative;
+  rotate: var(--rot, 0deg);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.65), 4px 4px 0 0 rgba(245, 196, 61, 0.25);
+  transition: rotate 0.28s var(--ease-out), transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out), border-color 0.28s var(--ease-out);
+}
+
+.sticker-card:hover {
+  rotate: 0deg;
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 22px 40px -14px rgba(0, 0, 0, 0.85), 6px 6px 0 0 var(--accent);
+  border-color: var(--accent-border);
+}
+
+/* 3D Flip Holiday Pass (CodeFronts fc-03 MIT) */
+.gift-scene {
+  perspective: 1200px;
+}
+
+.gift-card-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gift-card-3d[data-flipped="true"],
+.gift-scene:hover .gift-card-3d {
+  transform: rotateY(180deg);
+}
+
+.gift-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.gift-face--back {
+  transform: rotateY(180deg);
+}
+
+.gift-scene:hover .gift-face--back,
+.gift-card-3d[data-flipped="true"] .gift-face--back {
+  pointer-events: auto;
+}
+
+/* Festive Twinkle Sparkle (CodeFronts div-24 MIT) */
+@keyframes sparklePulse {
+  0%,
+  100% {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.18) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+.festive-sparkle {
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  clip-path: polygon(
+    50% 0%,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0% 50%,
+    38% 38%
+  );
+  animation: sparklePulse 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--spark-i, 0) * 0.4s);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .eq-bars > span,
   .foil-sweep,
@@ -749,11 +890,14 @@ body {
   .season-snow-mid,
   .season-snow-near,
   .season-drop-flake,
-  .garland-bulb {
+  .garland-bulb,
+  .festive-sparkle,
+  .foot__sigStar {
     animation: none;
   }
 
-  .signature-path {
+  .signature-path,
+  .foot__sigPath {
     animation: none;
     stroke-dashoffset: 0;
   }

@@ -20,6 +20,8 @@ import {
   type DogEmoteName,
   type DogFrameName,
 } from "@/lib/pixelDogSprites";
+import { fireConfettiBurst } from "@/lib/confettiBurst";
+import type { SeasonId } from "@/lib/season";
 import { emitGoldSparks } from "./GoldSparkBurst";
 
 type DogMood =
@@ -37,6 +39,7 @@ type DogMood =
   | "yawnStretch"
   | "bow"
   | "hop"
+  | "sleigh"
   | "nap";
 
 export interface DogSignal {
@@ -47,6 +50,7 @@ export interface DogSignal {
 interface PixelDogCompanionProps {
   signal: DogSignal | null;
   modalOpen: boolean;
+  season: SeasonId;
 }
 
 const PIXEL_SCALE = 2.15;
@@ -117,9 +121,57 @@ function getFrameForMood(mood: DogMood, elapsed: number): DogFrameName {
       return "bow";
     case "hop":
       return Math.floor(safeElapsed * 7.5) % 2 === 0 ? "hop" : "trot1";
+    case "sleigh":
+      return "sit0";
     case "nap":
       return Math.floor(safeElapsed * 1.4) % 2 === 0 ? "nap0" : "nap1";
   }
+}
+
+function drawSantaHatOverlay(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  topY: number,
+  facingRight: boolean
+) {
+  const dir = facingRight ? 1 : -1;
+  ctx.save();
+  ctx.translate(Math.round(cx), Math.round(topY));
+  ctx.fillStyle = "#DC2626";
+  ctx.beginPath();
+  ctx.moveTo(-10, 2);
+  ctx.lineTo(dir * -5, -12);
+  ctx.lineTo(dir * 12, -5);
+  ctx.lineTo(9, 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(-11, 0, 22, 4);
+  ctx.beginPath();
+  ctx.arc(dir * 12, -5, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPixelSleigh(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  baseY: number,
+  facingRight: boolean
+) {
+  ctx.save();
+  ctx.translate(Math.round(cx), Math.round(baseY));
+  if (!facingRight) ctx.scale(-1, 1);
+  ctx.fillStyle = "#FDE047";
+  ctx.fillRect(-26, 2, 54, 4);
+  ctx.fillRect(24, -4, 6, 8);
+  ctx.fillRect(-16, -5, 4, 7);
+  ctx.fillRect(14, -5, 4, 7);
+  ctx.fillStyle = "#DC2626";
+  ctx.fillRect(-23, -16, 44, 12);
+  ctx.fillStyle = "#F59E0B";
+  ctx.fillRect(-24, -18, 46, 3);
+  ctx.restore();
 }
 
 function clamp(v: number, min: number, max: number): number {
@@ -129,11 +181,17 @@ function clamp(v: number, min: number, max: number): number {
 export function PixelDogCompanion({
   signal,
   modalOpen,
+  season,
 }: PixelDogCompanionProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const hitboxRef = useRef<HTMLButtonElement | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState({ x: 120, y: 120 });
+  const seasonRef = useRef<SeasonId>(season);
+
+  useEffect(() => {
+    seasonRef.current = season;
+  }, [season]);
 
   const stateRef = useRef({
     x: 112,
@@ -151,6 +209,7 @@ export function PixelDogCompanion({
     lastActivityAt: 0,
     modalOpen: false,
     lastPoiId: "",
+    lastSleighAt: 0,
   });
 
   useEffect(() => {
@@ -328,6 +387,26 @@ export function PixelDogCompanion({
       }
 
       const roll = Math.random();
+      if (
+        seasonRef.current === "christmas" &&
+        now - s.lastSleighAt > 14000 &&
+        roll < 0.42
+      ) {
+        s.lastSleighAt = now;
+        s.mood = "sleigh";
+        s.moodElapsed = 0;
+        s.moodDuration = 6.2;
+        s.emote = "sparkle";
+        s.emoteUntil = now + 4500;
+        const fromLeft = s.x < vw / 2;
+        s.x = fromLeft ? -28 : vw + 28;
+        s.tx = fromLeft ? vw + 48 : -48;
+        s.ty = clamp(vh * 0.34, 120, vh - 160);
+        s.y = s.ty;
+        s.facingRight = fromLeft;
+        return;
+      }
+
       if (roll < 0.56) {
         const poi = pickVisiblePoi();
         if (poi) {
@@ -401,7 +480,23 @@ export function PixelDogCompanion({
       if (!reducedMotion) {
         s.moodElapsed += dt;
 
-        if (s.mood === "trot" || s.mood === "run" || s.mood === "stalk") {
+        if (s.mood === "sleigh") {
+          const speed = Math.max(210, (vw + 96) / 6.2);
+          const dir = s.tx >= s.x ? 1 : -1;
+          s.facingRight = dir > 0;
+          s.x += dir * speed * dt;
+          s.y = clamp(
+            s.ty + Math.sin(s.moodElapsed * 3.1) * 28,
+            100,
+            vh - 64
+          );
+          if ((dir > 0 && s.x >= s.tx) || (dir < 0 && s.x <= s.tx)) {
+            s.x = clamp(s.x, 56, vw - 56);
+            s.mood = "hop";
+            s.moodElapsed = 0;
+            s.moodDuration = 1.4;
+          }
+        } else if (s.mood === "trot" || s.mood === "run" || s.mood === "stalk") {
           const dx = s.tx - s.x;
           const dy = s.ty - s.y;
           const dist = Math.hypot(dx, dy);
@@ -470,15 +565,24 @@ export function PixelDogCompanion({
           ? Math.abs(Math.sin(s.moodElapsed * Math.PI * 3.2)) * 10
           : 0;
 
+      const drawY = Math.round(s.y - DRAW_H + 8 - hopLift);
       ctx.imageSmoothingEnabled = false;
       if (sprite && sprite.width > 0) {
         ctx.drawImage(
           sprite,
           Math.round(s.x - DRAW_W / 2),
-          Math.round(s.y - DRAW_H + 8 - hopLift),
+          drawY,
           DRAW_W,
           DRAW_H
         );
+      }
+
+      if (s.mood === "sleigh") {
+        drawPixelSleigh(ctx, s.x, s.y + 8 - hopLift, s.facingRight);
+      }
+
+      if (seasonRef.current === "christmas") {
+        drawSantaHatOverlay(ctx, s.x, drawY + 6, s.facingRight);
       }
 
       if (s.emote && now < s.emoteUntil) {
@@ -506,23 +610,41 @@ export function PixelDogCompanion({
     };
   }, []);
 
-  const handlePetDog = useCallback(() => {
-    const s = stateRef.current;
-    const now = performance.now();
-    s.lastActivityAt = now;
-    s.mood = "bellyRoll";
-    s.moodElapsed = 0;
-    s.moodDuration = 2.4;
-    s.emote = "heart";
-    s.emoteUntil = now + 2600;
-    emitGoldSparks(s.x, s.y - 22, "gold");
+  const handlePetDog = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      const s = stateRef.current;
+      const now = performance.now();
+      s.lastActivityAt = now;
+      fireConfettiBurst(e.clientX, e.clientY, seasonRef.current);
+      emitGoldSparks(s.x, s.y - 22, "gold");
 
-    const halfW = Math.min(108, Math.floor(window.innerWidth / 2) - 12);
-    const anchorX = clamp(s.x, halfW, window.innerWidth - halfW);
-    const anchorY = clamp(s.y - DRAW_H - 14, 78, window.innerHeight - 84);
-    setMenuAnchor({ x: anchorX, y: anchorY });
-    setMenuOpen((prev) => !prev);
-  }, []);
+      if (seasonRef.current === "christmas" && s.mood !== "sleigh") {
+        s.lastSleighAt = now;
+        s.mood = "sleigh";
+        s.moodElapsed = 0;
+        s.moodDuration = 6.2;
+        const fromLeft = s.x < window.innerWidth / 2;
+        s.tx = fromLeft ? window.innerWidth + 48 : -48;
+        s.ty = clamp(s.y, 120, window.innerHeight - 140);
+        s.facingRight = fromLeft;
+        s.emote = "heart";
+        s.emoteUntil = now + 2600;
+      } else {
+        s.mood = "bellyRoll";
+        s.moodElapsed = 0;
+        s.moodDuration = 2.4;
+        s.emote = "heart";
+        s.emoteUntil = now + 2600;
+      }
+
+      const halfW = Math.min(108, Math.floor(window.innerWidth / 2) - 12);
+      const anchorX = clamp(s.x, halfW, window.innerWidth - halfW);
+      const anchorY = clamp(s.y - DRAW_H - 14, 78, window.innerHeight - 84);
+      setMenuAnchor({ x: anchorX, y: anchorY });
+      setMenuOpen((prev) => !prev);
+    },
+    []
+  );
 
   return (
     <>

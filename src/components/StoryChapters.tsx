@@ -26,20 +26,15 @@ import {
   Headphones,
   Info,
   LockSimpleOpen,
-  PaperPlaneTilt,
   Plus,
-  QrCode,
   ShieldCheck,
-  ShoppingBag,
   Sparkle,
-  UserCircle,
 } from "@phosphor-icons/react";
 import { formatVND } from "@/lib/config";
 import { getSeasonMeta, type SeasonId } from "@/lib/season";
 import {
   PRODUCTS,
   REVIEWS,
-  STEPS,
   type Product,
   type ProductCategory,
   type ReviewItem,
@@ -49,17 +44,13 @@ import {
   SpotifyLogoMark,
   YouTubeNoAdMark,
 } from "./BrandMarks";
-import { CeoStorySection } from "./CeoStorySection";
+import { CeoInteractiveShowcase } from "./CeoInteractiveShowcase";
 import { EmberCanvas } from "./EmberCanvas";
 import { FaqAccordion } from "./FaqAccordion";
-import { GoldPassCard3D } from "./GoldPassCard3D";
 import { emitGoldSparks } from "./GoldSparkBurst";
-import { InteractivePerkChips } from "./InteractivePerkChips";
 import { LocketCompareCard } from "./LocketCompareCard";
 import { LocketHeroShowcase } from "./LocketHeroShowcase";
-import { SeasonSwitcher } from "./SeasonEffects";
 import { useSmoothScroll } from "./SmoothScrollProvider";
-import { StepStageVisual } from "./StepStageVisual";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -79,49 +70,6 @@ const COMMITMENT_TICKER: readonly string[] = [
   "Kèm YouTube No-Ad",
   "56 khung widget miễn phí",
   "Tự động xác nhận SePay",
-] as const;
-
-const STEP_ICONS = [
-  ShoppingBag,
-  UserCircle,
-  QrCode,
-  PaperPlaneTilt,
-  CrownSimple,
-] as const;
-
-const COMPANION_BENEFITS = [
-  {
-    id: "no-icloud",
-    icon: CloudSlash,
-    accent: "gold" as const,
-    title: "Không đụng iCloud",
-    description:
-      "Không đăng nhập iCloud lạ, giữ nguyên ảnh và dữ liệu máy.",
-  },
-  {
-    id: "no-password",
-    icon: LockSimpleOpen,
-    accent: "gold" as const,
-    title: "Không cần mật khẩu",
-    description:
-      "Chỉ cần username hoặc link Locket. Bạn giữ trọn quyền tài khoản.",
-  },
-  {
-    id: "bonus-pack",
-    icon: Headphones,
-    accent: "spotify" as const,
-    title: "FREE Spotify trong DNS",
-    description:
-      "Hồ sơ DNS tích hợp sẵn Spotify Premium & YouTube No-Ad hoàn toàn miễn phí.",
-  },
-  {
-    id: "zalo-support",
-    icon: ChatCircleDots,
-    accent: "gold" as const,
-    title: "Hỗ trợ nhanh qua Zalo",
-    description:
-      "Xuất hồ sơ DNS tự động sau thanh toán và bảo hành xuyên suốt gói.",
-  },
 ] as const;
 
 interface SplitHeadlineProps {
@@ -428,8 +376,6 @@ function ProductCard({
 interface StoryChaptersProps {
   recentlyAddedId: number | null;
   season: SeasonId;
-  onChangeSeason: (season: SeasonId) => void;
-  onReplayWelcome: () => void;
   onAddToCart: (product: Product) => void;
   onPerkInteract?: () => void;
   onOpenWidgetFrames?: () => void;
@@ -438,21 +384,17 @@ interface StoryChaptersProps {
 export function StoryChapters({
   recentlyAddedId,
   season,
-  onChangeSeason,
-  onReplayWelcome,
   onAddToCart,
   onPerkInteract,
   onOpenWidgetFrames,
 }: StoryChaptersProps) {
   const { scrollTo } = useSmoothScroll();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
-  const [activeStep, setActiveStep] = useState<number>(1);
   const [ctaOffset, setCtaOffset] = useState({ x: 0, y: 0 });
   const seasonMeta = getSeasonMeta(season);
 
   const heroStageRef = useRef<HTMLDivElement | null>(null);
   const heroShowcaseParallaxRef = useRef<HTMLDivElement | null>(null);
-  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
 
   const filteredProducts = useMemo(() => {
     if (activeFilter === "all") return PRODUCTS;
@@ -486,43 +428,16 @@ export function StoryChapters({
     return () => ctx.revert();
   }, []);
 
-  useEffect(() => {
-    const elements = stepRefs.current.filter(
-      (el): el is HTMLLIElement => el !== null
-    );
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const stepNum = Number(entry.target.getAttribute("data-step-num"));
-            if (stepNum >= 1 && stepNum <= STEPS.length) {
-              setActiveStep(stepNum);
-            }
-          }
-        }
-      },
-      {
-        rootMargin: "-36% 0px -44% 0px",
-        threshold: 0.1,
-      }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
   return (
     <main className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
       {/* HERO & DIMENSIONAL LOCKET SHOWCASE */}
       <section
         id="hero"
         ref={heroStageRef}
-        className="pt-20 sm:pt-24 lg:pt-28"
+        className="pt-20 sm:pt-22 lg:pt-24"
       >
         <div className="double-bezel overflow-clip">
-          <div className="gold-rim relative overflow-clip rounded-[23px] px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16 shadow-[var(--shadow-stage)]">
+          <div className="gold-rim relative overflow-clip rounded-[23px] px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-11 shadow-[var(--shadow-stage)]">
             {/* Aural Aurora Ribbon + Golden Horizon Beams (ThreeUI / GetLayers) */}
             <div
               aria-hidden="true"
@@ -563,12 +478,6 @@ export function StoryChapters({
                   {seasonMeta.heroGreeting}
                 </span>
               </div>
-
-              <SeasonSwitcher
-                season={season}
-                onChangeSeason={onChangeSeason}
-                onReplayWelcome={onReplayWelcome}
-              />
             </div>
 
             <div className="relative z-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
@@ -651,12 +560,12 @@ export function StoryChapters({
               </div>
             </div>
 
-            {/* Subtle scroll-down anchor cue (Uplocket Hero pattern) */}
+            {/* Subtle scroll-down anchor cue */}
             <div className="relative z-10 mt-6 flex justify-center">
               <button
                 type="button"
-                onClick={() => scrollTo("#cau-chuyen")}
-                aria-label="Cuộn xem câu chuyện"
+                onClick={() => scrollTo("#quyen-loi")}
+                aria-label="Cuộn xem ưu đãi"
                 title="Xem tiếp"
                 className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)]/60 text-[var(--fg-muted)] transition-transform hover:translate-y-0.5 hover:border-[var(--accent-border)] hover:text-[var(--accent)] cursor-pointer"
               >
@@ -667,160 +576,17 @@ export function StoryChapters({
         </div>
       </section>
 
-      {/* CÂU CHUYỆN 4 CHƯƠNG ĐỘNG THEO CUỘN (CODEFRONTS STICKY STORYTELLING) */}
-      <CeoStorySection
+      {/* GÓC CHỦ TỊCH BAS · STICKERS TƯƠNG TÁC & THẺ LẬT 3D (THAY THẾ PHẦN DÀI DÒNG) */}
+      <CeoInteractiveShowcase
+        season={season}
         onOpenWidgetFrames={onOpenWidgetFrames}
         onScrollToPricing={() => scrollTo("#bang-gia")}
+        onPerkInteract={onPerkInteract}
       />
 
-      {/* QUYỀN LỢI AN TOÀN, SO SÁNH THƯỜNG VS GOLD & THẺ ĐẶC QUYỀN 3D */}
-      <section id="quyen-loi" className="scroll-mt-20 pt-24 sm:pt-32 lg:pt-36">
-        <div className="mb-8 flex flex-col gap-3 sm:mb-10">
-          <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-            Quyền lợi an toàn
-          </p>
-          <h2 className="font-display max-w-2xl text-balance text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
-            An toàn tài khoản là ưu tiên số một.
-          </h2>
-        </div>
-
-        <div className="grid grid-flow-dense grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.18 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="min-w-0 md:col-span-2 lg:col-span-5 lg:row-span-2"
-          >
-            <LocketCompareCard />
-          </motion.div>
-
-          <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-2 lg:col-span-7 lg:row-span-2 lg:gap-5">
-            {COMPANION_BENEFITS.map((item, idx) => {
-              const Icon = item.icon;
-              const isGreen = item.accent === "spotify";
-              return (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -3 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.55,
-                    delay: idx * 0.08,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="double-bezel"
-                >
-                  <div className="double-bezel-core flex h-full flex-col justify-between p-6">
-                    <div>
-                      <div
-                        className={`inline-flex h-11 w-11 items-center justify-center rounded-[14px] border ${
-                          isGreen
-                            ? "border-[var(--spotify-border)] bg-[var(--spotify-soft)] text-[var(--spotify)]"
-                            : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                        }`}
-                      >
-                        <Icon size={21} weight="duotone" />
-                      </div>
-                      <h3 className="font-display mt-5 text-lg font-bold tracking-[-0.015em] text-[var(--fg)]">
-                        {item.title}
-                      </h3>
-                    </div>
-                    <p className="mt-2.5 text-sm leading-relaxed text-[var(--fg-muted)]">
-                      {item.description}
-                    </p>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="min-w-0 lg:col-span-7">
-            <p className="font-mono-num text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-              Trải nghiệm mở khóa
-            </p>
-            <p className="font-display mt-3 text-[clamp(1.35rem,2.4vw,2rem)] font-bold leading-[1.3] tracking-[-0.02em] text-[var(--fg)]">
-              Chạm từng chip đặc quyền bên dưới để xem chi tiết gói Gold trước
-              khi chọn.
-            </p>
-            <InteractivePerkChips onSelectPerk={onPerkInteract} />
-          </div>
-          <div className="min-w-0 lg:col-span-5">
-            <GoldPassCard3D />
-          </div>
-        </div>
-      </section>
-
-      {/* LỘ TRÌNH 5 BƯỚC CÓ SÂN KHẤU MINH HỌA ĐỒNG BỘ (KHÔNG THANH SỐ) */}
-      <section id="cach-lam" className="scroll-mt-20 pt-24 sm:pt-32 lg:pt-36">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="min-w-0 lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
-            <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-              Cách làm
-            </p>
-            <h2 className="font-display mt-3 text-balance text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
-              Năm bước, gọn trong vài phút.
-            </h2>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--fg-muted)]">
-              Chọn gói, điền tài khoản, quét VietQR MB Bank — SePay tự xác nhận
-              giao dịch.
-            </p>
-
-            <StepStageVisual activeStep={activeStep} />
-          </div>
-
-          <ol className="flex min-w-0 flex-col gap-4 lg:col-span-7">
-            {STEPS.map((item, idx) => {
-              const isCurrent = activeStep === item.step;
-              const StepIcon = STEP_ICONS[idx] ?? CrownSimple;
-              return (
-                <motion.li
-                  key={item.step}
-                  id={`buoc-${item.step}`}
-                  data-step-num={item.step}
-                  ref={(el) => {
-                    stepRefs.current[idx] = el;
-                  }}
-                  onMouseEnter={() => setActiveStep(item.step)}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                  className={isCurrent ? "double-bezel-gold" : "double-bezel"}
-                >
-                  <div
-                    className={`double-bezel-core flex items-start gap-4 sm:gap-5 p-6 sm:p-7 transition-colors duration-300 ${
-                      isCurrent ? "bg-[var(--surface-raised)]" : ""
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border transition-colors duration-300 ${
-                        isCurrent
-                          ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                          : "border-[var(--border)] bg-[var(--bg)] text-[var(--fg-muted)]"
-                      }`}
-                    >
-                      <StepIcon size={20} weight="duotone" />
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="font-display text-lg sm:text-xl font-bold tracking-[-0.015em] text-[var(--fg)]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[var(--fg-muted)]">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-                </motion.li>
-              );
-            })}
-          </ol>
-        </div>
+      {/* SO SÁNH NHANH THƯỜNG VS GOLD */}
+      <section className="pt-4 sm:pt-8">
+        <LocketCompareCard />
       </section>
 
       {/* BẢNG GIÁ 3 GÓI & CALLOUT FREE SPOTIFY DNS */}
@@ -974,19 +740,14 @@ export function StoryChapters({
       </section>
 
       {/* 15 PHẢN HỒI GEN Z — DUAL-ROW OPPOSING INFINITE MARQUEE */}
-      <section id="danh-gia" className="scroll-mt-20 pt-24 sm:pt-32 lg:pt-36">
-        <div className="mb-8 sm:mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-              Phản hồi thực tế
-            </p>
-            <h2 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
-              Khách đã nâng cấp nói gì.
-            </h2>
-          </div>
-          <p className="hidden md:block text-sm text-[var(--fg-muted)]">
-            Di chuột vào thẻ để dừng đọc từng phản hồi.
+      <section id="danh-gia" className="scroll-mt-20 pt-20 sm:pt-28">
+        <div className="mb-8 sm:mb-10">
+          <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
+            Phản hồi thực tế
           </p>
+          <h2 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
+            Khách đã nâng cấp nói gì.
+          </h2>
         </div>
 
         <div className="marquee-mask space-y-4 overflow-hidden py-1">

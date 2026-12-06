@@ -27,6 +27,7 @@ import { GoldSparkBurst, emitGoldSparks } from "./GoldSparkBurst";
 import { Navbar } from "./Navbar";
 import { PaymentModal, type CheckoutStage } from "./PaymentModal";
 import { PixelDogCompanion, type DogSignal } from "./PixelDogCompanion";
+import { SeasonalCharacters } from "./SeasonalCharacters";
 import { SeasonalBackdrop } from "./SeasonEffects";
 import {
   SmoothScrollProvider,
@@ -475,12 +476,7 @@ function StorefrontContent() {
     if (paramSeason && valid.has(paramSeason as SeasonId)) {
       setSeason(paramSeason as SeasonId);
     } else {
-      const saved = window.localStorage.getItem("locketchill_season");
-      if (saved && valid.has(saved as SeasonId)) {
-        setSeason(saved as SeasonId);
-      } else {
-        setSeason(detectCurrentSeason());
-      }
+      setSeason(detectCurrentSeason());
     }
 
     if (params.get("nosplash") !== "1") {
@@ -494,25 +490,6 @@ function StorefrontContent() {
   useIsomorphicLayoutEffect(() => {
     document.documentElement.dataset.season = season;
   }, [season]);
-
-  const handleChangeSeason = useCallback(
-    (nextSeason: SeasonId) => {
-      setSeason(nextSeason);
-      try {
-        window.localStorage.setItem("locketchill_season", nextSeason);
-      } catch {
-        // WHY: Ignore storage errors in private browsing modes.
-      }
-      const labels: Record<SeasonId, string> = {
-        normal: "Chủ đề Ngày thường",
-        tet: "Chủ đề Tết Nguyên Đán",
-        halloween: "Chủ đề Halloween",
-        christmas: "Chủ đề Giáng Sinh",
-      };
-      showToast(labels[nextSeason]);
-    },
-    [showToast]
-  );
 
   const handleFinishWelcome = useCallback(() => {
     setWelcomeVisible(false);
@@ -535,9 +512,14 @@ function StorefrontContent() {
       <SeasonalBackdrop season={season} />
       <CursorAura />
       <GoldSparkBurst />
+      <SeasonalCharacters
+        season={season}
+        hidden={paymentModalOpen || widgetFrameOpen || welcomeVisible}
+      />
       <PixelDogCompanion
         signal={dogSignal}
         modalOpen={paymentModalOpen || widgetFrameOpen || welcomeVisible}
+        season={season}
       />
       <Navbar
         cartCount={cartCount}
@@ -547,8 +529,6 @@ function StorefrontContent() {
 
       <StoryChapters
         season={season}
-        onChangeSeason={handleChangeSeason}
-        onReplayWelcome={() => setWelcomeVisible(true)}
         onAddToCart={handleAddToCart}
         recentlyAddedId={recentlyAddedId}
         onPerkInteract={() => emitDogSignal("perk-click")}

@@ -1,36 +1,72 @@
 "use client";
 
-/*
- * Multi-depth Seasonal Background Layers & Decorative Garlands
- * Snowfall mechanics adapted from CodeFronts Falling Snow (bga-25 MIT).
- */
-
-import {
-  FlowerLotus,
-  Ghost,
-  MoonStars,
-  Play,
-  Snowflake,
-} from "@phosphor-icons/react";
 import type { SeasonId } from "@/lib/season";
 
+const SNOW_PARTICLES = [
+  { left: "6%", dur: "11s", delay: "-1.2s", size: 12 },
+  { left: "14%", dur: "14s", delay: "-4.8s", size: 10 },
+  { left: "23%", dur: "12.5s", delay: "-7.1s", size: 14 },
+  { left: "34%", dur: "15.5s", delay: "-2.3s", size: 11 },
+  { left: "47%", dur: "13s", delay: "-6.4s", size: 13 },
+  { left: "58%", dur: "11.5s", delay: "-0.7s", size: 10 },
+  { left: "69%", dur: "14.5s", delay: "-8.2s", size: 14 },
+  { left: "80%", dur: "12s", delay: "-3.5s", size: 11 },
+  { left: "91%", dur: "13.8s", delay: "-5.9s", size: 12 },
+] as const;
+
 const GARLAND_BULB_POSITIONS = [
-  4, 10, 16, 22, 28, 34, 40, 46, 52, 58, 64, 70, 76, 82, 88, 94,
+  6, 13, 21, 29, 37, 45, 53, 61, 69, 77, 85, 93,
 ] as const;
 
-const CHRISTMAS_COLORS = ["#f5c43d", "#ef4444", "#38bdf8", "#22c55e"] as const;
-const TET_COLORS = ["#fbbf24", "#f43f5e", "#f59e0b", "#fb7185"] as const;
-const HALLOWEEN_COLORS = ["#fb923c", "#c084fc", "#facc15", "#f97316"] as const;
+const GARLAND_COLORS: Record<Exclude<SeasonId, "normal">, readonly string[]> = {
+  christmas: ["#EF4444", "#F5C43D", "#22C55E", "#F59E0B"],
+  tet: ["#EF4444", "#F5C43D", "#FB7185", "#FACC15"],
+  halloween: ["#F97316", "#A855F7", "#FACC15", "#EA580C"],
+};
 
-const FOREGROUND_FLAKES = [
-  { x: "8%", dur: "11s", delay: "-2s", size: 8 },
-  { x: "21%", dur: "14s", delay: "-6s", size: 6 },
-  { x: "35%", dur: "10s", delay: "-3s", size: 9 },
-  { x: "52%", dur: "13s", delay: "-8s", size: 7 },
-  { x: "68%", dur: "15s", delay: "-1s", size: 10 },
-  { x: "82%", dur: "12s", delay: "-5s", size: 8 },
-  { x: "93%", dur: "13.5s", delay: "-9s", size: 7 },
-] as const;
+function SeasonalParticleShape({
+  season,
+  size,
+}: {
+  season: Exclude<SeasonId, "normal">;
+  size: number;
+}) {
+  if (season === "tet") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="4.2" r="3" fill="#FACC15" opacity="0.88" />
+        <circle cx="11.6" cy="7.2" r="3" fill="#FDE047" opacity="0.82" />
+        <circle cx="10.2" cy="11.4" r="3" fill="#FACC15" opacity="0.88" />
+        <circle cx="5.8" cy="11.4" r="3" fill="#FDE047" opacity="0.82" />
+        <circle cx="4.4" cy="7.2" r="3" fill="#FACC15" opacity="0.88" />
+        <circle cx="8" cy="8" r="1.8" fill="#DC2626" />
+      </svg>
+    );
+  }
+
+  if (season === "halloween") {
+    return (
+      <svg width={size + 4} height={size} viewBox="0 0 20 14" aria-hidden="true">
+        <path
+          d="M10 6 C7 1, 2 2, 0 7 C3 7, 5 9, 6 12 C8 10, 9 10, 10 11 C11 10, 12 10, 14 12 C15 9, 17 7, 20 7 C18 2, 13 1, 10 6 Z"
+          fill="#FB923C"
+          opacity="0.72"
+        />
+      </svg>
+    );
+  }
+
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d="M8 1 L8 15 M1 8 L15 8 M3 3 L13 13 M13 3 L3 13"
+        stroke="rgba(255,255,255,0.82)"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 export function SeasonalBackdrop({ season }: { season: SeasonId }) {
   if (season === "normal") return null;
@@ -38,104 +74,42 @@ export function SeasonalBackdrop({ season }: { season: SeasonId }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5] overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
     >
-      {/* Multi-depth tiled backdrop layer */}
-      {season === "christmas" && (
-        <>
-          <div className="season-snow-far absolute -inset-8 opacity-45" />
-          <div className="season-snow-mid absolute -inset-8 opacity-65" />
-          <div className="season-snow-near absolute -inset-8 opacity-80" />
-          {FOREGROUND_FLAKES.map((flake) => (
-            <span
-              key={flake.x}
-              style={{
-                left: flake.x,
-                width: flake.size,
-                height: flake.size,
-                ["--drop-dur" as string]: flake.dur,
-                ["--drop-delay" as string]: flake.delay,
-              }}
-              className="season-drop-flake absolute -top-6 rounded-full bg-white/85 shadow-[0_0_10px_rgba(255,255,255,0.55)]"
-            />
-          ))}
-        </>
-      )}
+      <div className="season-snow-far absolute inset-0 opacity-75" />
+      <div className="season-snow-mid absolute inset-0 opacity-60" />
+      <div className="season-snow-near hidden sm:block absolute inset-0 opacity-50" />
 
-      {season === "tet" && (
-        <>
-          <div
-            className="absolute -left-24 top-16 h-[340px] w-[340px] rounded-full opacity-35 blur-[110px]"
-            style={{ background: "rgba(244, 63, 94, 0.34)" }}
-          />
-          {FOREGROUND_FLAKES.map((flake, idx) => (
-            <span
-              key={flake.x}
-              style={{
-                left: flake.x,
-                width: flake.size + 2,
-                height: flake.size - 1,
-                ["--drop-dur" as string]: flake.dur,
-                ["--drop-delay" as string]: flake.delay,
-              }}
-              className={`season-drop-flake absolute -top-6 rounded-[60%_20%_60%_20%] ${
-                idx % 2 === 0
-                  ? "bg-[#fbbf24]/85 shadow-[0_0_10px_rgba(251,191,36,0.45)]"
-                  : "bg-[#fb7185]/80 shadow-[0_0_10px_rgba(251,113,133,0.45)]"
-              }`}
-            />
-          ))}
-        </>
-      )}
-
-      {season === "halloween" && (
-        <>
-          <div
-            className="absolute right-[-80px] top-20 h-[360px] w-[360px] rounded-full opacity-30 blur-[115px]"
-            style={{ background: "rgba(251, 146, 60, 0.3)" }}
-          />
-          {FOREGROUND_FLAKES.slice(0, 5).map((flake, idx) => (
-            <span
-              key={flake.x}
-              style={{
-                left: flake.x,
-                width: flake.size + 1,
-                height: flake.size + 1,
-                ["--drop-dur" as string]: flake.dur,
-                ["--drop-delay" as string]: flake.delay,
-              }}
-              className={`season-drop-flake absolute -top-6 rounded-full blur-[0.5px] ${
-                idx % 2 === 0
-                  ? "bg-[#fb923c]/70 shadow-[0_0_12px_rgba(251,146,60,0.65)]"
-                  : "bg-[#c084fc]/60 shadow-[0_0_12px_rgba(192,132,252,0.55)]"
-              }`}
-            />
-          ))}
-        </>
-      )}
+      {SNOW_PARTICLES.map((p, idx) => (
+        <span
+          key={idx}
+          style={{
+            left: p.left,
+            ["--drop-dur" as string]: p.dur,
+            ["--drop-delay" as string]: p.delay,
+          }}
+          className="season-drop-flake absolute -top-6 select-none"
+        >
+          <SeasonalParticleShape season={season} size={p.size} />
+        </span>
+      ))}
     </div>
   );
 }
 
 export function SeasonalNavbarGarland({ season }: { season: SeasonId }) {
   if (season === "normal") return null;
-
-  const palette =
-    season === "christmas"
-      ? CHRISTMAS_COLORS
-      : season === "tet"
-        ? TET_COLORS
-        : HALLOWEEN_COLORS;
+  const palette = GARLAND_COLORS[season];
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-14 z-40 h-7 overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-full h-5 overflow-hidden"
     >
       <svg
-        viewBox="0 0 1200 28"
+        viewBox="0 0 1200 22"
         preserveAspectRatio="none"
-        className="h-full w-full"
+        className="h-full w-full opacity-55"
       >
         <path
           d="M0,4 Q75,20 150,6 T300,6 T450,6 T600,6 T750,6 T900,6 T1050,6 T1200,6"
@@ -162,65 +136,6 @@ export function SeasonalNavbarGarland({ season }: { season: SeasonId }) {
           />
         );
       })}
-    </div>
-  );
-}
-
-interface SeasonSwitcherProps {
-  season: SeasonId;
-  onChangeSeason: (season: SeasonId) => void;
-  onReplayWelcome: () => void;
-}
-
-export function SeasonSwitcher({
-  season,
-  onChangeSeason,
-  onReplayWelcome,
-}: SeasonSwitcherProps) {
-  const options: readonly {
-    id: SeasonId;
-    label: string;
-    icon: typeof MoonStars;
-  }[] = [
-    { id: "normal", label: "Ngày thường", icon: MoonStars },
-    { id: "tet", label: "Tết", icon: FlowerLotus },
-    { id: "halloween", label: "Halloween", icon: Ghost },
-    { id: "christmas", label: "Giáng Sinh", icon: Snowflake },
-  ];
-
-  return (
-    <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)]/85 p-1 backdrop-blur-md">
-      {options.map((opt) => {
-        const Icon = opt.icon;
-        const active = season === opt.id;
-        return (
-          <button
-            key={opt.id}
-            type="button"
-            onClick={() => onChangeSeason(opt.id)}
-            aria-label={`Chủ đề ${opt.label}`}
-            aria-pressed={active}
-            title={opt.label}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
-              active
-                ? "bg-[var(--accent)] text-[var(--accent-fg)]"
-                : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
-            }`}
-          >
-            <Icon size={16} weight={active ? "fill" : "duotone"} />
-          </button>
-        );
-      })}
-      <span aria-hidden="true" className="mx-0.5 h-4 w-[1px] bg-[var(--border)]" />
-      <button
-        type="button"
-        onClick={onReplayWelcome}
-        aria-label="Xem lại hiệu ứng chào mừng"
-        title="Xem lại chào mừng"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors hover:bg-[var(--surface-raised)] hover:text-[var(--accent)] cursor-pointer"
-      >
-        <Play size={14} weight="fill" />
-      </button>
     </div>
   );
 }

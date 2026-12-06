@@ -23,9 +23,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const SECTION_IDS = [
   "hero",
-  "cau-chuyen",
   "quyen-loi",
-  "cach-lam",
   "bang-gia",
   "danh-gia",
   "hoi-dap",

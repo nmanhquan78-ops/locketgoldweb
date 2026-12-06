@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Montserrat } from "next/font/google";
+import { Great_Vibes, JetBrains_Mono, Montserrat } from "next/font/google";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -13,6 +13,13 @@ const jetbrains = JetBrains_Mono({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-jetbrains",
+  display: "swap",
+});
+
+const greatVibes = Great_Vibes({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400"],
+  variable: "--font-signature",
   display: "swap",
 });
 
@@ -43,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${montserrat.variable} ${jetbrains.variable}`}
+      className={`${montserrat.variable} ${jetbrains.variable} ${greatVibes.variable}`}
     >
       <body className="antialiased selection:bg-[var(--accent)] selection:text-[var(--accent-fg)]">
         <div className="grain-overlay" aria-hidden="true" />
