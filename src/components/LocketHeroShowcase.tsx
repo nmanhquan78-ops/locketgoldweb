@@ -85,60 +85,69 @@ export function LocketHeroShowcase({ season }: LocketHeroShowcaseProps) {
     }
 
     let rafId = 0;
+    const startedAt = performance.now();
 
-    const tick = () => {
+    const onWindowPointerMove = (e: PointerEvent) => {
+      const el = stageRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / Math.max(rect.width * 1.15, 280)));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / Math.max(rect.height * 1.15, 320)));
+      // WHY: Global pointer tracking keeps 3D tilt silky even when cursor enters the iframe.
+      motionRef.current.trx = 5.5 - ny * 7.5;
+      motionRef.current.try = -10.5 + nx * 11;
+      motionRef.current.trz = -2 + nx * 1.8;
+      motionRef.current.tpx = nx * 0.65;
+      motionRef.current.tpy = ny * 0.65;
+    };
+
+    const onWindowPointerLeave = () => {
+      motionRef.current.trx = 5.5;
+      motionRef.current.try = -11;
+      motionRef.current.trz = -2.2;
+      motionRef.current.tpx = 0;
+      motionRef.current.tpy = 0;
+    };
+
+    window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
+    document.addEventListener("mouseleave", onWindowPointerLeave);
+
+    const tick = (now: number) => {
       const m = motionRef.current;
-      m.rx += (m.trx - m.rx) * 0.1;
-      m.ry += (m.try - m.ry) * 0.1;
-      m.rz += (m.trz - m.rz) * 0.1;
-      m.px += (m.tpx - m.px) * 0.08;
-      m.py += (m.tpy - m.py) * 0.08;
+      const t = (now - startedAt) * 0.0012;
+      const floatY = Math.sin(t) * 5;
+      const breathRx = Math.cos(t * 0.85) * 0.9;
+
+      m.rx += (m.trx - m.rx) * 0.055;
+      m.ry += (m.try - m.ry) * 0.055;
+      m.rz += (m.trz - m.rz) * 0.055;
+      m.px += (m.tpx - m.px) * 0.05;
+      m.py += (m.tpy - m.py) * 0.05;
 
       if (phoneRef.current) {
-        phoneRef.current.style.transform = `perspective(1100px) rotateX(${m.rx.toFixed(2)}deg) rotateY(${m.ry.toFixed(2)}deg) rotateZ(${m.rz.toFixed(2)}deg)`;
+        phoneRef.current.style.transform = `translate3d(0, ${floatY.toFixed(2)}px, 0) perspective(1150px) rotateX(${(m.rx + breathRx).toFixed(2)}deg) rotateY(${m.ry.toFixed(2)}deg) rotateZ(${m.rz.toFixed(2)}deg)`;
       }
       if (floatBottomRef.current) {
-        floatBottomRef.current.style.transform = `translate3d(${(m.px * -12).toFixed(2)}px, ${(m.py * 16).toFixed(2)}px, 0)`;
+        floatBottomRef.current.style.transform = `translate3d(${(m.px * -10).toFixed(2)}px, ${(m.py * 12 + floatY * 0.45).toFixed(2)}px, 0)`;
       }
 
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
-  const handlePointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      const el = stageRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      // WHY: Smoothly tilts tilted iPhone toward pointer while maintaining depth parallax.
-      motionRef.current.trx = 6 + -ny * 10;
-      motionRef.current.try = -8 + nx * 16;
-      motionRef.current.trz = -2 + nx * 2.5;
-      motionRef.current.tpx = nx;
-      motionRef.current.tpy = ny;
-    },
-    []
-  );
-
-  const handlePointerLeave = useCallback(() => {
-    motionRef.current.trx = 6;
-    motionRef.current.try = -12;
-    motionRef.current.trz = -2.5;
-    motionRef.current.tpx = 0;
-    motionRef.current.tpy = 0;
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      document.removeEventListener("mouseleave", onWindowPointerLeave);
+    };
   }, []);
 
   return (
     <div
       ref={stageRef}
       data-hero-phone="true"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
       className="pass-stage relative mx-auto flex w-full max-w-[440px] flex-col items-center justify-center bg-transparent py-4 select-none"
       style={{
         height: "clamp(550px, 71vh, 668px)",

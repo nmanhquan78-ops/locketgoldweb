@@ -130,7 +130,7 @@ export const PRODUCTS: readonly Product[] = [
     features: [
       "Huy hiệu Gold, video 30s & ảnh thư viện HD",
       "FREE Spotify Premium có sẵn trong hồ sơ DNS",
-      "Kèm YouTube No-Ad & 56 khung viền widget",
+      "Kèm YouTube No-Ad & kho khung viền widget",
       "Chọn ngày kích hoạt & cài QR tự động 24/7",
     ],
   },
@@ -148,7 +148,7 @@ export const PRODUCTS: readonly Product[] = [
     description:
       "Nâng cấp một lần dùng trọn đời, tích hợp sẵn FREE Spotify Premium và YouTube No-Ad ngay trong hồ sơ DNS Safari.",
     features: [
-      "Locket Gold trọn đời + 56 khung viền widget",
+      "Locket Gold trọn đời + kho khung viền widget",
       "FREE Spotify Premium vĩnh viễn trong hồ sơ DNS",
       "Kèm YouTube No-Ad tắt màn hình không quảng cáo",
       "Cấp mã QR cài đặt tự động ngay sau khi chuyển khoản",

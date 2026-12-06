@@ -4,12 +4,9 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   DiscordLogo,
-  FlowerLotus,
-  Ghost,
   GithubLogo,
   List,
   ShoppingBag,
-  Snowflake,
   X,
 } from "@phosphor-icons/react";
 import { CONTACT_CONFIG } from "@/lib/config";
@@ -86,30 +83,6 @@ export function Navbar({ cartCount, season, onOpenCart }: NavbarProps) {
               <span className="font-display text-base font-extrabold tracking-[-0.02em]">
                 LocketChill
               </span>
-              {season === "christmas" && (
-                <Snowflake
-                  size={15}
-                  weight="fill"
-                  aria-hidden="true"
-                  className="text-[var(--accent)]"
-                />
-              )}
-              {season === "tet" && (
-                <FlowerLotus
-                  size={15}
-                  weight="fill"
-                  aria-hidden="true"
-                  className="text-[var(--accent)]"
-                />
-              )}
-              {season === "halloween" && (
-                <Ghost
-                  size={15}
-                  weight="fill"
-                  aria-hidden="true"
-                  className="text-[var(--accent)]"
-                />
-              )}
             </a>
           </div>
 
@@ -205,9 +178,8 @@ export function Navbar({ cartCount, season, onOpenCart }: NavbarProps) {
             </button>
           </div>
         </div>
+        <SeasonalNavbarGarland season={season} />
       </header>
-
-      <SeasonalNavbarGarland season={season} />
 
       {/* Compact Mobile Navigation Overlay */}
       <AnimatePresence>

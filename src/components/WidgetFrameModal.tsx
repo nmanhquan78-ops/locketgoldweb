@@ -345,7 +345,11 @@ export function WidgetFrameModal({
                           type="text"
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
-                          placeholder="Tìm trong 56 khung..."
+                          placeholder={
+                            frames.length > 0
+                              ? `Tìm trong ${frames.length} khung...`
+                              : "Tìm tên khung viền..."
+                          }
                           className="min-h-[44px] w-full rounded-[12px] border border-[var(--border)] bg-[var(--bg)] pl-9 pr-3.5 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:border-[var(--accent)] focus:outline-none"
                         />
                       </div>
@@ -375,7 +379,7 @@ export function WidgetFrameModal({
                   <div className="mt-4 max-h-[370px] overflow-y-auto pr-1">
                     {loading ? (
                       <div className="flex h-48 items-center justify-center text-sm text-[var(--fg-muted)]">
-                        Đang tải 56 khung viền...
+                        Đang tải kho khung viền...
                       </div>
                     ) : filteredFrames.length === 0 ? (
                       <div className="flex h-48 items-center justify-center rounded-[14px] border border-[var(--border)] bg-[var(--bg)] text-sm text-[var(--fg-muted)]">

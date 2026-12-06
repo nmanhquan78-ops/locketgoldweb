@@ -40,9 +40,9 @@ import {
   YouTubeNoAdMark,
 } from "./BrandMarks";
 import { CeoInteractiveShowcase } from "./CeoInteractiveShowcase";
-import { EmberCanvas } from "./EmberCanvas";
 import { emitGoldSparks } from "./GoldSparkBurst";
 import { LocketHeroShowcase } from "./LocketHeroShowcase";
+import { SeasonalHeroOrnaments } from "./SeasonEffects";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -409,7 +409,7 @@ export function StoryChapters({
               }}
             />
 
-            <EmberCanvas />
+            <SeasonalHeroOrnaments season={season} />
 
             <div className="relative z-20 mb-6 flex flex-wrap items-center justify-between gap-3">
               <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/70 py-1.5 pl-2 pr-3.5">

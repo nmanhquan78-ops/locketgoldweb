@@ -26,7 +26,7 @@ const greatVibes = Great_Vibes({
 export const metadata: Metadata = {
   title: "Locket Gold — Locket Gold Chính Chủ & FREE Spotify DNS",
   description:
-    "Nâng cấp Locket Gold 35.000đ/năm hoặc 85.000đ vĩnh viễn. Có sẵn FREE Spotify Premium và YouTube chặn quảng cáo trong hồ sơ DNS Safari, hỗ trợ đổi 56 khung widget.",
+    "Nâng cấp Locket Gold 35.000đ/năm hoặc 85.000đ vĩnh viễn. Có sẵn FREE Spotify Premium và YouTube chặn quảng cáo trong hồ sơ DNS Safari, hỗ trợ đổi kho khung viền widget.",
   openGraph: {
     title: "Locket Gold — Locket Gold Chính Chủ & FREE Spotify DNS",
     description:

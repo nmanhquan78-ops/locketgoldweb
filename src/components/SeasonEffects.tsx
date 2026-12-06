@@ -3,23 +3,20 @@
 import type { SeasonId } from "@/lib/season";
 
 const SNOW_PARTICLES = [
-  { left: "6%", dur: "11s", delay: "-1.2s", size: 12 },
-  { left: "14%", dur: "14s", delay: "-4.8s", size: 10 },
-  { left: "23%", dur: "12.5s", delay: "-7.1s", size: 14 },
-  { left: "34%", dur: "15.5s", delay: "-2.3s", size: 11 },
-  { left: "47%", dur: "13s", delay: "-6.4s", size: 13 },
-  { left: "58%", dur: "11.5s", delay: "-0.7s", size: 10 },
-  { left: "69%", dur: "14.5s", delay: "-8.2s", size: 14 },
-  { left: "80%", dur: "12s", delay: "-3.5s", size: 11 },
-  { left: "91%", dur: "13.8s", delay: "-5.9s", size: 12 },
+  { left: "8%", dur: "14s", delay: "-1.2s", size: 12 },
+  { left: "22%", dur: "16s", delay: "-5.1s", size: 10 },
+  { left: "38%", dur: "15s", delay: "-2.8s", size: 13 },
+  { left: "56%", dur: "17s", delay: "-7.4s", size: 11 },
+  { left: "74%", dur: "14.5s", delay: "-3.5s", size: 12 },
+  { left: "90%", dur: "16.5s", delay: "-6.2s", size: 10 },
 ] as const;
 
 const GARLAND_BULB_POSITIONS = [
-  6, 13, 21, 29, 37, 45, 53, 61, 69, 77, 85, 93,
+  4, 10, 16, 22, 28, 34, 40, 46, 52, 58, 64, 70, 76, 82, 88, 94,
 ] as const;
 
 const GARLAND_COLORS: Record<Exclude<SeasonId, "normal">, readonly string[]> = {
-  christmas: ["#EF4444", "#F5C43D", "#22C55E", "#F59E0B"],
+  christmas: ["#EF4444", "#F5C43D", "#22C55E", "#FBBF24"],
   tet: ["#EF4444", "#F5C43D", "#FB7185", "#FACC15"],
   halloween: ["#F97316", "#A855F7", "#FACC15", "#EA580C"],
 };
@@ -59,9 +56,9 @@ function SeasonalParticleShape({
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
       <path
-        d="M8 1 L8 15 M1 8 L15 8 M3 3 L13 13 M13 3 L3 13"
-        stroke="rgba(255,255,255,0.82)"
-        strokeWidth="1.4"
+        d="M8 1 L8 15 M1 8 L15 8 M3.2 3.2 L12.8 12.8 M12.8 3.2 L3.2 12.8"
+        stroke="rgba(255,255,255,0.62)"
+        strokeWidth="1.25"
         strokeLinecap="round"
       />
     </svg>
@@ -76,10 +73,6 @@ export function SeasonalBackdrop({ season }: { season: SeasonId }) {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
     >
-      <div className="season-snow-far absolute inset-0 opacity-75" />
-      <div className="season-snow-mid absolute inset-0 opacity-60" />
-      <div className="season-snow-near hidden sm:block absolute inset-0 opacity-50" />
-
       {SNOW_PARTICLES.map((p, idx) => (
         <span
           key={idx}
@@ -104,24 +97,30 @@ export function SeasonalNavbarGarland({ season }: { season: SeasonId }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-full h-5 overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-full h-7 overflow-hidden"
     >
       <svg
-        viewBox="0 0 1200 22"
+        viewBox="0 0 1200 28"
         preserveAspectRatio="none"
-        className="h-full w-full opacity-55"
+        className="h-full w-full opacity-75"
       >
         <path
-          d="M0,4 Q75,20 150,6 T300,6 T450,6 T600,6 T750,6 T900,6 T1050,6 T1200,6"
+          d="M0,2 Q75,22 150,5 T300,5 T450,5 T600,5 T750,5 T900,5 T1050,5 T1200,5"
           fill="none"
-          stroke="rgba(255,255,255,0.22)"
-          strokeWidth="1.4"
+          stroke={season === "christmas" ? "rgba(34,197,94,0.38)" : "rgba(255,255,255,0.24)"}
+          strokeWidth="2"
+        />
+        <path
+          d="M0,3 Q75,23 150,6 T300,6 T450,6 T600,6 T750,6 T900,6 T1050,6 T1200,6"
+          fill="none"
+          stroke="rgba(255,255,255,0.2)"
+          strokeWidth="1"
         />
       </svg>
 
       {GARLAND_BULB_POSITIONS.map((leftPct, idx) => {
         const color = palette[idx % palette.length];
-        const yOffset = idx % 2 === 0 ? 11 : 16;
+        const yOffset = idx % 2 === 0 ? 11 : 17;
         return (
           <span
             key={leftPct}
@@ -129,13 +128,85 @@ export function SeasonalNavbarGarland({ season }: { season: SeasonId }) {
               left: `${leftPct}%`,
               top: `${yOffset}px`,
               backgroundColor: color,
-              boxShadow: `0 0 10px ${color}`,
-              ["--bulb-delay" as string]: `${(idx % 5) * 0.32}s`,
+              boxShadow: `0 0 12px ${color}, 0 0 4px ${color}`,
+              ["--bulb-delay" as string]: `${(idx % 6) * 0.28}s`,
             }}
-            className="garland-bulb absolute h-2.5 w-2 rounded-full"
+            className="garland-bulb absolute h-3 w-2 rounded-full"
           />
         );
       })}
+    </div>
+  );
+}
+
+export function SeasonalHeroOrnaments({ season }: { season: SeasonId }) {
+  if (season !== "christmas") return null;
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[inherit]">
+      <svg
+        viewBox="0 0 160 120"
+        className="absolute left-0 top-0 h-24 w-32 opacity-90 sm:h-28 sm:w-40"
+        fill="none"
+      >
+        <path d="M-6,12 C28,16 56,10 94,4" stroke="#15803D" strokeWidth="5" strokeLinecap="round" />
+        <path d="M8,14 C16,32 28,46 42,56" stroke="#166534" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M36,12 C48,26 62,36 78,40" stroke="#15803D" strokeWidth="3" strokeLinecap="round" />
+        <path d="M62,8 C72,18 86,24 102,24" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" opacity="0.8" />
+        <line x1="36" y1="16" x2="36" y2="50" stroke="rgba(245,196,61,0.55)" strokeWidth="1.2" />
+        <circle cx="36" cy="58" r="10" fill="url(#xmasRedBauble)" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
+        <circle cx="33" cy="54" r="2.6" fill="rgba(255,255,255,0.45)" />
+        <rect x="33" y="46" width="6" height="3.5" rx="1" fill="#F5C43D" />
+        <line x1="74" y1="10" x2="74" y2="34" stroke="rgba(245,196,61,0.55)" strokeWidth="1.2" />
+        <circle cx="74" cy="41" r="7.5" fill="url(#xmasGoldBauble)" stroke="rgba(255,255,255,0.28)" strokeWidth="1" />
+        <circle cx="72" cy="38.5" r="2" fill="rgba(255,255,255,0.55)" />
+        <circle cx="18" cy="22" r="3.2" fill="#EF4444" />
+        <circle cx="24" cy="26" r="2.8" fill="#DC2626" />
+        <circle cx="15" cy="28" r="2.6" fill="#EF4444" />
+        <defs>
+          <radialGradient id="xmasRedBauble" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#F87171" />
+            <stop offset="55%" stopColor="#DC2626" />
+            <stop offset="100%" stopColor="#7F1D1D" />
+          </radialGradient>
+          <radialGradient id="xmasGoldBauble" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="55%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#92400E" />
+          </radialGradient>
+        </defs>
+      </svg>
+
+      <svg
+        viewBox="0 0 160 120"
+        className="absolute right-0 top-0 h-24 w-32 -scale-x-100 opacity-90 sm:h-28 sm:w-40"
+        fill="none"
+      >
+        <path d="M-6,12 C28,16 56,10 94,4" stroke="#15803D" strokeWidth="5" strokeLinecap="round" />
+        <path d="M8,14 C16,32 28,46 42,56" stroke="#166534" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M36,12 C48,26 62,36 78,40" stroke="#15803D" strokeWidth="3" strokeLinecap="round" />
+        <path d="M62,8 C72,18 86,24 102,24" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" opacity="0.8" />
+        <line x1="36" y1="16" x2="36" y2="46" stroke="rgba(245,196,61,0.55)" strokeWidth="1.2" />
+        <circle cx="36" cy="54" r="9" fill="url(#xmasGoldBaubleR)" stroke="rgba(255,255,255,0.28)" strokeWidth="1" />
+        <circle cx="33.5" cy="51" r="2.2" fill="rgba(255,255,255,0.5)" />
+        <rect x="33" y="43" width="6" height="3.5" rx="1" fill="#FDE047" />
+        <line x1="74" y1="10" x2="74" y2="34" stroke="rgba(245,196,61,0.55)" strokeWidth="1.2" />
+        <circle cx="74" cy="41" r="7" fill="url(#xmasRedBaubleR)" stroke="rgba(255,255,255,0.22)" strokeWidth="1" />
+        <circle cx="18" cy="22" r="3.2" fill="#EF4444" />
+        <circle cx="24" cy="26" r="2.8" fill="#DC2626" />
+        <defs>
+          <radialGradient id="xmasRedBaubleR" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#F87171" />
+            <stop offset="55%" stopColor="#DC2626" />
+            <stop offset="100%" stopColor="#7F1D1D" />
+          </radialGradient>
+          <radialGradient id="xmasGoldBaubleR" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#FEF08A" />
+            <stop offset="55%" stopColor="#F59E0B" />
+            <stop offset="100%" stopColor="#92400E" />
+          </radialGradient>
+        </defs>
+      </svg>
     </div>
   );
 }

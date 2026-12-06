@@ -156,17 +156,18 @@ export function SeasonalCharacters({
   }, [hidden]);
 
   const stateRef = useRef({
-    x: 56,
+    x: -64,
     y: 520,
-    tx: 56,
+    tx: -64,
     ty: 520,
     facingRight: true,
-    mood: "wave" as SantaMood,
+    mood: "idle" as SantaMood,
     moodElapsed: 0,
-    moodDuration: 3.4,
+    moodDuration: 12,
     emote: "sparkle" as DogEmoteName | null,
     emoteUntil: 0,
     lastSleighAt: 0,
+    dormant: true,
   });
 
   useEffect(() => {
@@ -227,60 +228,41 @@ export function SeasonalCharacters({
     };
 
     const s = stateRef.current;
-    s.x = 58;
-    s.y = clamp(vh - 76, 120, Math.max(120, vh - 46));
+    s.x = -64;
+    s.y = clamp(vh - 54, 120, Math.max(120, vh - 32));
     s.tx = s.x;
     s.ty = s.y;
+    s.dormant = true;
+    s.mood = "idle";
+    s.moodElapsed = 0;
+    s.moodDuration = 12 + Math.random() * 6;
     resize();
 
     const pickNextBehavior = (now: number) => {
       const bottomMinY = Math.max(120, vh - 74);
       const bottomMaxY = Math.max(120, vh - 30);
-      const roll = Math.random();
-      if (
-        seasonRef.current === "christmas" &&
-        now - s.lastSleighAt > 17000 &&
-        roll < 0.36
-      ) {
+
+      if (s.dormant) {
+        s.dormant = false;
         s.lastSleighAt = now;
-        s.mood = "sleigh";
-        s.moodElapsed = 0;
-        s.moodDuration = 6.4;
-        s.emote = "sparkle";
-        s.emoteUntil = now + 4500;
-        const fromLeft = s.x < vw / 2;
-        s.x = fromLeft ? -32 : vw + 32;
-        s.tx = fromLeft ? vw + 48 : -48;
-        s.ty = clamp(vh - 54, bottomMinY, bottomMaxY);
+        const fromLeft = Math.random() < 0.5;
+        s.x = fromLeft ? -48 : vw + 48;
+        s.tx = fromLeft ? vw + 64 : -64;
+        s.ty = clamp(vh - 52, bottomMinY, bottomMaxY);
         s.y = s.ty;
         s.facingRight = fromLeft;
+        s.mood = seasonRef.current === "christmas" ? "sleigh" : "dash";
+        s.moodElapsed = 0;
+        s.moodDuration = 7.4;
+        s.emote = "sparkle";
+        s.emoteUntil = now + 4500;
         return;
       }
 
-      if (roll < 0.62) {
-        const floorY = clamp(bottomMinY + Math.random() * (bottomMaxY - bottomMinY), bottomMinY, bottomMaxY);
-        const edgeSide = Math.random() < 0.5;
-        s.tx = edgeSide
-          ? clamp(48 + Math.random() * Math.min(220, vw * 0.28), 44, vw - 44)
-          : clamp(vw - 48 - Math.random() * Math.min(220, vw * 0.28), 44, vw - 44);
-        s.ty = floorY;
-        const dist = Math.hypot(s.tx - s.x, s.ty - s.y);
-        s.mood = dist > 320 ? "dash" : "walk";
-        s.moodElapsed = 0;
-        s.moodDuration = clamp(dist / (s.mood === "dash" ? 175 : 95) + 0.6, 1.8, 5.6);
-        if (Math.random() < 0.4) {
-          s.emote = "note";
-          s.emoteUntil = now + 1800;
-        }
-      } else {
-        s.mood = Math.random() < 0.6 ? "wave" : "idle";
-        s.moodElapsed = 0;
-        s.moodDuration = 2.8 + Math.random() * 1.4;
-        if (s.mood === "wave") {
-          s.emote = "heart";
-          s.emoteUntil = now + 1800;
-        }
-      }
+      s.dormant = true;
+      s.mood = "idle";
+      s.moodElapsed = 0;
+      s.moodDuration = 20 + Math.random() * 15;
     };
 
     window.addEventListener("resize", resize);
@@ -294,67 +276,48 @@ export function SeasonalCharacters({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, vw, vh);
 
-      if (hiddenRef.current || seasonRef.current === "normal") {
+      if (hiddenRef.current || seasonRef.current === "normal" || reducedMotion) {
         if (hitboxRef.current) {
-          hitboxRef.current.style.pointerEvents = "none";
-          hitboxRef.current.style.opacity = "0";
+          hitboxRef.current.style.display = "none";
+        }
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+
+      s.moodElapsed += dt;
+
+      if (s.dormant) {
+        if (hitboxRef.current) {
+          hitboxRef.current.style.display = "none";
+        }
+        if (s.moodElapsed >= s.moodDuration) {
+          pickNextBehavior(now);
         }
         rafId = requestAnimationFrame(frame);
         return;
       }
 
       if (hitboxRef.current) {
-        hitboxRef.current.style.pointerEvents = "auto";
-        hitboxRef.current.style.opacity = "1";
+        hitboxRef.current.style.display = "block";
       }
 
-      if (!reducedMotion) {
-        s.moodElapsed += dt;
-
-        if (s.mood === "sleigh") {
-          const speed = Math.max(200, (vw + 96) / 6.4);
-          const dir = s.tx >= s.x ? 1 : -1;
-          s.facingRight = dir > 0;
-          s.x += dir * speed * dt;
-          s.y = clamp(
-            s.ty + Math.sin(s.moodElapsed * 3.0) * 14,
-            Math.max(120, vh - 76),
-            Math.max(120, vh - 28)
-          );
-          if ((dir > 0 && s.x >= s.tx) || (dir < 0 && s.x <= s.tx)) {
-            s.x = clamp(s.x, 54, vw - 54);
-            s.y = clamp(vh - 70, 120, vh - 40);
-            s.mood = "wave";
-            s.moodElapsed = 0;
-            s.moodDuration = 2.6;
-          }
-        } else if (s.mood === "walk" || s.mood === "dash") {
-          const dx = s.tx - s.x;
-          const dy = s.ty - s.y;
-          const dist = Math.hypot(dx, dy);
-          const speed = s.mood === "dash" ? 175 : 95;
-          if (Math.abs(dx) > 2) s.facingRight = dx >= 0;
-
-          if (dist > 8) {
-            const step = Math.min(dist, speed * dt);
-            s.x = clamp(s.x + (dx / dist) * step, 44, vw - 44);
-            s.y = clamp(s.y + (dy / dist) * step, 96, vh - 36);
-          } else {
-            s.mood = "wave";
-            s.moodElapsed = 0;
-            s.moodDuration = 2.6;
-            s.emote = "sparkle";
-            s.emoteUntil = now + 1700;
-          }
-        }
-
-        if (s.moodElapsed >= s.moodDuration) {
+      if (s.mood === "sleigh" || s.mood === "dash") {
+        const speed = Math.max(195, (vw + 112) / 6.8);
+        const dir = s.tx >= s.x ? 1 : -1;
+        s.facingRight = dir > 0;
+        s.x += dir * speed * dt;
+        s.y = clamp(
+          s.ty + Math.sin(s.moodElapsed * 3.0) * 10,
+          Math.max(120, vh - 76),
+          Math.max(120, vh - 28)
+        );
+        if ((dir > 0 && s.x >= s.tx) || (dir < 0 && s.x <= s.tx) || s.moodElapsed >= s.moodDuration) {
           pickNextBehavior(now);
+          rafId = requestAnimationFrame(frame);
+          return;
         }
-      } else {
-        s.x = 56;
-        s.y = vh - 56;
-        s.mood = "wave";
+      } else if (s.moodElapsed >= s.moodDuration) {
+        pickNextBehavior(now);
       }
 
       if (hitboxRef.current) {

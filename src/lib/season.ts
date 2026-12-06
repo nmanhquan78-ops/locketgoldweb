@@ -28,7 +28,7 @@ export const SEASON_LIST: readonly SeasonMeta[] = [
     label: "Halloween",
     welcomeBadge: "ĐÊM LỄ HỘI",
     welcomeSubtitle: "Bật khung ma mị — Rực sáng màn hình khóa",
-    heroGreeting: "HALLOWEEN · 56 KHUNG VIỀN",
+    heroGreeting: "HALLOWEEN · KHO KHUNG VIỀN",
   },
   {
     id: "christmas",
