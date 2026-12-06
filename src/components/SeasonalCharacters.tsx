@@ -234,6 +234,8 @@ export function SeasonalCharacters({
     resize();
 
     const pickNextBehavior = (now: number) => {
+      const bottomMinY = Math.max(120, vh - 74);
+      const bottomMaxY = Math.max(120, vh - 30);
       const roll = Math.random();
       if (
         seasonRef.current === "christmas" &&
@@ -249,14 +251,14 @@ export function SeasonalCharacters({
         const fromLeft = s.x < vw / 2;
         s.x = fromLeft ? -32 : vw + 32;
         s.tx = fromLeft ? vw + 48 : -48;
-        s.ty = clamp(vh * 0.25, 110, vh - 180);
+        s.ty = clamp(vh - 54, bottomMinY, bottomMaxY);
         s.y = s.ty;
         s.facingRight = fromLeft;
         return;
       }
 
       if (roll < 0.62) {
-        const floorY = clamp(vh - (38 + Math.random() * 44), 120, vh - 36);
+        const floorY = clamp(bottomMinY + Math.random() * (bottomMaxY - bottomMinY), bottomMinY, bottomMaxY);
         const edgeSide = Math.random() < 0.5;
         s.tx = edgeSide
           ? clamp(48 + Math.random() * Math.min(220, vw * 0.28), 44, vw - 44)
@@ -314,7 +316,11 @@ export function SeasonalCharacters({
           const dir = s.tx >= s.x ? 1 : -1;
           s.facingRight = dir > 0;
           s.x += dir * speed * dt;
-          s.y = clamp(s.ty + Math.sin(s.moodElapsed * 3.0) * 24, 100, vh - 64);
+          s.y = clamp(
+            s.ty + Math.sin(s.moodElapsed * 3.0) * 14,
+            Math.max(120, vh - 76),
+            Math.max(120, vh - 28)
+          );
           if ((dir > 0 && s.x >= s.tx) || (dir < 0 && s.x <= s.tx)) {
             s.x = clamp(s.x, 54, vw - 54);
             s.y = clamp(vh - 70, 120, vh - 40);

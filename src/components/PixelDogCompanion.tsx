@@ -233,15 +233,8 @@ export function PixelDogCompanion({
     s.lastActivityAt = now;
 
     if (signal.type === "cart-add") {
-      const cartBtn = document.querySelector('[data-dog-poi="cart-btn"]');
-      if (cartBtn) {
-        const r = cartBtn.getBoundingClientRect();
-        s.tx = clamp(r.left - 36, 54, window.innerWidth - 54);
-        s.ty = clamp(r.bottom + 42, 92, window.innerHeight - 42);
-      } else {
-        s.tx = window.innerWidth - 96;
-        s.ty = 112;
-      }
+      s.tx = clamp(window.innerWidth * 0.72, 64, window.innerWidth - 64);
+      s.ty = clamp(window.innerHeight - 46, 120, window.innerHeight - 30);
       s.mood = "run";
       s.moodElapsed = 0;
       s.moodDuration = 3.2;
@@ -324,43 +317,13 @@ export function PixelDogCompanion({
     s.ty = s.y;
     resize();
 
-    const pickVisiblePoi = (): { x: number; y: number; id: string } | null => {
-      const nodes = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-dog-poi]")
-      );
-      const visible: { x: number; y: number; id: string }[] = [];
-
-      for (const el of nodes) {
-        const id = el.dataset.dogPoi || "";
-        const rect = el.getBoundingClientRect();
-        if (rect.width < 32 || rect.height < 24) continue;
-        if (rect.bottom < 96 || rect.top > vh - 48) continue;
-
-        const spotX = clamp(
-          rect.left + rect.width * (0.25 + Math.random() * 0.5),
-          56,
-          vw - 56
-        );
-        const topSpot = rect.top - 10;
-        const bottomSpot = rect.bottom + 20;
-        const spotY =
-          topSpot > 92 && topSpot < vh - 56
-            ? topSpot
-            : clamp(bottomSpot, 96, vh - 42);
-
-        visible.push({ x: spotX, y: spotY, id });
-      }
-
-      if (visible.length === 0) return null;
-      const filtered = visible.filter((v) => v.id !== s.lastPoiId);
-      const pool = filtered.length > 0 ? filtered : visible;
-      return pool[Math.floor(Math.random() * pool.length)];
-    };
-
     const pickNextBehavior = (now: number) => {
+      const bottomMinY = Math.max(120, vh - 74);
+      const bottomMaxY = Math.max(120, vh - 30);
+
       if (s.modalOpen) {
         const cornerX = clamp(vw - 64, 54, vw - 54);
-        const cornerY = clamp(vh - 48, 96, vh - 36);
+        const cornerY = clamp(vh - 48, bottomMinY, bottomMaxY);
         if (Math.hypot(cornerX - s.x, cornerY - s.y) > 26) {
           s.tx = cornerX;
           s.ty = cornerY;
@@ -389,8 +352,8 @@ export function PixelDogCompanion({
       const roll = Math.random();
       if (
         seasonRef.current === "christmas" &&
-        now - s.lastSleighAt > 14000 &&
-        roll < 0.42
+        now - s.lastSleighAt > 16000 &&
+        roll < 0.34
       ) {
         s.lastSleighAt = now;
         s.mood = "sleigh";
@@ -401,22 +364,15 @@ export function PixelDogCompanion({
         const fromLeft = s.x < vw / 2;
         s.x = fromLeft ? -28 : vw + 28;
         s.tx = fromLeft ? vw + 48 : -48;
-        s.ty = clamp(vh * 0.34, 120, vh - 160);
+        s.ty = clamp(vh - 54, bottomMinY, bottomMaxY);
         s.y = s.ty;
         s.facingRight = fromLeft;
         return;
       }
 
       if (roll < 0.56) {
-        const poi = pickVisiblePoi();
-        if (poi) {
-          s.tx = poi.x;
-          s.ty = poi.y;
-          s.lastPoiId = poi.id;
-        } else {
-          s.tx = clamp(72 + Math.random() * (vw - 144), 56, vw - 56);
-          s.ty = clamp(120 + Math.random() * (vh - 184), 96, vh - 44);
-        }
+        s.tx = clamp(72 + Math.random() * (vw - 144), 56, vw - 56);
+        s.ty = clamp(bottomMinY + Math.random() * (bottomMaxY - bottomMinY), bottomMinY, bottomMaxY);
         const dist = Math.hypot(s.tx - s.x, s.ty - s.y);
         s.mood = dist > 340 ? "run" : "trot";
         s.moodElapsed = 0;
@@ -486,9 +442,9 @@ export function PixelDogCompanion({
           s.facingRight = dir > 0;
           s.x += dir * speed * dt;
           s.y = clamp(
-            s.ty + Math.sin(s.moodElapsed * 3.1) * 28,
-            100,
-            vh - 64
+            s.ty + Math.sin(s.moodElapsed * 3.1) * 14,
+            Math.max(120, vh - 76),
+            Math.max(120, vh - 28)
           );
           if ((dir > 0 && s.x >= s.tx) || (dir < 0 && s.x <= s.tx)) {
             s.x = clamp(s.x, 56, vw - 56);
@@ -625,7 +581,7 @@ export function PixelDogCompanion({
         s.moodDuration = 6.2;
         const fromLeft = s.x < window.innerWidth / 2;
         s.tx = fromLeft ? window.innerWidth + 48 : -48;
-        s.ty = clamp(s.y, 120, window.innerHeight - 140);
+        s.ty = clamp(s.y, Math.max(120, window.innerHeight - 74), Math.max(120, window.innerHeight - 30));
         s.facingRight = fromLeft;
         s.emote = "heart";
         s.emoteUntil = now + 2600;
