@@ -1,15 +1,38 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+// SPDX-License-Identifier: MIT
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Gift, Sparkle } from "@phosphor-icons/react";
+import { Gift } from "@phosphor-icons/react";
 import { fireConfettiBurst } from "@/lib/confettiBurst";
+import {
+  DOG_EMOTES,
+  DOG_EMOTE_SIZE,
+  DOG_PALETTE,
+  type DogEmoteName,
+} from "@/lib/pixelDogSprites";
+import {
+  SANTA_FRAMES,
+  SANTA_PALETTE,
+  SANTA_SPRITE_H,
+  SANTA_SPRITE_W,
+  type SantaFrameName,
+} from "@/lib/pixelSantaSprites";
 import type { SeasonId } from "@/lib/season";
+import { emitGoldSparks } from "./GoldSparkBurst";
 
 interface SeasonalCharactersProps {
   season: SeasonId;
   hidden: boolean;
 }
+
+type SantaMood = "walk" | "dash" | "wave" | "idle" | "hop" | "sleigh";
+
+const PIXEL_SCALE = 2.2;
+const DRAW_W = Math.round(SANTA_SPRITE_W * PIXEL_SCALE);
+const DRAW_H = Math.round(SANTA_SPRITE_H * PIXEL_SCALE);
+const EMOTE_DRAW = Math.round(DOG_EMOTE_SIZE * 2.1);
 
 const SANTA_QUIPS = [
   "Ho ho! Quà Locket Gold tới đây!",
@@ -28,107 +51,375 @@ const HALLOWEEN_QUIPS = [
   "Halloween vui vẻ, ảnh nét không mờ!",
 ] as const;
 
-function SantaSvg({ running }: { running: boolean }) {
-  return (
-    <svg
-      width="76"
-      height="78"
-      viewBox="0 0 76 78"
-      fill="none"
-      aria-hidden="true"
-      className={running ? "scale-x-100" : "-rotate-6"}
-    >
-      {/* Gift Sack */}
-      <ellipse cx="18" cy="48" rx="13" ry="15" fill="#92400E" stroke="#FBBF24" strokeWidth="2" />
-      <path d="M12 36 Q18 28 24 36" fill="#B45309" />
-      <rect x="14" y="34" width="8" height="4" rx="2" fill="#FDE047" />
-      {/* Boots */}
-      <ellipse cx="32" cy="70" rx="7" ry="4" fill="#18181B" />
-      <ellipse cx="48" cy="70" rx="7" ry="4" fill="#18181B" />
-      {/* Red Suit Body */}
-      <rect x="24" y="42" width="30" height="24" rx="11" fill="#DC2626" />
-      {/* Gold Belt & Buckle */}
-      <rect x="24" y="53" width="30" height="5" fill="#18181B" />
-      <rect x="35" y="52" width="8" height="7" rx="1.5" stroke="#FDE047" strokeWidth="2" fill="#FBBF24" />
-      {/* Fluffy Trim */}
-      <rect x="22" y="62" width="34" height="6" rx="3" fill="#FFF" />
-      {/* Head & Rosy Face */}
-      <circle cx="40" cy="30" r="13" fill="#FDBA74" />
-      <circle cx="35" cy="32" r="2.2" fill="#FB7185" opacity="0.65" />
-      <circle cx="46" cy="32" r="2.2" fill="#FB7185" opacity="0.65" />
-      <circle cx="36" cy="27" r="1.6" fill="#18181B" />
-      <circle cx="45" cy="27" r="1.6" fill="#18181B" />
-      {/* Fluffy White Beard */}
-      <path
-        d="M27 32 C27 46 34 50 40 50 C46 50 53 46 53 32 C49 36 45 34 40 36 C35 34 31 36 27 32 Z"
-        fill="#FFFFFF"
-      />
-      {/* Santa Hat */}
-      <path d="M27 24 Q38 4 58 17 L50 25 Z" fill="#DC2626" />
-      <rect x="25" y="21" width="28" height="6" rx="3" fill="#FFFFFF" />
-      <circle cx="59" cy="18" r="4.5" fill="#FFFFFF" />
-      {/* Waving Glove */}
-      <circle cx="59" cy="44" r="5" fill="#DC2626" />
-      <circle cx="61" cy="40" r="3.5" fill="#FFF" />
-    </svg>
-  );
+function bakeSprite(
+  rows: readonly string[],
+  palette: Readonly<Record<string, string>>,
+  width: number,
+  height: number,
+  flipX = false
+): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = width;
+  c.height = height;
+  const ctx = c.getContext("2d");
+  if (!ctx) return c;
+  for (let y = 0; y < rows.length; y++) {
+    const row = rows[y];
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch === ".") continue;
+      const color = palette[ch];
+      if (!color) continue;
+      ctx.fillStyle = color;
+      ctx.fillRect(flipX ? width - 1 - x : x, y, 1, 1);
+    }
+  }
+  return c;
 }
 
-function TetMascotSvg() {
-  return (
-    <svg width="68" height="72" viewBox="0 0 68 72" fill="none" aria-hidden="true">
-      <rect x="14" y="18" width="40" height="48" rx="10" fill="#DC2626" stroke="#FDE047" strokeWidth="2.5" />
-      <path d="M14 34 Q34 46 54 34" stroke="#FDE047" strokeWidth="3" fill="none" />
-      <circle cx="34" cy="37" r="8" fill="#FDE047" />
-      <path d="M31 34 L37 34 L34 41 Z" fill="#DC2626" />
-      <circle cx="25" cy="24" r="3" fill="#FEF08A" />
-      <circle cx="43" cy="24" r="3" fill="#FEF08A" />
-    </svg>
-  );
+function drawPixelSleigh(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  baseY: number,
+  facingRight: boolean
+) {
+  ctx.save();
+  ctx.translate(Math.round(cx), Math.round(baseY));
+  if (!facingRight) ctx.scale(-1, 1);
+  ctx.fillStyle = "#fde047";
+  ctx.fillRect(-30, 2, 62, 4);
+  ctx.fillRect(28, -5, 6, 9);
+  ctx.fillRect(-18, -5, 4, 7);
+  ctx.fillRect(16, -5, 4, 7);
+  ctx.fillStyle = "#b91c1c";
+  ctx.fillRect(-26, -18, 50, 14);
+  ctx.fillStyle = "#f4a23a";
+  ctx.fillRect(-27, -20, 52, 3);
+  ctx.fillStyle = "#2b150c";
+  ctx.fillRect(-27, -21, 52, 1);
+  ctx.restore();
 }
 
-function HalloweenGhostSvg() {
-  return (
-    <svg width="68" height="72" viewBox="0 0 68 72" fill="none" aria-hidden="true">
-      <path
-        d="M16 46 C16 24 52 24 52 46 L52 62 L44 56 L36 62 L28 56 L16 62 Z"
-        fill="#F8FAFC"
-      />
-      <circle cx="28" cy="38" r="3" fill="#18181B" />
-      <circle cx="40" cy="38" r="3" fill="#18181B" />
-      <path d="M30 45 Q34 49 38 45" stroke="#18181B" strokeWidth="2" strokeLinecap="round" />
-      <path d="M22 24 L34 6 L46 24 Z" fill="#6D28D9" />
-      <ellipse cx="34" cy="24" rx="18" ry="4" fill="#F97316" />
-    </svg>
-  );
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
 }
 
-export function SeasonalCharacters({ season, hidden }: SeasonalCharactersProps) {
-  const [mode, setMode] = useState<"idle" | "peek" | "dash">("idle");
+function getSantaFrame(
+  season: SeasonId,
+  mood: SantaMood,
+  elapsed: number
+): SantaFrameName {
+  const t = Number.isFinite(elapsed) && elapsed >= 0 ? elapsed : 0;
+  if (season === "tet") return Math.floor(t * 3.5) % 2 === 0 ? "tet0" : "tet1";
+  if (season === "halloween")
+    return Math.floor(t * 2.8) % 2 === 0 ? "ghost0" : "ghost1";
+
+  switch (mood) {
+    case "walk": {
+      const seq: SantaFrameName[] = ["walk0", "walk1", "walk2", "walk3"];
+      return seq[Math.floor(t * 7.5) % seq.length] ?? "walk0";
+    }
+    case "dash": {
+      const seq: SantaFrameName[] = ["walk0", "walk2"];
+      return seq[Math.floor(t * 11) % seq.length] ?? "walk0";
+    }
+    case "wave":
+      return Math.floor(t * 4.2) % 2 === 0 ? "wave0" : "wave1";
+    case "hop":
+    case "sleigh":
+      return "hop0";
+    case "idle":
+    default:
+      return Math.floor(t * 2.2) % 4 === 3 ? "idle1" : "idle0";
+  }
+}
+
+export function SeasonalCharacters({
+  season,
+  hidden,
+}: SeasonalCharactersProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const hitboxRef = useRef<HTMLButtonElement | null>(null);
   const [quip, setQuip] = useState<string | null>(null);
+  const [quipPos, setQuipPos] = useState({ x: 80, y: 120 });
   const [giftCount, setGiftCount] = useState(0);
 
+  const seasonRef = useRef<SeasonId>(season);
+  const hiddenRef = useRef<boolean>(hidden);
+
   useEffect(() => {
-    if (season === "normal" || hidden) {
-      setMode("idle");
-      return;
+    seasonRef.current = season;
+  }, [season]);
+
+  useEffect(() => {
+    hiddenRef.current = hidden;
+  }, [hidden]);
+
+  const stateRef = useRef({
+    x: 56,
+    y: 520,
+    tx: 56,
+    ty: 520,
+    facingRight: true,
+    mood: "wave" as SantaMood,
+    moodElapsed: 0,
+    moodDuration: 3.4,
+    emote: "sparkle" as DogEmoteName | null,
+    emoteUntil: 0,
+    lastSleighAt: 0,
+  });
+
+  useEffect(() => {
+    if (season === "normal") return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const spriteRight: Record<string, HTMLCanvasElement> = {};
+    const spriteLeft: Record<string, HTMLCanvasElement> = {};
+    for (const key of Object.keys(SANTA_FRAMES) as SantaFrameName[]) {
+      spriteRight[key] = bakeSprite(
+        SANTA_FRAMES[key],
+        SANTA_PALETTE,
+        SANTA_SPRITE_W,
+        SANTA_SPRITE_H,
+        false
+      );
+      spriteLeft[key] = bakeSprite(
+        SANTA_FRAMES[key],
+        SANTA_PALETTE,
+        SANTA_SPRITE_W,
+        SANTA_SPRITE_H,
+        true
+      );
     }
 
-    const initialTimer = window.setTimeout(() => {
-      setMode("peek");
-    }, 3200);
+    const emoteBank: Record<string, HTMLCanvasElement> = {};
+    for (const key of Object.keys(DOG_EMOTES) as DogEmoteName[]) {
+      emoteBank[key] = bakeSprite(
+        DOG_EMOTES[key],
+        DOG_PALETTE,
+        DOG_EMOTE_SIZE,
+        DOG_EMOTE_SIZE,
+        false
+      );
+    }
 
-    let tick = 0;
-    const cycleTimer = window.setInterval(() => {
-      tick += 1;
-      setMode(tick % 2 === 1 ? "dash" : "peek");
-    }, 15500);
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
 
-    return () => {
-      window.clearTimeout(initialTimer);
-      window.clearInterval(cycleTimer);
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      canvas.style.width = `${vw}px`;
+      canvas.style.height = `${vh}px`;
+      stateRef.current.x = clamp(stateRef.current.x, 44, Math.max(44, vw - 44));
+      stateRef.current.y = clamp(stateRef.current.y, 96, Math.max(96, vh - 36));
     };
-  }, [season, hidden]);
+
+    const s = stateRef.current;
+    s.x = 58;
+    s.y = clamp(vh - 76, 120, Math.max(120, vh - 46));
+    s.tx = s.x;
+    s.ty = s.y;
+    resize();
+
+    const pickNextBehavior = (now: number) => {
+      const roll = Math.random();
+      if (
+        seasonRef.current === "christmas" &&
+        now - s.lastSleighAt > 17000 &&
+        roll < 0.36
+      ) {
+        s.lastSleighAt = now;
+        s.mood = "sleigh";
+        s.moodElapsed = 0;
+        s.moodDuration = 6.4;
+        s.emote = "sparkle";
+        s.emoteUntil = now + 4500;
+        const fromLeft = s.x < vw / 2;
+        s.x = fromLeft ? -32 : vw + 32;
+        s.tx = fromLeft ? vw + 48 : -48;
+        s.ty = clamp(vh * 0.25, 110, vh - 180);
+        s.y = s.ty;
+        s.facingRight = fromLeft;
+        return;
+      }
+
+      if (roll < 0.62) {
+        const floorY = clamp(vh - (38 + Math.random() * 44), 120, vh - 36);
+        const edgeSide = Math.random() < 0.5;
+        s.tx = edgeSide
+          ? clamp(48 + Math.random() * Math.min(220, vw * 0.28), 44, vw - 44)
+          : clamp(vw - 48 - Math.random() * Math.min(220, vw * 0.28), 44, vw - 44);
+        s.ty = floorY;
+        const dist = Math.hypot(s.tx - s.x, s.ty - s.y);
+        s.mood = dist > 320 ? "dash" : "walk";
+        s.moodElapsed = 0;
+        s.moodDuration = clamp(dist / (s.mood === "dash" ? 175 : 95) + 0.6, 1.8, 5.6);
+        if (Math.random() < 0.4) {
+          s.emote = "note";
+          s.emoteUntil = now + 1800;
+        }
+      } else {
+        s.mood = Math.random() < 0.6 ? "wave" : "idle";
+        s.moodElapsed = 0;
+        s.moodDuration = 2.8 + Math.random() * 1.4;
+        if (s.mood === "wave") {
+          s.emote = "heart";
+          s.emoteUntil = now + 1800;
+        }
+      }
+    };
+
+    window.addEventListener("resize", resize);
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, vw, vh);
+
+      if (hiddenRef.current || seasonRef.current === "normal") {
+        if (hitboxRef.current) {
+          hitboxRef.current.style.pointerEvents = "none";
+          hitboxRef.current.style.opacity = "0";
+        }
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+
+      if (hitboxRef.current) {
+        hitboxRef.current.style.pointerEvents = "auto";
+        hitboxRef.current.style.opacity = "1";
+      }
+
+      if (!reducedMotion) {
+        s.moodElapsed += dt;
+
+        if (s.mood === "sleigh") {
+          const speed = Math.max(200, (vw + 96) / 6.4);
+          const dir = s.tx >= s.x ? 1 : -1;
+          s.facingRight = dir > 0;
+          s.x += dir * speed * dt;
+          s.y = clamp(s.ty + Math.sin(s.moodElapsed * 3.0) * 24, 100, vh - 64);
+          if ((dir > 0 && s.x >= s.tx) || (dir < 0 && s.x <= s.tx)) {
+            s.x = clamp(s.x, 54, vw - 54);
+            s.y = clamp(vh - 70, 120, vh - 40);
+            s.mood = "wave";
+            s.moodElapsed = 0;
+            s.moodDuration = 2.6;
+          }
+        } else if (s.mood === "walk" || s.mood === "dash") {
+          const dx = s.tx - s.x;
+          const dy = s.ty - s.y;
+          const dist = Math.hypot(dx, dy);
+          const speed = s.mood === "dash" ? 175 : 95;
+          if (Math.abs(dx) > 2) s.facingRight = dx >= 0;
+
+          if (dist > 8) {
+            const step = Math.min(dist, speed * dt);
+            s.x = clamp(s.x + (dx / dist) * step, 44, vw - 44);
+            s.y = clamp(s.y + (dy / dist) * step, 96, vh - 36);
+          } else {
+            s.mood = "wave";
+            s.moodElapsed = 0;
+            s.moodDuration = 2.6;
+            s.emote = "sparkle";
+            s.emoteUntil = now + 1700;
+          }
+        }
+
+        if (s.moodElapsed >= s.moodDuration) {
+          pickNextBehavior(now);
+        }
+      } else {
+        s.x = 56;
+        s.y = vh - 56;
+        s.mood = "wave";
+      }
+
+      if (hitboxRef.current) {
+        hitboxRef.current.style.transform = `translate3d(${(s.x - DRAW_W / 2).toFixed(1)}px, ${(s.y - DRAW_H + 8).toFixed(1)}px, 0)`;
+      }
+
+      const aura = ctx.createRadialGradient(s.x, s.y + 1, 2, s.x, s.y + 1, 36);
+      aura.addColorStop(0, "rgba(245, 196, 61, 0.25)");
+      aura.addColorStop(0.55, "rgba(239, 68, 68, 0.08)");
+      aura.addColorStop(1, "rgba(245, 196, 61, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y + 1, 34, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(s.x, s.y + 1, 21, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const frameName = getSantaFrame(seasonRef.current, s.mood, s.moodElapsed);
+      const sprite =
+        (s.facingRight ? spriteRight[frameName] : spriteLeft[frameName]) ??
+        spriteRight.idle0;
+
+      const hopLift =
+        s.mood === "hop"
+          ? Math.abs(Math.sin(s.moodElapsed * Math.PI * 3.2)) * 12
+          : s.mood === "sleigh"
+            ? Math.sin(s.moodElapsed * 5.2) * 3
+            : 0;
+
+      const drawY = Math.round(s.y - DRAW_H + 8 - hopLift);
+      ctx.imageSmoothingEnabled = false;
+      if (sprite && sprite.width > 0) {
+        ctx.drawImage(
+          sprite,
+          Math.round(s.x - DRAW_W / 2),
+          drawY,
+          DRAW_W,
+          DRAW_H
+        );
+      }
+
+      if (s.mood === "sleigh") {
+        drawPixelSleigh(ctx, s.x, s.y + 8 - hopLift, s.facingRight);
+      }
+
+      if (s.emote && now < s.emoteUntil) {
+        const emoteImg = emoteBank[s.emote];
+        if (emoteImg) {
+          const bob = Math.sin(now * 0.007) * 3;
+          ctx.drawImage(
+            emoteImg,
+            Math.round(s.x - EMOTE_DRAW / 2),
+            Math.round(drawY - EMOTE_DRAW + 4 + bob),
+            EMOTE_DRAW,
+            EMOTE_DRAW
+          );
+        }
+      }
+
+      rafId = requestAnimationFrame(frame);
+    };
+
+    rafId = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+    };
+  }, [season]);
 
   useEffect(() => {
     if (!quip) return;
@@ -138,7 +429,17 @@ export function SeasonalCharacters({ season, hidden }: SeasonalCharactersProps) 
 
   const handleCharacterClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
+      const s = stateRef.current;
+      const now = performance.now();
       fireConfettiBurst(e.clientX, e.clientY, season);
+      emitGoldSparks(s.x, s.y - 24, "gold");
+
+      s.mood = "hop";
+      s.moodElapsed = 0;
+      s.moodDuration = 1.6;
+      s.emote = "heart";
+      s.emoteUntil = now + 2600;
+
       const pool =
         season === "christmas"
           ? SANTA_QUIPS
@@ -150,11 +451,15 @@ export function SeasonalCharacters({ season, hidden }: SeasonalCharactersProps) 
         setQuip(pool[next % pool.length]);
         return next;
       });
+      setQuipPos({
+        x: clamp(s.x, 120, window.innerWidth - 120),
+        y: clamp(s.y - DRAW_H - 12, 82, window.innerHeight - 90),
+      });
     },
     [season]
   );
 
-  if (season === "normal" || hidden) return null;
+  if (season === "normal") return null;
 
   const ariaLabel =
     season === "christmas"
@@ -164,86 +469,38 @@ export function SeasonalCharacters({ season, hidden }: SeasonalCharactersProps) 
         : "Bé ma Halloween — Bấm để tung kẹo";
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
-      <AnimatePresence mode="wait">
-        {mode === "peek" && (
-          <motion.div
-            key="seasonal-peek"
-            initial={{ x: -96, opacity: 0, rotate: -10 }}
-            animate={{ x: -6, opacity: 1, rotate: [0, 5, 0] }}
-            exit={{ x: -96, opacity: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto fixed bottom-24 left-0 flex items-center gap-2 sm:bottom-28"
-          >
-            <button
-              type="button"
-              onClick={handleCharacterClick}
-              aria-label={ariaLabel}
-              className="group relative flex items-center justify-center rounded-r-3xl p-1 transition-transform hover:scale-105 active:scale-95 cursor-pointer"
-            >
-              {season === "christmas" ? (
-                <SantaSvg running={false} />
-              ) : season === "tet" ? (
-                <TetMascotSvg />
-              ) : (
-                <HalloweenGhostSvg />
-              )}
-              <span className="sr-only">{ariaLabel}</span>
-            </button>
+    <>
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pixel-canvas pointer-events-none fixed inset-0 z-30"
+      />
+      <button
+        ref={hitboxRef}
+        type="button"
+        onClick={handleCharacterClick}
+        aria-label={ariaLabel}
+        style={{ width: DRAW_W, height: DRAW_H }}
+        className="fixed left-0 top-0 z-30 rounded-full bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+      />
 
-            <AnimatePresence>
-              {quip && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6, scale: 0.92 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  className="max-w-[205px] rounded-2xl border border-[var(--accent-border)] bg-[var(--surface-glass)] px-3 py-2 text-xs font-semibold text-[var(--fg)] shadow-[var(--shadow-gold)] backdrop-blur-md"
-                >
-                  <span className="inline-flex items-center gap-1.5 text-[var(--accent)]">
-                    <Gift size={13} weight="fill" />
-                    <span>Quà #{giftCount}</span>
-                  </span>
-                  <p className="mt-0.5 leading-snug text-[var(--fg)]">{quip}</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
-        )}
-
-        {mode === "dash" && (
+      <AnimatePresence>
+        {quip && !hidden && (
           <motion.div
-            key="seasonal-dash"
-            initial={{ x: "-12vw", y: 0 }}
-            animate={{
-              x: "106vw",
-              y: [0, -14, 0, -12, 0, -14, 0],
-            }}
-            transition={{ duration: 8.8, ease: "linear" }}
-            onAnimationComplete={() => setMode("peek")}
-            className="pointer-events-auto fixed bottom-3 left-0 z-30 flex items-center gap-2 sm:bottom-5"
+            initial={{ opacity: 0, y: 8, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4 }}
+            style={{ left: quipPos.x, top: quipPos.y }}
+            className="pointer-events-none fixed z-50 w-[210px] -translate-x-1/2 -translate-y-full rounded-2xl border border-[var(--accent-border)] bg-[var(--surface-glass)] px-3 py-2 text-xs font-semibold text-[var(--fg)] shadow-[var(--shadow-gold)] backdrop-blur-md"
           >
-            <button
-              type="button"
-              onClick={handleCharacterClick}
-              aria-label={ariaLabel}
-              className="relative flex items-center gap-1 rounded-full p-1 transition-transform hover:scale-110 active:scale-95 cursor-pointer"
-            >
-              {season === "christmas" ? (
-                <SantaSvg running />
-              ) : season === "tet" ? (
-                <TetMascotSvg />
-              ) : (
-                <HalloweenGhostSvg />
-              )}
-              <Sparkle
-                size={16}
-                weight="fill"
-                className="animate-pulse text-[var(--accent)]"
-              />
-            </button>
+            <span className="inline-flex items-center gap-1.5 text-[var(--accent)]">
+              <Gift size={13} weight="fill" />
+              <span>Quà #{giftCount}</span>
+            </span>
+            <p className="mt-0.5 leading-snug text-[var(--fg)]">{quip}</p>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 }

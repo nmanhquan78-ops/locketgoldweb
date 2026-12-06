@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  Confetti,
   CrownSimple,
   Eye,
   Images,
@@ -74,28 +73,13 @@ export function CeoInteractiveShowcase({
       id="quyen-loi"
       className="scroll-mt-20 pt-14 sm:pt-20 lg:pt-24"
     >
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-            Góc Chủ tịch Bas
-          </p>
-          <h2 className="font-display mt-2 text-balance text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--fg)]">
-            Nâng Gold gọn trong 1 phút.
-          </h2>
-        </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={(e) => {
-              fireConfettiBurst(e.clientX, e.clientY, season);
-              onPerkInteract?.();
-            }}
-            className="inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 text-xs font-bold text-[var(--accent)] transition-transform active:scale-95 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] cursor-pointer"
-          >
-            <Confetti size={16} weight="duotone" />
-            <span>Tung pháo lễ hội</span>
-          </button>
-        </div>
+      <div className="mb-8">
+        <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
+          Góc Chủ tịch Bas
+        </p>
+        <h2 className="font-display mt-2 text-balance text-[clamp(1.75rem,3.4vw,2.75rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[var(--fg)]">
+          Nâng Gold gọn trong 1 phút.
+        </h2>
       </div>
 
       <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
@@ -240,21 +224,6 @@ export function CeoInteractiveShowcase({
             </div>
           </div>
         </div>
-      </div>
-
-      <div
-        role="separator"
-        aria-hidden="true"
-        className="mx-auto mt-12 flex w-full max-w-md items-center justify-center gap-4"
-      >
-        <span className="h-[1px] flex-1 bg-gradient-to-r from-transparent to-[var(--accent-border)]" />
-        <span className="festive-sparkle" style={{ ["--spark-i" as string]: 0 }} />
-        <span
-          className="festive-sparkle h-4 w-4"
-          style={{ ["--spark-i" as string]: 1 }}
-        />
-        <span className="festive-sparkle" style={{ ["--spark-i" as string]: 2 }} />
-        <span className="h-[1px] flex-1 bg-gradient-to-l from-transparent to-[var(--accent-border)]" />
       </div>
     </section>
   );

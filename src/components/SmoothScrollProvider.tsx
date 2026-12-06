@@ -25,8 +25,6 @@ const SECTION_IDS = [
   "hero",
   "quyen-loi",
   "bang-gia",
-  "danh-gia",
-  "hoi-dap",
   "footer",
 ] as const;
 

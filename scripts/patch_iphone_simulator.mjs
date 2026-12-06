@@ -48,6 +48,18 @@ replaceExact(
   "Home Bar clickable + easier swipe"
 );
 
+replaceExact(
+  'style:ffE?{paddingBottom:36}:void 0',
+  'style:ffE?{paddingBottom:0}:void 0',
+  "remove embed bottom color bar padding"
+);
+
+replaceExact(
+  '!n&&t.jsx("div",{className:"absolute bottom-2 left-0 right-0 flex justify-center gap-3"',
+  '!n&&!ffE&&t.jsx("div",{className:"absolute bottom-2 left-0 right-0 flex justify-center gap-3"',
+  "hide 4 color dots in embed=phone"
+);
+
 const ffStart = html.indexOf("function FFApp(){");
 const drStart = html.indexOf("const Dr={", ffStart);
 if (ffStart === -1 || drStart === -1) throw new Error("FFApp/Dr boundary missing");
@@ -60,6 +72,7 @@ const locketAppCode = `function FFApp(){
   const [likes,setLikes]=K.useState(108);
   const [season,setSeason]=K.useState(()=>{
     try{
+      if(window.__locketSeason)return window.__locketSeason;
       const sp=new URLSearchParams(window.location.search).get("season");
       if(sp)return sp;
     }catch{}
@@ -73,6 +86,7 @@ const locketAppCode = `function FFApp(){
   K.useEffect(()=>{
     const h=(e)=>{
       if(e.data&&e.data.type==="locket:season"&&e.data.season){
+        window.__locketSeason=e.data.season;
         setSeason(e.data.season);
       }
     };
@@ -345,10 +359,6 @@ const locketAppCode = `function FFApp(){
                 children:"iOS"
               })
             ]
-          }),
-          t.jsx("div",{
-            className:"text-center text-[10px] font-medium text-white/55 tracking-wide",
-            children:"Vuốt lên hoặc chạm thanh dưới để về màn hình chính"
           })
         ]
       })

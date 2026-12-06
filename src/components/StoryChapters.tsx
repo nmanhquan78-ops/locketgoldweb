@@ -17,13 +17,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUpRight,
-  CaretDown,
-  ChatCircleDots,
   Check,
   CloudSlash,
   CrownSimple,
   Gift,
-  Headphones,
   Info,
   LockSimpleOpen,
   Plus,
@@ -34,10 +31,8 @@ import { formatVND } from "@/lib/config";
 import { getSeasonMeta, type SeasonId } from "@/lib/season";
 import {
   PRODUCTS,
-  REVIEWS,
   type Product,
   type ProductCategory,
-  type ReviewItem,
 } from "@/lib/products";
 import {
   LocketLogoMark,
@@ -46,9 +41,7 @@ import {
 } from "./BrandMarks";
 import { CeoInteractiveShowcase } from "./CeoInteractiveShowcase";
 import { EmberCanvas } from "./EmberCanvas";
-import { FaqAccordion } from "./FaqAccordion";
 import { emitGoldSparks } from "./GoldSparkBurst";
-import { LocketCompareCard } from "./LocketCompareCard";
 import { LocketHeroShowcase } from "./LocketHeroShowcase";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
@@ -60,16 +53,6 @@ const FILTER_TABS: readonly { id: FilterTab; label: string }[] = [
   { id: "all", label: "Tất cả" },
   { id: "locket", label: "Locket Gold" },
   { id: "youtube", label: "YouTube" },
-] as const;
-
-const COMMITMENT_TICKER: readonly string[] = [
-  "35.000đ / 1 Năm",
-  "85.000đ / Vĩnh Viễn",
-  "YouTube Premium 45.000đ / Tháng",
-  "FREE Spotify trong hồ sơ DNS",
-  "Kèm YouTube No-Ad",
-  "56 khung widget miễn phí",
-  "Tự động xác nhận SePay",
 ] as const;
 
 interface SplitHeadlineProps {
@@ -106,33 +89,6 @@ function SplitHeadline({ lines }: SplitHeadlineProps) {
         );
       })}
     </h1>
-  );
-}
-
-function ReviewMarqueeCard({ review }: { review: ReviewItem }) {
-  const isSpotifyReview = review.packageName.toLowerCase().includes("spotify");
-
-  return (
-    <figure className="double-bezel w-[300px] sm:w-[340px] shrink-0">
-      <div className="double-bezel-core flex h-full flex-col justify-between p-5 sm:p-6">
-        <blockquote className="text-sm sm:text-[15px] leading-relaxed text-[var(--fg)]/90">
-          &ldquo;{review.content}&rdquo;
-        </blockquote>
-        <figcaption className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3.5">
-          <span className="font-mono-num whitespace-nowrap text-xs font-semibold text-[var(--fg)]">
-            {review.author}
-          </span>
-          <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap font-mono-num text-[11px] text-[var(--fg-muted)]">
-            {isSpotifyReview ? (
-              <SpotifyLogoMark size={15} className="shrink-0" />
-            ) : (
-              <LocketLogoMark size={15} className="shrink-0" />
-            )}
-            <span className="truncate">{review.packageName}</span>
-          </span>
-        </figcaption>
-      </div>
-    </figure>
   );
 }
 
@@ -401,9 +357,6 @@ export function StoryChapters({
     return PRODUCTS.filter((p) => p.category === activeFilter);
   }, [activeFilter]);
 
-  const reviewRowA = useMemo(() => REVIEWS.slice(0, 7), []);
-  const reviewRowB = useMemo(() => REVIEWS.slice(7), []);
-
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -559,35 +512,17 @@ export function StoryChapters({
                 <LocketHeroShowcase season={season} />
               </div>
             </div>
-
-            {/* Subtle scroll-down anchor cue */}
-            <div className="relative z-10 mt-6 flex justify-center">
-              <button
-                type="button"
-                onClick={() => scrollTo("#quyen-loi")}
-                aria-label="Cuộn xem ưu đãi"
-                title="Xem tiếp"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg)]/60 text-[var(--fg-muted)] transition-transform hover:translate-y-0.5 hover:border-[var(--accent-border)] hover:text-[var(--accent)] cursor-pointer"
-              >
-                <CaretDown size={16} weight="bold" />
-              </button>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* GÓC CHỦ TỊCH BAS · STICKERS TƯƠNG TÁC & THẺ LẬT 3D (THAY THẾ PHẦN DÀI DÒNG) */}
+      {/* GÓC CHỦ TỊCH BAS · STICKERS TƯƠNG TÁC & THẺ LẬT 3D */}
       <CeoInteractiveShowcase
         season={season}
         onOpenWidgetFrames={onOpenWidgetFrames}
         onScrollToPricing={() => scrollTo("#bang-gia")}
         onPerkInteract={onPerkInteract}
       />
-
-      {/* SO SÁNH NHANH THƯỜNG VS GOLD */}
-      <section className="pt-4 sm:pt-8">
-        <LocketCompareCard />
-      </section>
 
       {/* BẢNG GIÁ 3 GÓI & CALLOUT FREE SPOTIFY DNS */}
       <section
@@ -738,87 +673,6 @@ export function StoryChapters({
           </div>
         </div>
       </section>
-
-      {/* 15 PHẢN HỒI GEN Z — DUAL-ROW OPPOSING INFINITE MARQUEE */}
-      <section id="danh-gia" className="scroll-mt-20 pt-20 sm:pt-28">
-        <div className="mb-8 sm:mb-10">
-          <p className="font-mono-num text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-            Phản hồi thực tế
-          </p>
-          <h2 className="font-display mt-3 text-[clamp(1.85rem,3.6vw,3.1rem)] font-bold leading-[1.14] tracking-[-0.025em] text-[var(--fg)]">
-            Khách đã nâng cấp nói gì.
-          </h2>
-        </div>
-
-        <div className="marquee-mask space-y-4 overflow-hidden py-1">
-          {/* Row 1: Glides Left */}
-          <div className="marquee-track-slow gap-4">
-            {[0, 1].map((dup) => (
-              <div
-                key={`row-a-${dup}`}
-                aria-hidden={dup === 1}
-                className="flex shrink-0 items-stretch gap-4 pr-4"
-              >
-                {reviewRowA.map((review) => (
-                  <ReviewMarqueeCard
-                    key={`a-${dup}-${review.id}`}
-                    review={review}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-
-          {/* Row 2: Glides Right (Opposing Motion) */}
-          <div className="marquee-track-reverse gap-4">
-            {[0, 1].map((dup) => (
-              <div
-                key={`row-b-${dup}`}
-                aria-hidden={dup === 1}
-                className="flex shrink-0 items-stretch gap-4 pr-4"
-              >
-                {reviewRowB.map((review) => (
-                  <ReviewMarqueeCard
-                    key={`b-${dup}-${review.id}`}
-                    review={review}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div
-          aria-label="Cam kết dịch vụ"
-          className="mt-8 overflow-hidden rounded-[18px] border border-[var(--border)] bg-[var(--surface)] py-3.5"
-        >
-          <div className="marquee-track">
-            {[0, 1].map((dup) => (
-              <div
-                key={dup}
-                aria-hidden={dup === 1}
-                className="flex shrink-0 items-center gap-6 px-3"
-              >
-                {COMMITMENT_TICKER.map((item) => (
-                  <span
-                    key={`${dup}-${item}`}
-                    className="inline-flex items-center gap-6 font-mono-num text-xs tracking-[0.06em] text-[var(--fg-muted)]"
-                  >
-                    <span>{item}</span>
-                    <span
-                      aria-hidden="true"
-                      className="h-1 w-1 rounded-full bg-[var(--accent)]"
-                    />
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* HỎI ĐÁP NHANH (FAQ ACCORDION) */}
-      <FaqAccordion />
     </main>
   );
 }
