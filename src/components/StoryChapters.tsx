@@ -516,19 +516,20 @@ export function StoryChapters({
         </div>
       </section>
 
-      {/* GÓC CHỦ TỊCH BAS · STICKERS TƯƠNG TÁC & THẺ LẬT 3D */}
-      <CeoInteractiveShowcase
-        season={season}
-        onOpenWidgetFrames={onOpenWidgetFrames}
-        onScrollToPricing={() => scrollTo("#bang-gia")}
-        onPerkInteract={onPerkInteract}
-      />
+      <div className="flex flex-col">
+        <div className="order-2 lg:order-1">
+          <CeoInteractiveShowcase
+            season={season}
+            onOpenWidgetFrames={onOpenWidgetFrames}
+            onScrollToPricing={() => scrollTo("#bang-gia")}
+            onPerkInteract={onPerkInteract}
+          />
+        </div>
 
-      {/* BẢNG GIÁ 3 GÓI & CALLOUT FREE SPOTIFY DNS */}
-      <section
-        id="bang-gia"
-        className="relative scroll-mt-20 pt-24 sm:pt-32 lg:pt-36"
-      >
+        <section
+          id="bang-gia"
+          className="order-1 lg:order-2 relative scroll-mt-20 pt-14 sm:pt-20 lg:pt-36"
+        >
         <div
           aria-hidden="true"
           className="horizon-beam pointer-events-none absolute -top-6 left-1/2 h-[220px] w-[min(780px,92vw)] -translate-x-1/2 rounded-full blur-[110px]"
@@ -673,6 +674,7 @@ export function StoryChapters({
           </div>
         </div>
       </section>
+      </div>
     </main>
   );
 }
