@@ -34,31 +34,22 @@ export function GoldPassCard3D({ season, onFlip }: GoldPassCard3DProps) {
     targetGlareY: 50,
   });
 
-  useEffect(() => {
-    motionRef.current.targetFlipY = flipped ? 180 : 0;
-  }, [flipped]);
+  const rafIdRef = useRef<number>(0);
 
-  useEffect(() => {
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (reducedMotion) {
-      if (card3dRef.current) {
-        card3dRef.current.style.transform = `rotateY(${flipped ? 180 : 0}deg)`;
-      }
-      return;
-    }
-
-    let rafId = 0;
+  const scheduleTick = useCallback(() => {
+    if (rafIdRef.current) return;
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
 
     const tick = () => {
       const m = motionRef.current;
-      m.tiltX += (m.targetTiltX - m.tiltX) * 0.08;
-      m.tiltY += (m.targetTiltY - m.tiltY) * 0.08;
-      m.flipY += (m.targetFlipY - m.flipY) * 0.1;
-      m.glareX += (m.targetGlareX - m.glareX) * 0.1;
-      m.glareY += (m.targetGlareY - m.glareY) * 0.1;
+      m.tiltX += (m.targetTiltX - m.tiltX) * 0.09;
+      m.tiltY += (m.targetTiltY - m.tiltY) * 0.09;
+      m.flipY += (m.targetFlipY - m.flipY) * 0.11;
+      m.glareX += (m.targetGlareX - m.glareX) * 0.11;
+      m.glareY += (m.targetGlareY - m.glareY) * 0.11;
 
       const card = card3dRef.current;
       if (card) {
@@ -71,12 +62,42 @@ export function GoldPassCard3D({ season, onFlip }: GoldPassCard3DProps) {
         glare.style.background = `radial-gradient(circle 250px at ${m.glareX.toFixed(1)}% ${m.glareY.toFixed(1)}%, var(--accent-soft), transparent 72%)`;
       }
 
-      rafId = requestAnimationFrame(tick);
+      const settled =
+        Math.abs(m.targetTiltX - m.tiltX) < 0.02 &&
+        Math.abs(m.targetTiltY - m.tiltY) < 0.02 &&
+        Math.abs(m.targetFlipY - m.flipY) < 0.04 &&
+        Math.abs(m.targetGlareX - m.glareX) < 0.05 &&
+        Math.abs(m.targetGlareY - m.glareY) < 0.05;
+
+      if (settled) {
+        rafIdRef.current = 0;
+        return;
+      }
+      rafIdRef.current = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [flipped]);
+    rafIdRef.current = requestAnimationFrame(tick);
+  }, []);
+
+  useEffect(() => {
+    motionRef.current.targetFlipY = flipped ? 180 : 0;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reducedMotion) {
+      if (card3dRef.current) {
+        card3dRef.current.style.transform = `rotateY(${flipped ? 180 : 0}deg)`;
+      }
+      return;
+    }
+    scheduleTick();
+  }, [flipped, scheduleTick]);
+
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+    };
+  }, []);
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -93,8 +114,9 @@ export function GoldPassCard3D({ season, onFlip }: GoldPassCard3DProps) {
       motionRef.current.targetTiltY = rx * 14;
       motionRef.current.targetGlareX = nx * 100;
       motionRef.current.targetGlareY = ny * 100;
+      scheduleTick();
     },
-    []
+    [scheduleTick]
   );
 
   const handlePointerLeave = useCallback(() => {

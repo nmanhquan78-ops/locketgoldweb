@@ -114,7 +114,19 @@ export function LocketHeroShowcase({ season }: LocketHeroShowcaseProps) {
     window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
     document.addEventListener("mouseleave", onWindowPointerLeave);
 
+    let inView = true;
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
     const tick = (now: number) => {
+      if (!inView || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const m = motionRef.current;
       const t = (now - startedAt) * 0.0012;
       const floatY = Math.sin(t) * 5;
@@ -136,9 +148,33 @@ export function LocketHeroShowcase({ season }: LocketHeroShowcaseProps) {
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
+    const startLoop = () => {
+      if (!rafId && inView && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+        if (inView) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.01 }
+    );
+    if (stageRef.current) observer.observe(stageRef.current);
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    startLoop();
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onWindowPointerMove);
       document.removeEventListener("mouseleave", onWindowPointerLeave);
     };
@@ -167,12 +203,12 @@ export function LocketHeroShowcase({ season }: LocketHeroShowcaseProps) {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-[320px] w-[320px] rounded-full blur-[86px]"
+        className="pointer-events-none absolute h-[380px] w-[380px] rounded-full"
         style={{
           background:
             season === "christmas"
-              ? "radial-gradient(circle, rgba(245, 196, 61, 0.28) 0%, rgba(220, 38, 38, 0.14) 52%, transparent 74%)"
-              : "radial-gradient(circle, rgba(245, 196, 61, 0.24) 0%, rgba(29, 185, 84, 0.08) 54%, transparent 72%)",
+              ? "radial-gradient(circle, rgba(245, 196, 61, 0.22) 0%, rgba(220, 38, 38, 0.1) 46%, transparent 72%)"
+              : "radial-gradient(circle, rgba(245, 196, 61, 0.2) 0%, rgba(29, 185, 84, 0.06) 46%, transparent 70%)",
         }}
       />
 
@@ -212,7 +248,7 @@ export function LocketHeroShowcase({ season }: LocketHeroShowcaseProps) {
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.72, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none hidden sm:flex absolute -left-4 lg:-left-10 bottom-14 z-30 items-center gap-2.5 rounded-[18px] border border-[var(--spotify-border)] bg-[var(--surface-glass)] p-2 pr-3.5 backdrop-blur-[16px] shadow-[var(--shadow-card)] will-change-transform"
+        className="pointer-events-none hidden sm:flex absolute -left-4 lg:-left-10 bottom-14 z-30 items-center gap-2.5 rounded-[18px] border border-[var(--spotify-border)] bg-[var(--surface-glass)] p-2 pr-3.5 sm:backdrop-blur-[8px] shadow-[var(--shadow-card)] will-change-transform"
       >
         <SpotifyLogoMark size={28} />
         <div className="min-w-0 whitespace-nowrap">

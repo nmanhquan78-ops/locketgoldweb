@@ -69,12 +69,13 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
+    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
     let rafId = 0;
 
-    if (!reducedMotion) {
+    if (!reducedMotion && !coarsePointer) {
       const lenis = new Lenis({
-        duration: 1.2,
+        duration: 1.05,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });
@@ -86,7 +87,9 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       });
 
       const raf = (time: number) => {
-        lenis.raf(time);
+        if (!document.hidden) {
+          lenis.raf(time);
+        }
         rafId = requestAnimationFrame(raf);
       };
       rafId = requestAnimationFrame(raf);

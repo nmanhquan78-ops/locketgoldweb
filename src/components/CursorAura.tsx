@@ -77,22 +77,42 @@ export function CursorAura() {
     };
 
     const loop = () => {
-      ox += (tx - ox) * 0.085;
-      oy += (ty - oy) * 0.085;
-      cx += (tx - cx) * 0.2;
-      cy += (ty - cy) * 0.2;
+      ox += (tx - ox) * 0.095;
+      oy += (ty - oy) * 0.095;
+      cx += (tx - cx) * 0.22;
+      cy += (ty - cy) * 0.22;
       outer.style.transform = `translate3d(${(ox - 280).toFixed(1)}px, ${(oy - 280).toFixed(1)}px, 0)`;
       core.style.transform = `translate3d(${(cx - 110).toFixed(1)}px, ${(cy - 110).toFixed(1)}px, 0)`;
+
+      const settled =
+        !active ||
+        (Math.abs(tx - ox) < 0.2 &&
+          Math.abs(ty - oy) < 0.2 &&
+          Math.abs(tx - cx) < 0.2 &&
+          Math.abs(ty - cy) < 0.2);
+
+      if (settled) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(loop);
     };
 
-    window.addEventListener("pointermove", onMove, { passive: true });
+    const wakeLoop = () => {
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    };
+
+    const onMoveTracked = (e: PointerEvent) => {
+      onMove(e);
+      wakeLoop();
+    };
+
+    window.addEventListener("pointermove", onMoveTracked, { passive: true });
     document.addEventListener("pointerleave", onLeave);
-    rafId = requestAnimationFrame(loop);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("pointermove", onMove);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("pointermove", onMoveTracked);
       document.removeEventListener("pointerleave", onLeave);
     };
   }, []);

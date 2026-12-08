@@ -16,11 +16,13 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { BANK_CONFIG, CONTACT_CONFIG, formatVND } from "@/lib/config";
-import type {
-  ActivationResult,
-  CartItem,
-  LocketProfile,
-  OrderResponse,
+import {
+  PRODUCTS,
+  type ActivationResult,
+  type CartItem,
+  type LocketProfile,
+  type OrderResponse,
+  type Product,
 } from "@/lib/products";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
@@ -42,6 +44,7 @@ interface PaymentModalProps {
   formError: string | null;
   activationResult: ActivationResult | null;
   onChangeStage: (stage: CheckoutStage) => void;
+  onSelectProduct: (product: Product) => void;
   onLookupLocket: (rawInput: string) => Promise<void>;
   onChangeMemberSinceMode: (mode: "today" | "custom") => void;
   onChangeCustomDate: (value: string) => void;
@@ -72,6 +75,7 @@ export function PaymentModal({
   formError,
   activationResult,
   onChangeStage,
+  onSelectProduct,
   onLookupLocket,
   onChangeMemberSinceMode,
   onChangeCustomDate,
@@ -187,10 +191,10 @@ export function PaymentModal({
       : stage === "qr"
         ? "Thanh toán VietQR"
         : stage === "confirm"
-          ? "Xác nhận tài khoản"
-          : hasLocket
-            ? "Dán link Locket của bạn"
-            : "Thông tin nâng cấp";
+          ? "Cài đặt & Xác nhận"
+          : "Mua & Cài đặt";
+
+  const selectedProductId = cart[0]?.id;
 
   return (
     <AnimatePresence>
@@ -206,9 +210,9 @@ export function PaymentModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[var(--scrim)] backdrop-blur-[6px]"
+            className="fixed inset-0 bg-[var(--scrim)] sm:backdrop-blur-[4px]"
           />
 
           <motion.div
@@ -239,20 +243,56 @@ export function PaymentModal({
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Đóng"
-                title="Đóng"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg-muted)] transition-[background-color,color] duration-200 hover:bg-[var(--surface-raised)] hover:text-[var(--fg)] cursor-pointer"
-              >
-                <X size={20} weight="regular" />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => onOpenWidgetFrames(locketProfile?.username ?? "")}
+                  aria-label="Khung widget"
+                  title="Khung widget"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg-muted)] transition-[background-color,color] duration-200 hover:bg-[var(--surface-raised)] hover:text-[var(--accent)] cursor-pointer"
+                >
+                  <Palette size={19} weight="duotone" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Đóng"
+                  title="Đóng"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg-muted)] transition-[background-color,color] duration-200 hover:bg-[var(--surface-raised)] hover:text-[var(--fg)] cursor-pointer"
+                >
+                  <X size={20} weight="regular" />
+                </button>
+              </div>
             </header>
 
-            {/* STEP 1: Input & Lookup Locket Username (or YouTube email if YouTube-only) */}
+            {/* STEP 1: Package Switcher + Settings + Locket/YouTube Input */}
             {stage === "input" && (
-              <div className="p-5 sm:p-6">
+              <div className="p-5 sm:p-6 space-y-4">
+                <div className="grid grid-cols-2 gap-2">
+                  {PRODUCTS.map((product) => {
+                    const active = product.id === selectedProductId;
+                    return (
+                      <button
+                        key={product.id}
+                        type="button"
+                        onClick={() => onSelectProduct(product)}
+                        className={`flex flex-col items-start rounded-[14px] border px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                          active
+                            ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                            : "border-[var(--border)] bg-[var(--bg)] hover:border-[var(--border-strong)]"
+                        }`}
+                      >
+                        <span className="truncate w-full font-display text-xs font-bold text-[var(--fg)]">
+                          {product.name}
+                        </span>
+                        <span className="font-mono-num mt-0.5 text-xs font-bold text-[var(--accent)]">
+                          {formatVND(product.price)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
                 {hasLocket ? (
                   <form
                     onSubmit={(e) => {
@@ -261,14 +301,9 @@ export function PaymentModal({
                     }}
                     className="space-y-4"
                   >
-                    <p className="text-center text-sm leading-relaxed text-[var(--fg-muted)]">
-                      Mở app Locket &gt; Trang cá nhân &gt; Chia sẻ liên kết rồi
-                      dán vào đây, hoặc nhập trực tiếp username Locket.
-                    </p>
-
                     <div>
                       <label htmlFor="locket-username-check" className="sr-only">
-                        Nhập username Locket hoặc link cá nhân
+                        Username hoặc link Locket
                       </label>
                       <input
                         id="locket-username-check"
@@ -277,7 +312,7 @@ export function PaymentModal({
                         onChange={(e) => setLocketInput(e.target.value)}
                         disabled={checkingLocket}
                         autoFocus
-                        placeholder="Nhập username Locket (VD: wuanstillacow)"
+                        placeholder="Link hoặc username Locket"
                         className="min-h-[48px] w-full rounded-[14px] border border-[var(--border-strong)] bg-[var(--bg)] px-4 text-sm font-medium text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:border-[var(--accent)] focus:outline-none"
                       />
                     </div>

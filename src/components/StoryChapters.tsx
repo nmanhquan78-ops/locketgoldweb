@@ -18,12 +18,12 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUpRight,
   Check,
+  Clock,
   CloudSlash,
   CrownSimple,
   Gift,
   Info,
   LockSimpleOpen,
-  Plus,
   ShieldCheck,
   Sparkle,
 } from "@phosphor-icons/react";
@@ -94,16 +94,14 @@ function SplitHeadline({ lines }: SplitHeadlineProps) {
 
 interface ProductCardProps {
   product: Product;
-  justAdded: boolean;
   wide?: boolean;
-  onAddToCart: (product: Product) => void;
+  onBuyNow: (product: Product) => void;
 }
 
 function ProductCard({
   product,
-  justAdded,
   wide = false,
-  onAddToCart,
+  onBuyNow,
 }: ProductCardProps) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const isYoutube = product.category === "youtube";
@@ -127,9 +125,9 @@ function ProductCard({
     el.style.setProperty("--spot-y", "-9999px");
   }, []);
 
-  const handleAddClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleBuyClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     emitGoldSparks(e.clientX, e.clientY, "gold");
-    onAddToCart(product);
+    onBuyNow(product);
   };
 
   return (
@@ -192,12 +190,13 @@ function ProductCard({
               </div>
 
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      isYoutube ? "bg-[var(--youtube)]" : "bg-[var(--accent)]"
-                    }`}
+                <div className="flex items-center gap-1.5">
+                  <Clock
+                    size={12}
+                    weight="bold"
+                    className={
+                      isYoutube ? "text-[var(--youtube)]" : "text-[var(--accent)]"
+                    }
                   />
                   <span className="font-mono-num text-[11px] uppercase tracking-[0.14em] text-[var(--fg-muted)]">
                     {product.duration}
@@ -295,33 +294,25 @@ function ProductCard({
 
         <button
           type="button"
-          onClick={handleAddClick}
+          onClick={handleBuyClick}
           className={`group relative z-10 mt-7 flex min-h-[50px] w-full items-center justify-between rounded-full pl-6 pr-2 text-sm font-bold transition-[background-color,color,border-color,transform,filter,box-shadow] duration-200 cursor-pointer ${
-            justAdded
-              ? "bg-[var(--ok)] text-[var(--accent-fg)] shadow-[0_10px_28px_-10px_rgba(34,197,94,0.55)]"
-              : isFeatured
-                ? "cta-3d-press bg-[var(--accent)] text-[var(--accent-fg)] shadow-[0_14px_34px_-10px_rgba(245,196,61,0.65)] hover:bg-[var(--accent-hover)]"
-                : isYoutube
-                  ? "bg-[var(--youtube)] text-white shadow-[0_12px_30px_-10px_rgba(255,68,68,0.48)] hover:brightness-110 active:scale-[0.98]"
-                  : "bg-[var(--accent)] text-[var(--accent-fg)] shadow-[0_12px_30px_-10px_rgba(245,196,61,0.48)] hover:bg-[var(--accent-hover)] active:scale-[0.98]"
+            isFeatured
+              ? "cta-3d-press bg-[var(--accent)] text-[var(--accent-fg)] shadow-[0_14px_34px_-10px_rgba(245,196,61,0.65)] hover:bg-[var(--accent-hover)]"
+              : isYoutube
+                ? "bg-[var(--youtube)] text-white shadow-[0_12px_30px_-10px_rgba(255,68,68,0.48)] hover:brightness-110 active:scale-[0.98]"
+                : "bg-[var(--accent)] text-[var(--accent-fg)] shadow-[0_12px_30px_-10px_rgba(245,196,61,0.48)] hover:bg-[var(--accent-hover)] active:scale-[0.98]"
           }`}
         >
-          <span>{justAdded ? "Đã thêm" : "Thêm vào giỏ"}</span>
+          <span>Mua ngay</span>
           <span
             aria-hidden="true"
-            className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-105 ${
-              justAdded
-                ? "bg-black/15 text-[var(--accent-fg)]"
-                : isYoutube
-                  ? "bg-black/20 text-white"
-                  : "bg-black/15 text-[var(--accent-fg)]"
+            className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+              isYoutube
+                ? "bg-black/20 text-white"
+                : "bg-black/15 text-[var(--accent-fg)]"
             }`}
           >
-            {justAdded ? (
-              <Check size={16} weight="bold" />
-            ) : (
-              <Plus size={16} weight="bold" />
-            )}
+            <ArrowUpRight size={16} weight="bold" />
           </span>
         </button>
       </div>
@@ -330,17 +321,15 @@ function ProductCard({
 }
 
 interface StoryChaptersProps {
-  recentlyAddedId: number | null;
   season: SeasonId;
-  onAddToCart: (product: Product) => void;
+  onBuyNow: (product: Product) => void;
   onPerkInteract?: () => void;
   onOpenWidgetFrames?: () => void;
 }
 
 export function StoryChapters({
-  recentlyAddedId,
   season,
-  onAddToCart,
+  onBuyNow,
   onPerkInteract,
   onOpenWidgetFrames,
 }: StoryChaptersProps) {
@@ -391,21 +380,21 @@ export function StoryChapters({
       >
         <div className="double-bezel overflow-clip">
           <div className="gold-rim relative overflow-clip rounded-[23px] px-6 py-8 sm:px-10 sm:py-10 lg:px-12 lg:py-11 shadow-[var(--shadow-stage)]">
-            {/* Aural Aurora Ribbon + Golden Horizon Beams (ThreeUI / GetLayers) */}
+            {/* Aural Aurora Ribbon + Golden Horizon Beams (pre-softened radial glow, 0 blur lag) */}
             <div
               aria-hidden="true"
-              className="aurora-ribbon pointer-events-none absolute -right-28 -top-32 h-[420px] w-[620px] rounded-full opacity-60 blur-[100px]"
+              className="aurora-ribbon pointer-events-none absolute -right-28 -top-32 h-[420px] w-[620px] rounded-full opacity-75"
               style={{
                 background:
-                  "linear-gradient(125deg, rgba(245, 196, 61, 0.28) 0%, rgba(29, 185, 84, 0.14) 55%, transparent 100%)",
+                  "radial-gradient(ellipse at center, rgba(245, 196, 61, 0.22) 0%, rgba(29, 185, 84, 0.1) 42%, transparent 72%)",
               }}
             />
             <div
               aria-hidden="true"
-              className="horizon-beam pointer-events-none absolute -left-24 bottom-0 h-[260px] w-[540px] rounded-full blur-[90px]"
+              className="horizon-beam pointer-events-none absolute -left-24 bottom-0 h-[260px] w-[540px] rounded-full"
               style={{
                 background:
-                  "linear-gradient(60deg, rgba(245, 196, 61, 0.16) 0%, rgba(255, 210, 87, 0.06) 55%, transparent 100%)",
+                  "radial-gradient(ellipse at center, rgba(245, 196, 61, 0.16) 0%, rgba(255, 210, 87, 0.05) 48%, transparent 72%)",
               }}
             />
 
@@ -443,9 +432,8 @@ export function StoryChapters({
                   ]}
                 />
 
-                <p className="mt-6 max-w-lg text-[15px] sm:text-base leading-relaxed text-[var(--fg-muted)]">
-                  Kiểm tra tài khoản Locket trực tiếp, quét SePay nhận ngay hồ
-                  sơ DNS kèm FREE Spotify Premium và YouTube không quảng cáo.
+                <p className="mt-5 max-w-md text-[15px] sm:text-base leading-relaxed text-[var(--fg-muted)]">
+                  Kích hoạt Gold trực tiếp qua QR — tặng kèm Spotify &amp; YouTube No-Ad.
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -466,7 +454,7 @@ export function StoryChapters({
                       onClick={() => scrollTo("#bang-gia")}
                       className="cta-3d-press group inline-flex min-h-[52px] items-center gap-3 whitespace-nowrap rounded-full bg-[var(--accent)] pl-7 pr-2.5 text-sm font-semibold text-[var(--accent-fg)] hover:bg-[var(--accent-hover)] cursor-pointer"
                     >
-                      <span>Xem bảng giá</span>
+                      <span>Bảng giá</span>
                       <span
                         aria-hidden="true"
                         className="flex h-9 w-9 items-center justify-center rounded-full bg-black/15 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -532,10 +520,10 @@ export function StoryChapters({
         >
         <div
           aria-hidden="true"
-          className="horizon-beam pointer-events-none absolute -top-6 left-1/2 h-[220px] w-[min(780px,92vw)] -translate-x-1/2 rounded-full blur-[110px]"
+          className="horizon-beam pointer-events-none absolute -top-6 left-1/2 h-[220px] w-[min(780px,92vw)] -translate-x-1/2 rounded-full"
           style={{
             background:
-              "radial-gradient(ellipse at center, rgba(245, 196, 61, 0.14) 0%, rgba(29, 185, 84, 0.06) 54%, transparent 74%)",
+              "radial-gradient(ellipse at center, rgba(245, 196, 61, 0.14) 0%, rgba(29, 185, 84, 0.05) 48%, transparent 72%)",
           }}
         />
         <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -586,17 +574,12 @@ export function StoryChapters({
           </div>
         </div>
 
-        <div className="relative z-10 mt-7 flex flex-col gap-4 rounded-[22px] border border-[var(--spotify-border)] bg-[var(--spotify-soft)] p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-start gap-3.5 sm:items-center">
-            <SpotifyLogoMark size={38} className="shrink-0" />
-            <div className="min-w-0">
-              <p className="font-display text-sm sm:text-base font-bold text-[var(--fg)]">
-                FREE Spotify Premium có sẵn trong hồ sơ DNS
-              </p>
-              <p className="mt-0.5 text-xs sm:text-sm text-[var(--fg-muted)]">
-                Mua Locket Gold tự động kèm Spotify Premium + YouTube No-Ad trên iPhone, không cần mua riêng.
-              </p>
-            </div>
+        <div className="relative z-10 mt-7 flex flex-col gap-3 rounded-[22px] border border-[var(--spotify-border)] bg-[var(--spotify-soft)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center gap-3">
+            <SpotifyLogoMark size={34} className="shrink-0" />
+            <p className="font-display text-sm sm:text-base font-bold text-[var(--fg)]">
+              FREE Spotify Premium &amp; YouTube No-Ad trong hồ sơ DNS
+            </p>
           </div>
 
           {onOpenWidgetFrames && (
@@ -606,7 +589,7 @@ export function StoryChapters({
               className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 text-xs sm:text-sm font-semibold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] cursor-pointer"
             >
               <Sparkle size={16} weight="duotone" />
-              <span>Đổi khung widget</span>
+              <span>Khung widget</span>
             </button>
           )}
         </div>
@@ -632,8 +615,7 @@ export function StoryChapters({
                   key={product.id}
                   product={product}
                   wide={activeFilter === "all" && product.category === "youtube"}
-                  justAdded={recentlyAddedId === product.id}
-                  onAddToCart={onAddToCart}
+                  onBuyNow={onBuyNow}
                 />
               ))}
             </AnimatePresence>

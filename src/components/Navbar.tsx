@@ -6,7 +6,7 @@ import {
   DiscordLogo,
   GithubLogo,
   List,
-  ShoppingBag,
+  SlidersHorizontal,
   X,
 } from "@phosphor-icons/react";
 import { CONTACT_CONFIG } from "@/lib/config";
@@ -22,12 +22,16 @@ const NAV_LINKS = [
 ] as const;
 
 interface NavbarProps {
-  cartCount: number;
+  hasPendingOrder: boolean;
   season: SeasonId;
-  onOpenCart: () => void;
+  onOpenCheckout: () => void;
 }
 
-export function Navbar({ cartCount, season, onOpenCart }: NavbarProps) {
+export function Navbar({
+  hasPendingOrder,
+  season,
+  onOpenCheckout,
+}: NavbarProps) {
   const { scrollTo, activeChapter } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -64,7 +68,7 @@ export function Navbar({ cartCount, season, onOpenCart }: NavbarProps) {
       <header
         className={`fixed inset-x-0 top-0 z-50 h-16 transition-[background-color,border-color] duration-300 ${
           scrolled || menuOpen
-            ? "border-b border-[var(--border)] bg-[var(--surface-glass)] backdrop-blur-[18px]"
+            ? "border-b border-[var(--border)] bg-[var(--surface-glass)] sm:backdrop-blur-[10px]"
             : "border-b border-transparent bg-transparent"
         }`}
       >
@@ -110,55 +114,44 @@ export function Navbar({ cartCount, season, onOpenCart }: NavbarProps) {
             })}
           </nav>
 
-          {/* Right: Subtle Design By Icons + Cart Icon + Mobile Menu Icon */}
+          {/* Right: Social Icons + Quick Buy & Settings Icon + Mobile Menu Icon */}
           <div className="flex items-center justify-end gap-1.5">
-            <div className="hidden lg:inline-flex items-center gap-0.5 rounded-full border border-[var(--border)] bg-[var(--surface)]/75 pl-3 pr-1 mr-1 text-[11px] whitespace-nowrap text-[var(--fg-subtle)]">
-              <span>Design by :</span>
+            <div className="hidden lg:inline-flex items-center gap-0.5 mr-1">
               <a
                 href={CONTACT_CONFIG.githubCreditUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="GitHub tác giả"
+                aria-label="GitHub"
                 title="GitHub"
-                className="inline-flex h-11 w-9 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
+                className="inline-flex h-11 w-10 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
               >
-                <GithubLogo size={15} weight="fill" />
+                <GithubLogo size={16} weight="fill" />
               </a>
               <a
                 href={CONTACT_CONFIG.discordCreditUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Discord tác giả"
+                aria-label="Discord"
                 title="Discord"
-                className="inline-flex h-11 w-9 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
+                className="inline-flex h-11 w-10 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
               >
-                <DiscordLogo size={15} weight="fill" />
+                <DiscordLogo size={16} weight="fill" />
               </a>
             </div>
 
             <button
               type="button"
-              data-dog-poi="cart-btn"
-              onClick={onOpenCart}
-              aria-label="Mở giỏ hàng"
-              title="Giỏ hàng"
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] transition-[border-color,color,transform] duration-200 hover:border-[var(--accent-border)] hover:text-[var(--accent)] active:scale-95 cursor-pointer"
+              data-dog-poi="checkout-btn"
+              onClick={onOpenCheckout}
+              aria-label="Mua ngay và Cài đặt"
+              title="Mua & Cài đặt"
+              className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full border transition-[border-color,color,transform] duration-200 active:scale-95 cursor-pointer ${
+                hasPendingOrder
+                  ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                  : "border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
+              }`}
             >
-              <ShoppingBag size={20} weight="regular" />
-              <AnimatePresence>
-                {cartCount > 0 && (
-                  <motion.span
-                    key={cartCount}
-                    initial={{ scale: 0.4, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.4, opacity: 0 }}
-                    transition={{ type: "spring", stiffness: 520, damping: 24 }}
-                    className="font-mono-num absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[11px] font-bold text-[var(--accent-fg)]"
-                  >
-                    {cartCount}
-                  </motion.span>
-                )}
-              </AnimatePresence>
+              <SlidersHorizontal size={20} weight="regular" />
             </button>
 
             <button
@@ -210,14 +203,13 @@ export function Navbar({ cartCount, season, onOpenCart }: NavbarProps) {
                   </a>
                 );
               })}
-              <div className="mt-2 flex items-center justify-between border-t border-[var(--border)] px-4 pt-3 text-xs text-[var(--fg-subtle)]">
-                <span>Design by :</span>
+              <div className="mt-2 flex items-center justify-end border-t border-[var(--border)] px-2 pt-3">
                 <div className="flex items-center gap-1">
                   <a
                     href={CONTACT_CONFIG.githubCreditUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="GitHub tác giả"
+                    aria-label="GitHub"
                     title="GitHub"
                     className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
                   >
@@ -227,7 +219,7 @@ export function Navbar({ cartCount, season, onOpenCart }: NavbarProps) {
                     href={CONTACT_CONFIG.discordCreditUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label="Discord tác giả"
+                    aria-label="Discord"
                     title="Discord"
                     className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--fg)]"
                   >

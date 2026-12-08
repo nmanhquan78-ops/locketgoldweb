@@ -10,6 +10,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { CheckCircle } from "@phosphor-icons/react";
 import {
+  PRODUCTS,
   type ActivationResult,
   type CartItem,
   type LocketProfile,
@@ -20,7 +21,6 @@ import {
   type Product,
 } from "@/lib/products";
 import { detectCurrentSeason, type SeasonId } from "@/lib/season";
-import { CartDrawer } from "./CartDrawer";
 import { CursorAura } from "./CursorAura";
 import { Footer } from "./Footer";
 import { GoldSparkBurst, emitGoldSparks } from "./GoldSparkBurst";
@@ -47,12 +47,24 @@ interface OrderSnapshot {
   memberSinceDate?: string;
 }
 
+function toCartItem(product: Product): CartItem {
+  return {
+    id: product.id,
+    qty: 1,
+    name: product.name,
+    price: product.price,
+    duration: product.duration,
+    category: product.category,
+  };
+}
+
 function StorefrontContent() {
   const { scrollTo } = useSmoothScroll();
 
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [recentlyAddedId, setRecentlyAddedId] = useState<number | null>(null);
+  const defaultProduct = PRODUCTS.find((p) => p.featured) ?? PRODUCTS[0];
+  const [cart, setCart] = useState<CartItem[]>(() =>
+    defaultProduct ? [toCartItem(defaultProduct)] : []
+  );
 
   const [checkoutStage, setCheckoutStage] = useState<CheckoutStage>("input");
   const [locketProfile, setLocketProfile] = useState<LocketProfile | null>(
@@ -87,7 +99,6 @@ function StorefrontContent() {
   const [toast, setToast] = useState<string | null>(null);
   const [dogSignal, setDogSignal] = useState<DogSignal | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const paidNotifiedOrderRef = useRef<string | null>(null);
 
   const emitDogSignal = useCallback((type: DogSignal["type"]) => {
@@ -105,70 +116,41 @@ function StorefrontContent() {
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
     };
   }, []);
 
-  const handleAddToCart = useCallback(
+  const handleSelectProduct = useCallback(
     (product: Product) => {
-      setCart((prev) => {
-        const existing = prev.find((item) => item.id === product.id);
-        if (existing) {
-          return prev.map((item) =>
-            item.id === product.id
-              ? { ...item, qty: Math.min(99, item.qty + 1) }
-              : item
-          );
-        }
-        return [
-          ...prev,
-          {
-            id: product.id,
-            qty: 1,
-            name: product.name,
-            price: product.price,
-            duration: product.duration,
-            category: product.category,
-          },
-        ];
-      });
-
-      if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
-      setRecentlyAddedId(product.id);
-      addedTimerRef.current = setTimeout(() => {
-        setRecentlyAddedId(null);
-      }, 900);
-
-      showToast(`Đã thêm ${product.name}`);
-      emitDogSignal("cart-add");
+      setCart([toCartItem(product)]);
+      setFormError(null);
+      if (paidSuccess) {
+        setActiveOrder(null);
+        setOrderSnapshot(null);
+        setPaidSuccess(false);
+        setActivationResult(null);
+        setLocketProfile(null);
+      }
     },
-    [showToast, emitDogSignal]
+    [paidSuccess]
   );
 
-  const handleUpdateQty = useCallback((id: number, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item.id === id
-            ? { ...item, qty: Math.min(99, item.qty + delta) }
-            : item
-        )
-        .filter((item) => item.qty > 0)
-    );
-  }, []);
+  const handleBuyNow = useCallback(
+    (product: Product) => {
+      handleSelectProduct(product);
+      setCheckoutStage("input");
+      setPaymentModalOpen(true);
+      emitDogSignal("cart-add");
+    },
+    [handleSelectProduct, emitDogSignal]
+  );
 
-  const handleRemoveItem = useCallback((id: number) => {
-    setCart((prev) => prev.filter((item) => item.id !== id));
-  }, []);
-
-  const handleBrowsePackages = useCallback(() => {
-    setCartOpen(false);
-    scrollTo("#bang-gia");
-  }, [scrollTo]);
-
-  const handleProceedCheckout = useCallback(() => {
-    if (cart.length === 0) return;
-
+  const handleOpenCheckout = useCallback(() => {
+    setFormError(null);
+    if (activeOrder && !paidSuccess) {
+      setCheckoutStage("qr");
+      setPaymentModalOpen(true);
+      return;
+    }
     if (paidSuccess) {
       setActiveOrder(null);
       setOrderSnapshot(null);
@@ -176,12 +158,12 @@ function StorefrontContent() {
       setActivationResult(null);
       setLocketProfile(null);
     }
-
-    setFormError(null);
+    if (cart.length === 0 && defaultProduct) {
+      setCart([toCartItem(defaultProduct)]);
+    }
     setCheckoutStage("input");
-    setCartOpen(false);
     setPaymentModalOpen(true);
-  }, [cart.length, paidSuccess]);
+  }, [activeOrder, paidSuccess, cart.length, defaultProduct]);
 
   const handleLookupLocket = useCallback(async (rawInput: string) => {
     const trimmed = rawInput.trim();
@@ -392,7 +374,6 @@ function StorefrontContent() {
 
     setPaidSuccess(true);
     setCart([]);
-    setCartOpen(false);
     setCheckoutStage("success");
     setPaymentModalOpen(true);
     emitGoldSparks(undefined, undefined, "gold");
@@ -462,7 +443,6 @@ function StorefrontContent() {
 
   const handleOpenWidgetFrames = useCallback((initialUser?: string) => {
     setPaymentModalOpen(false);
-    setCartOpen(false);
     if (initialUser) {
       setWidgetFrameUsername(initialUser);
     }
@@ -492,8 +472,6 @@ function StorefrontContent() {
     setWelcomeVisible(false);
   }, []);
 
-  const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
-
   return (
     <div className="relative min-h-dvh bg-[var(--bg)] text-[var(--fg)] transition-colors duration-500">
       <WelcomeSplash
@@ -514,15 +492,14 @@ function StorefrontContent() {
         season={season}
       />
       <Navbar
-        cartCount={cartCount}
+        hasPendingOrder={Boolean(activeOrder && !paidSuccess)}
         season={season}
-        onOpenCart={() => setCartOpen(true)}
+        onOpenCheckout={handleOpenCheckout}
       />
 
       <StoryChapters
         season={season}
-        onAddToCart={handleAddToCart}
-        recentlyAddedId={recentlyAddedId}
+        onBuyNow={handleBuyNow}
         onPerkInteract={() => emitDogSignal("perk-click")}
         onOpenWidgetFrames={() =>
           handleOpenWidgetFrames(locketProfile?.username ?? "")
@@ -530,24 +507,6 @@ function StorefrontContent() {
       />
 
       <Footer />
-
-      <CartDrawer
-        open={cartOpen}
-        items={cart}
-        pendingOrder={!paidSuccess ? activeOrder : null}
-        checkingPayment={checkingPayment}
-        onOpenPendingQr={() => {
-          setCartOpen(false);
-          setCheckoutStage("qr");
-          setPaymentModalOpen(true);
-        }}
-        onCheckPaymentNow={() => void checkOrderStatus(true)}
-        onUpdateQty={handleUpdateQty}
-        onRemove={handleRemoveItem}
-        onClose={() => setCartOpen(false)}
-        onBrowsePackages={handleBrowsePackages}
-        onProceedCheckout={handleProceedCheckout}
-      />
 
       <PaymentModal
         open={paymentModalOpen}
@@ -568,6 +527,7 @@ function StorefrontContent() {
           setFormError(null);
           setCheckoutStage(nextStage);
         }}
+        onSelectProduct={handleSelectProduct}
         onLookupLocket={handleLookupLocket}
         onChangeMemberSinceMode={setMemberSinceMode}
         onChangeCustomDate={setCustomDate}

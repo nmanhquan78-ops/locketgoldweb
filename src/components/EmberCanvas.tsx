@@ -113,35 +113,8 @@ export function EmberCanvas() {
         const twinkle = 0.65 + 0.35 * Math.sin(time * 0.0014 + p.phase);
         const a = p.alpha * twinkle;
 
-        if (!p.isStreak && width >= 640) {
-          for (let j = i + 1; j < particles.length; j++) {
-            const q = particles[j];
-            if (q.isStreak) continue;
-            const ldx = p.x - q.x;
-            const ldy = p.y - q.y;
-            const d2 = ldx * ldx + ldy * ldy;
-            if (d2 < 9600) {
-              const linkAlpha = (1 - Math.sqrt(d2) / 98) * 0.09;
-              ctx.strokeStyle = `rgba(245, 196, 61, ${linkAlpha.toFixed(3)})`;
-              ctx.lineWidth = 0.7;
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(q.x, q.y);
-              ctx.stroke();
-            }
-          }
-        }
-
         if (p.isStreak) {
-          const grad = ctx.createLinearGradient(
-            p.x,
-            p.y,
-            p.x - p.vx * 18,
-            p.y + p.length
-          );
-          grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`);
-          grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-          ctx.strokeStyle = grad;
+          ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(a * 0.72).toFixed(3)})`;
           ctx.lineWidth = p.size;
           ctx.lineCap = "round";
           ctx.beginPath();
@@ -163,7 +136,7 @@ export function EmberCanvas() {
       drawFrame(0, false);
     } else {
       const loop = (now: number) => {
-        if (isVisible) {
+        if (isVisible && !document.hidden) {
           drawFrame(now, true);
         }
         rafId = requestAnimationFrame(loop);
