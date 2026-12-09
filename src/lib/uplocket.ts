@@ -4,6 +4,79 @@ export const UPLOCKET_BASE_URL = "https://uplocket.io.vn";
 
 const FRAMES_CACHE_TTL_MS = 5 * 60_000;
 let framesCache: { fetchedAt: number; frames: WidgetFrameItem[] } | null = null;
+const PACKAGES_CACHE_TTL_MS = 10 * 60_000;
+let trialPackageCache: { fetchedAt: number; packageId: string | null } | null =
+  null;
+
+export async function resolveFreeTrialPackageId(): Promise<string | null> {
+  const envId = process.env.UPLOCKET_TRIAL_PACKAGE_ID?.trim();
+  if (envId) return envId;
+
+  const now = Date.now();
+  if (
+    trialPackageCache &&
+    now - trialPackageCache.fetchedAt < PACKAGES_CACHE_TTL_MS
+  ) {
+    return trialPackageCache.packageId;
+  }
+
+  const apiKey = getUplocketApiKey();
+  if (!apiKey) return null;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8_000);
+  try {
+    const res = await fetch(`${UPLOCKET_BASE_URL}/api/v1/packages`, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        "X-API-KEY": apiKey,
+      },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    const json = (await res.json().catch(() => null)) as {
+      packages?: Array<{
+        id?: string;
+        name?: string;
+        price?: number;
+        durationDays?: number;
+        days?: number;
+      }>;
+      data?: Array<{
+        id?: string;
+        name?: string;
+        price?: number;
+        durationDays?: number;
+        days?: number;
+      }>;
+    } | null;
+
+    const list = Array.isArray(json?.packages)
+      ? json.packages
+      : Array.isArray(json?.data)
+        ? json.data
+        : [];
+
+    const match = list.find((p) => {
+      const days = p.durationDays ?? p.days;
+      const name = (p.name ?? "").toLowerCase();
+      return (
+        days === 3 ||
+        p.price === 0 ||
+        /3\s*ng|free|trial|thử|miễn phí/i.test(name)
+      );
+    });
+
+    const foundId = match?.id ? String(match.id) : null;
+    trialPackageCache = { fetchedAt: now, packageId: foundId };
+    return foundId;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 function getUplocketApiKey(): string | null {
   const key = process.env.UPLOCKET_API_KEY?.trim();
@@ -169,9 +242,23 @@ export async function exportLocketDnsProfile(params: {
     };
   }
 
+  let resolvedPackageId = params.packageId;
+  if (resolvedPackageId === "auto-trial-3d") {
+    const trialId = await resolveFreeTrialPackageId();
+    if (!trialId) {
+      return {
+        ok: false,
+        status: 503,
+        message:
+          "Gói dùng thử 3 ngày chưa mở cấp tự động trên máy chủ. Nhắn Zalo shop để nhận hồ sơ test 3 ngày ngay.",
+      };
+    }
+    resolvedPackageId = trialId;
+  }
+
   const payload: Record<string, string> = {
     username: cleanUsername,
-    packageId: params.packageId,
+    packageId: resolvedPackageId,
   };
 
   if (params.memberSinceDate) {

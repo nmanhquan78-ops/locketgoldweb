@@ -2,6 +2,8 @@ export type ProductCategory = "locket" | "youtube";
 
 export type OrderStatus = "pending" | "paid";
 
+export const INSTALL_GUIDE_URL = "https://uplocket.io.vn/install-guide";
+
 export interface Product {
   id: number;
   name: string;
@@ -11,6 +13,7 @@ export interface Product {
   badge: string;
   bonusTag: string;
   featured?: boolean;
+  isFreeTrial?: boolean;
   uplocketPackageId?: string;
   durationDays?: number;
   description: string;
@@ -115,6 +118,26 @@ export interface FaqItem {
 }
 
 export const PRODUCTS: readonly Product[] = [
+  {
+    id: 0,
+    name: "Locket Gold – Dùng thử 3 Ngày",
+    price: 0,
+    duration: "3 Ngày",
+    category: "locket",
+    badge: "Miễn phí",
+    bonusTag: "Trải nghiệm đủ Locket Gold + FREE Spotify DNS",
+    isFreeTrial: true,
+    uplocketPackageId: "auto-trial-3d",
+    durationDays: 3,
+    description:
+      "Trải nghiệm miễn phí 3 ngày Locket Gold chính chủ kèm FREE Spotify Premium & YouTube chặn quảng cáo ngay trên iPhone.",
+    features: [
+      "Mở đủ huy hiệu Gold, video 30s & ảnh thư viện HD",
+      "FREE Spotify Premium & YouTube No-Ad trong hồ sơ DNS",
+      "Hỗ trợ đổi kho khung viền widget trực tiếp",
+      "Nhận mã QR cài Safari ngay — không cần thanh toán",
+    ],
+  },
   {
     id: 1,
     name: "Locket Gold – 1 Năm",

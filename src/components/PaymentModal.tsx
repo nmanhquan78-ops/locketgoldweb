@@ -17,6 +17,7 @@ import {
 } from "@phosphor-icons/react";
 import { BANK_CONFIG, CONTACT_CONFIG, formatVND } from "@/lib/config";
 import {
+  INSTALL_GUIDE_URL,
   PRODUCTS,
   type ActivationResult,
   type CartItem,
@@ -615,10 +616,18 @@ export function PaymentModal({
                         weight="bold"
                         className="animate-spin"
                       />
-                      <span>Đang tạo mã QR...</span>
+                      <span>
+                        {cartTotal === 0
+                          ? "Đang kích hoạt..."
+                          : "Đang tạo mã QR..."}
+                      </span>
                     </>
                   ) : (
-                    <span>Tạo mã QR · {formatVND(cartTotal)}</span>
+                    <span>
+                      {cartTotal === 0
+                        ? "Nhận gói 3 ngày miễn phí"
+                        : `Tạo mã QR · ${formatVND(cartTotal)}`}
+                    </span>
                   )}
                 </button>
               </div>
@@ -923,7 +932,15 @@ export function PaymentModal({
                         </p>
                       </div>
 
-                      <div className="mt-3.5 flex w-full flex-wrap items-center justify-center gap-3">
+                      <div className="mt-3.5 flex w-full flex-wrap items-center justify-center gap-2.5">
+                        <a
+                          href={INSTALL_GUIDE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--spotify-border)] bg-[var(--spotify-soft)] px-4 text-xs font-bold text-[var(--spotify)] transition-colors hover:bg-[var(--spotify)] hover:text-black"
+                        >
+                          <span>Hướng dẫn cài đặt</span>
+                        </a>
                         <button
                           type="button"
                           onClick={() =>
@@ -933,7 +950,7 @@ export function PaymentModal({
                                 ""
                             )
                           }
-                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-5 text-xs font-bold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] cursor-pointer"
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 text-xs font-bold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] cursor-pointer"
                         >
                           <Palette size={16} weight="duotone" />
                           <span>Đổi khung widget</span>
@@ -941,7 +958,7 @@ export function PaymentModal({
                         <button
                           type="button"
                           onClick={onClose}
-                          className="inline-flex min-h-[44px] min-w-[110px] items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-raised)] px-5 text-xs font-semibold text-[var(--fg)] transition-colors hover:border-[var(--accent-border)] cursor-pointer"
+                          className="inline-flex min-h-[44px] min-w-[96px] items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-raised)] px-4 text-xs font-semibold text-[var(--fg)] transition-colors hover:border-[var(--accent-border)] cursor-pointer"
                         >
                           Đóng
                         </button>

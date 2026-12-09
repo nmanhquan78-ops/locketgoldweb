@@ -181,9 +181,10 @@ export function WidgetFrameModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            data-lenis-prevent="true"
             className="relative z-10 flex max-h-[90dvh] w-full max-w-[920px] flex-col overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-stage)]"
           >
-            <header className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4 sm:px-6">
+            <header className="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-4 sm:px-6">
               <div>
                 <h2
                   id="widget-frame-title"
@@ -206,12 +207,15 @@ export function WidgetFrameModal({
               </button>
             </header>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-                {/* Left: Live square preview + Apply button */}
+            <div
+              data-lenis-prevent="true"
+              style={{ WebkitOverflowScrolling: "touch" }}
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y p-4 sm:p-6"
+            >
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:gap-6">
                 <div className="flex flex-col rounded-[18px] border border-[var(--border)] bg-[var(--bg)] p-4 md:col-span-5">
                   <div
-                    className="relative aspect-square w-full overflow-hidden rounded-[22px] border border-[var(--border-strong)]"
+                    className="relative mx-auto aspect-square w-full max-w-[190px] overflow-hidden rounded-[22px] border border-[var(--border-strong)] sm:max-w-[240px] md:max-w-none"
                     style={{
                       background:
                         "radial-gradient(120% 95% at 24% 20%, rgba(255, 204, 84, 0.56) 0%, rgba(186, 94, 34, 0.44) 46%, #141219 100%)",
@@ -376,7 +380,10 @@ export function WidgetFrameModal({
                     })}
                   </div>
 
-                  <div className="mt-4 max-h-[370px] overflow-y-auto pr-1">
+                  <div
+                    data-lenis-prevent="true"
+                    className="mt-4 md:max-h-[370px] md:overflow-y-auto md:overscroll-contain md:pr-1"
+                  >
                     {loading ? (
                       <div className="flex h-48 items-center justify-center text-sm text-[var(--fg-muted)]">
                         Đang tải kho khung viền...

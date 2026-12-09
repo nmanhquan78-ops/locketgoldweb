@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import {
   buildCombinedTransferNote,
   buildTelegramOrderText,
+  checkRateLimit,
+  getClientIp,
   sendTelegramNotification,
   validateOrderPayload,
 } from "@/lib/orderServer";
@@ -57,20 +59,40 @@ export async function POST(request: Request) {
   }
 
   const order = validation.data;
-  const sepayCheck = await verifyOrderPaidOnSepay(orderCode, order.totalPrice, {
-    forceRefresh: true,
-  });
+  const isFreeTrialOrder =
+    order.totalPrice === 0 &&
+    order.items.length > 0 &&
+    order.items.every((item) => item.product.isFreeTrial);
 
-  if (!sepayCheck.paid) {
-    return NextResponse.json<ActivationResult>(
-      {
-        ok: false,
-        orderId: orderCode,
-        error: "Chưa thấy giao dịch SePay khớp cho đơn hàng này.",
-        errorCode: 402,
-      },
-      { status: 402 }
-    );
+  if (isFreeTrialOrder) {
+    const ip = getClientIp(request);
+    const rate = checkRateLimit(`trial:${ip}`, 5);
+    if (!rate.allowed) {
+      return NextResponse.json<ActivationResult>(
+        {
+          ok: false,
+          orderId: orderCode,
+          error: "Bạn đã yêu cầu gói dùng thử quá nhanh. Vui lòng thử lại sau ít phút.",
+        },
+        { status: 429 }
+      );
+    }
+  } else {
+    const sepayCheck = await verifyOrderPaidOnSepay(orderCode, order.totalPrice, {
+      forceRefresh: true,
+    });
+
+    if (!sepayCheck.paid) {
+      return NextResponse.json<ActivationResult>(
+        {
+          ok: false,
+          orderId: orderCode,
+          error: "Chưa thấy giao dịch SePay khớp cho đơn hàng này.",
+          errorCode: 402,
+        },
+        { status: 402 }
+      );
+    }
   }
 
   const transferNote = buildCombinedTransferNote(orderCode, order.contact);

@@ -30,6 +30,7 @@ import {
 import { formatVND } from "@/lib/config";
 import { getSeasonMeta, type SeasonId } from "@/lib/season";
 import {
+  INSTALL_GUIDE_URL,
   PRODUCTS,
   type Product,
   type ProductCategory,
@@ -208,6 +209,12 @@ function ProductCard({
               </div>
             </div>
 
+            {product.isFreeTrial && (
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--spotify-border)] bg-[var(--spotify-soft)] px-3 py-1 font-mono-num text-[11px] font-bold text-[var(--spotify)]">
+                Miễn phí
+              </span>
+            )}
+
             {isFeatured && (
               <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--accent)] px-3 py-1 font-mono-num text-[11px] font-bold text-[var(--accent-fg)]">
                 <CrownSimple size={12} weight="fill" />
@@ -231,7 +238,7 @@ function ProductCard({
               transition={{ type: "spring", stiffness: 360, damping: 28 }}
               className="font-mono-num whitespace-nowrap text-3xl sm:text-[36px] font-bold tracking-[-0.03em] text-[var(--fg)]"
             >
-              {formatVND(product.price)}
+              {product.price === 0 ? "Miễn phí" : formatVND(product.price)}
             </motion.span>
             <span className="whitespace-nowrap text-xs text-[var(--fg-muted)]">
               / {product.duration.toLowerCase()}
@@ -303,7 +310,7 @@ function ProductCard({
                 : "bg-[var(--accent)] text-[var(--accent-fg)] shadow-[0_12px_30px_-10px_rgba(245,196,61,0.48)] hover:bg-[var(--accent-hover)] active:scale-[0.98]"
           }`}
         >
-          <span>Mua ngay</span>
+          <span>{product.isFreeTrial ? "Nhận miễn phí" : "Mua ngay"}</span>
           <span
             aria-hidden="true"
             className={`flex h-9 w-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
@@ -614,7 +621,7 @@ export function StoryChapters({
                 <ProductCard
                   key={product.id}
                   product={product}
-                  wide={activeFilter === "all" && product.category === "youtube"}
+                  wide={false}
                   onBuyNow={onBuyNow}
                 />
               ))}
@@ -652,6 +659,17 @@ export function StoryChapters({
                 </strong>{" "}
                 gói riêng nâng cấp trực tiếp lên tài khoản Google chính chủ (YouTube Premium chính hãng + YouTube Music).
               </p>
+              <div className="pt-2">
+                <a
+                  href={INSTALL_GUIDE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 text-xs font-bold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
+                >
+                  <span>Hướng dẫn cài đặt</span>
+                  <ArrowUpRight size={14} weight="bold" />
+                </a>
+              </div>
             </div>
           </div>
         </div>

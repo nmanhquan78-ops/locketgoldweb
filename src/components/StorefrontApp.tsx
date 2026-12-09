@@ -288,18 +288,25 @@ function StorefrontContent() {
         return;
       }
 
-      paidNotifiedOrderRef.current = null;
-      setOrderSnapshot({
+      const snapshot: OrderSnapshot = {
         items: itemsPayload,
         account: accountValue,
         contact: contactValue,
         memberSinceDate,
-      });
+      };
+      paidNotifiedOrderRef.current = null;
+      setOrderSnapshot(snapshot);
       setActiveOrder(data);
-      setPaidSuccess(false);
       setActivationResult(null);
-      setCheckoutStage("qr");
       setPaymentModalOpen(true);
+
+      if (data.totalPrice === 0) {
+        setPaidSuccess(true);
+        setCheckoutStage("success");
+      } else {
+        setPaidSuccess(false);
+        setCheckoutStage("qr");
+      }
     } catch {
       setFormError("Không thể kết nối máy chủ tạo đơn. Vui lòng thử lại.");
     } finally {
@@ -363,6 +370,32 @@ function StorefrontContent() {
     },
     [showToast]
   );
+
+  useEffect(() => {
+    if (
+      !activeOrder ||
+      activeOrder.totalPrice !== 0 ||
+      !paidSuccess ||
+      !orderSnapshot ||
+      activatingDns ||
+      activationResult ||
+      paidNotifiedOrderRef.current === activeOrder.orderId
+    ) {
+      return;
+    }
+    paidNotifiedOrderRef.current = activeOrder.orderId;
+    emitGoldSparks(undefined, undefined, "gold");
+    emitDogSignal("paid-success");
+    void triggerOrderActivation(activeOrder, orderSnapshot);
+  }, [
+    activeOrder,
+    paidSuccess,
+    orderSnapshot,
+    activatingDns,
+    activationResult,
+    triggerOrderActivation,
+    emitDogSignal,
+  ]);
 
   const handleAutoPaid = useCallback(() => {
     if (!activeOrder) return;

@@ -268,25 +268,40 @@ export function SeasonalCharacters({
     window.addEventListener("resize", resize);
     let rafId = 0;
     let lastTime = performance.now();
+    let lastDraw = 0;
+    let canvasCleared = true;
 
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, vw, vh);
-
-      if (hiddenRef.current || seasonRef.current === "normal" || reducedMotion) {
+      if (document.hidden || hiddenRef.current || seasonRef.current === "normal" || reducedMotion) {
+        if (!canvasCleared) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, vw, vh);
+          canvasCleared = true;
+        }
         if (hitboxRef.current) {
           hitboxRef.current.style.display = "none";
         }
+        lastTime = now;
         rafId = requestAnimationFrame(frame);
         return;
       }
 
+      if (now - lastDraw < 32) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = now;
+      const dt = Math.min(0.06, (now - lastTime) / 1000);
+      lastTime = now;
+
       s.moodElapsed += dt;
 
       if (s.dormant) {
+        if (!canvasCleared) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, vw, vh);
+          canvasCleared = true;
+        }
         if (hitboxRef.current) {
           hitboxRef.current.style.display = "none";
         }
@@ -296,6 +311,10 @@ export function SeasonalCharacters({
         rafId = requestAnimationFrame(frame);
         return;
       }
+
+      canvasCleared = false;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, vw, vh);
 
       if (hitboxRef.current) {
         hitboxRef.current.style.display = "block";

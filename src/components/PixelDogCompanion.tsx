@@ -428,9 +428,20 @@ export function PixelDogCompanion({
 
     let rafId = 0;
     let lastTime = performance.now();
+    let lastDraw = 0;
 
     const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      if (document.hidden || s.modalOpen) {
+        lastTime = now;
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      if (now - lastDraw < 32) {
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+      lastDraw = now;
+      const dt = Math.min(0.06, (now - lastTime) / 1000);
       lastTime = now;
 
       if (!reducedMotion) {

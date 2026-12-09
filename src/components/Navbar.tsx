@@ -10,6 +10,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { CONTACT_CONFIG } from "@/lib/config";
+import { INSTALL_GUIDE_URL } from "@/lib/products";
 import type { SeasonId } from "@/lib/season";
 import { LocketLogoMark } from "./BrandMarks";
 import { SeasonalNavbarGarland } from "./SeasonEffects";
@@ -112,6 +113,14 @@ export function Navbar({
                 </a>
               );
             })}
+            <a
+              href={INSTALL_GUIDE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-4 text-sm font-medium text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--accent)]"
+            >
+              Hướng dẫn
+            </a>
           </nav>
 
           {/* Right: Social Icons + Quick Buy & Settings Icon + Mobile Menu Icon */}
@@ -203,6 +212,15 @@ export function Navbar({
                   </a>
                 );
               })}
+              <a
+                href={INSTALL_GUIDE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-[48px] items-center justify-between rounded-[12px] px-4 text-base font-medium text-[var(--fg)] transition-colors duration-200 hover:bg-[var(--surface-raised)] hover:text-[var(--accent)]"
+              >
+                <span>Hướng dẫn cài đặt</span>
+              </a>
               <div className="mt-2 flex items-center justify-end border-t border-[var(--border)] px-2 pt-3">
                 <div className="flex items-center gap-1">
                   <a
