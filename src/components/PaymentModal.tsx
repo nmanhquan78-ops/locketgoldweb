@@ -17,7 +17,6 @@ import {
 } from "@phosphor-icons/react";
 import { BANK_CONFIG, CONTACT_CONFIG, formatVND } from "@/lib/config";
 import {
-  INSTALL_GUIDE_URL,
   PRODUCTS,
   type ActivationResult,
   type CartItem,
@@ -54,6 +53,7 @@ interface PaymentModalProps {
   onCreateQrOrder: () => Promise<void>;
   onRetryActivation: () => Promise<void>;
   onOpenWidgetFrames: (username: string) => void;
+  onOpenInstallGuide: () => void;
   onClose: () => void;
   onCopyFeedback: (message: string) => void;
 }
@@ -85,6 +85,7 @@ export function PaymentModal({
   onCreateQrOrder,
   onRetryActivation,
   onOpenWidgetFrames,
+  onOpenInstallGuide,
   onClose,
   onCopyFeedback,
 }: PaymentModalProps) {
@@ -933,14 +934,13 @@ export function PaymentModal({
                       </div>
 
                       <div className="mt-3.5 flex w-full flex-wrap items-center justify-center gap-2.5">
-                        <a
-                          href={INSTALL_GUIDE_URL}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--spotify-border)] bg-[var(--spotify-soft)] px-4 text-xs font-bold text-[var(--spotify)] transition-colors hover:bg-[var(--spotify)] hover:text-black"
+                        <button
+                          type="button"
+                          onClick={onOpenInstallGuide}
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--spotify-border)] bg-[var(--spotify-soft)] px-4 text-xs font-bold text-[var(--spotify)] transition-colors hover:bg-[var(--spotify)] hover:text-black cursor-pointer"
                         >
                           <span>Hướng dẫn cài đặt</span>
-                        </a>
+                        </button>
                         <button
                           type="button"
                           onClick={() =>

@@ -2,8 +2,6 @@ export type ProductCategory = "locket" | "youtube";
 
 export type OrderStatus = "pending" | "paid";
 
-export const INSTALL_GUIDE_URL = "https://uplocket.io.vn/install-guide";
-
 export interface Product {
   id: number;
   name: string;

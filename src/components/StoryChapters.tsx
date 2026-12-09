@@ -30,7 +30,6 @@ import {
 import { formatVND } from "@/lib/config";
 import { getSeasonMeta, type SeasonId } from "@/lib/season";
 import {
-  INSTALL_GUIDE_URL,
   PRODUCTS,
   type Product,
   type ProductCategory,
@@ -332,6 +331,7 @@ interface StoryChaptersProps {
   onBuyNow: (product: Product) => void;
   onPerkInteract?: () => void;
   onOpenWidgetFrames?: () => void;
+  onOpenInstallGuide?: () => void;
 }
 
 export function StoryChapters({
@@ -339,6 +339,7 @@ export function StoryChapters({
   onBuyNow,
   onPerkInteract,
   onOpenWidgetFrames,
+  onOpenInstallGuide,
 }: StoryChaptersProps) {
   const { scrollTo } = useSmoothScroll();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
@@ -659,17 +660,18 @@ export function StoryChapters({
                 </strong>{" "}
                 gói riêng nâng cấp trực tiếp lên tài khoản Google chính chủ (YouTube Premium chính hãng + YouTube Music).
               </p>
-              <div className="pt-2">
-                <a
-                  href={INSTALL_GUIDE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 text-xs font-bold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
-                >
-                  <span>Hướng dẫn cài đặt</span>
-                  <ArrowUpRight size={14} weight="bold" />
-                </a>
-              </div>
+              {onOpenInstallGuide && (
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={onOpenInstallGuide}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-4 text-xs font-bold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-fg)] cursor-pointer"
+                  >
+                    <span>Hướng dẫn cài đặt</span>
+                    <ArrowUpRight size={14} weight="bold" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

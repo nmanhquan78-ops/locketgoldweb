@@ -24,6 +24,7 @@ import { detectCurrentSeason, type SeasonId } from "@/lib/season";
 import { CursorAura } from "./CursorAura";
 import { Footer } from "./Footer";
 import { GoldSparkBurst, emitGoldSparks } from "./GoldSparkBurst";
+import { InstallGuideModal } from "./InstallGuideModal";
 import { Navbar } from "./Navbar";
 import { PaymentModal, type CheckoutStage } from "./PaymentModal";
 import { PixelDogCompanion, type DogSignal } from "./PixelDogCompanion";
@@ -93,6 +94,7 @@ function StorefrontContent() {
 
   const [widgetFrameOpen, setWidgetFrameOpen] = useState(false);
   const [widgetFrameUsername, setWidgetFrameUsername] = useState("");
+  const [installGuideOpen, setInstallGuideOpen] = useState(false);
   const [season, setSeason] = useState<SeasonId>("normal");
   const [welcomeVisible, setWelcomeVisible] = useState(false);
 
@@ -517,17 +519,18 @@ function StorefrontContent() {
       <GoldSparkBurst />
       <SeasonalCharacters
         season={season}
-        hidden={paymentModalOpen || widgetFrameOpen || welcomeVisible}
+        hidden={paymentModalOpen || widgetFrameOpen || installGuideOpen || welcomeVisible}
       />
       <PixelDogCompanion
         signal={dogSignal}
-        modalOpen={paymentModalOpen || widgetFrameOpen || welcomeVisible}
+        modalOpen={paymentModalOpen || widgetFrameOpen || installGuideOpen || welcomeVisible}
         season={season}
       />
       <Navbar
         hasPendingOrder={Boolean(activeOrder && !paidSuccess)}
         season={season}
         onOpenCheckout={handleOpenCheckout}
+        onOpenGuide={() => setInstallGuideOpen(true)}
       />
 
       <StoryChapters
@@ -537,6 +540,7 @@ function StorefrontContent() {
         onOpenWidgetFrames={() =>
           handleOpenWidgetFrames(locketProfile?.username ?? "")
         }
+        onOpenInstallGuide={() => setInstallGuideOpen(true)}
       />
 
       <Footer />
@@ -573,6 +577,10 @@ function StorefrontContent() {
           }
         }}
         onOpenWidgetFrames={handleOpenWidgetFrames}
+        onOpenInstallGuide={() => {
+          setPaymentModalOpen(false);
+          setInstallGuideOpen(true);
+        }}
         onClose={() => setPaymentModalOpen(false)}
         onCopyFeedback={showToast}
       />
@@ -582,6 +590,15 @@ function StorefrontContent() {
         initialUsername={widgetFrameUsername}
         onClose={() => setWidgetFrameOpen(false)}
         onNotify={showToast}
+      />
+
+      <InstallGuideModal
+        open={installGuideOpen}
+        onClose={() => setInstallGuideOpen(false)}
+        onStartOrder={() => {
+          setCheckoutStage("input");
+          setPaymentModalOpen(true);
+        }}
       />
 
       {/* Single compact non-intrusive toast */}
