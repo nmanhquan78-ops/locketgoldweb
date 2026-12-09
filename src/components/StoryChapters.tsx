@@ -40,6 +40,7 @@ import {
   YouTubeNoAdMark,
 } from "./BrandMarks";
 import { CeoInteractiveShowcase } from "./CeoInteractiveShowcase";
+import { DigitalAccountsShelf } from "./DigitalAccountsShelf";
 import { emitGoldSparks } from "./GoldSparkBurst";
 import { LocketHeroShowcase } from "./LocketHeroShowcase";
 import { SeasonalHeroOrnaments } from "./SeasonEffects";
@@ -332,6 +333,7 @@ interface StoryChaptersProps {
   onPerkInteract?: () => void;
   onOpenWidgetFrames?: () => void;
   onOpenInstallGuide?: () => void;
+  onNotify?: (msg: string) => void;
 }
 
 export function StoryChapters({
@@ -340,6 +342,7 @@ export function StoryChapters({
   onPerkInteract,
   onOpenWidgetFrames,
   onOpenInstallGuide,
+  onNotify,
 }: StoryChaptersProps) {
   const { scrollTo } = useSmoothScroll();
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
@@ -675,6 +678,8 @@ export function StoryChapters({
             </div>
           </div>
         </div>
+
+        <DigitalAccountsShelf onNotify={onNotify} />
       </section>
       </div>
     </main>

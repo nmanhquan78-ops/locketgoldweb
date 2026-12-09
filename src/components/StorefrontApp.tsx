@@ -541,6 +541,7 @@ function StorefrontContent() {
           handleOpenWidgetFrames(locketProfile?.username ?? "")
         }
         onOpenInstallGuide={() => setInstallGuideOpen(true)}
+        onNotify={showToast}
       />
 
       <Footer />
