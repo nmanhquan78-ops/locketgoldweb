@@ -127,7 +127,7 @@ export const PRODUCTS: readonly Product[] = [
     badge: "Miễn phí",
     bonusTag: "Trải nghiệm đủ Locket Gold + FREE Spotify DNS",
     isFreeTrial: true,
-    uplocketPackageId: "auto-trial-3d",
+    uplocketPackageId: "cmvf4bdjm0014muqk3zcjyz89",
     durationDays: 3,
     description:
       "Trải nghiệm miễn phí 3 ngày Locket Gold chính chủ kèm FREE Spotify Premium & YouTube chặn quảng cáo ngay trên iPhone.",

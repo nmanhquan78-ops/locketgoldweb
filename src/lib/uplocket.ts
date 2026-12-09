@@ -38,15 +38,19 @@ export async function resolveFreeTrialPackageId(): Promise<string | null> {
     const json = (await res.json().catch(() => null)) as {
       packages?: Array<{
         id?: string;
+        packageId?: string;
         name?: string;
         price?: number;
+        ctvPrice?: number;
         durationDays?: number;
         days?: number;
       }>;
       data?: Array<{
         id?: string;
+        packageId?: string;
         name?: string;
         price?: number;
+        ctvPrice?: number;
         durationDays?: number;
         days?: number;
       }>;
@@ -60,15 +64,16 @@ export async function resolveFreeTrialPackageId(): Promise<string | null> {
 
     const match = list.find((p) => {
       const days = p.durationDays ?? p.days;
+      const cost = p.ctvPrice ?? p.price;
       const name = (p.name ?? "").toLowerCase();
       return (
         days === 3 ||
-        p.price === 0 ||
+        cost === 0 ||
         /3\s*ng|free|trial|thử|miễn phí/i.test(name)
       );
     });
 
-    const foundId = match?.id ? String(match.id) : null;
+    const foundId = match?.packageId ?? match?.id ?? null;
     trialPackageCache = { fetchedAt: now, packageId: foundId };
     return foundId;
   } catch {

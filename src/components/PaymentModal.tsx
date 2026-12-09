@@ -970,15 +970,18 @@ export function PaymentModal({
                         <Check size={26} weight="bold" />
                       </div>
                       <h3 className="font-display mt-4 text-xl font-bold text-[var(--fg)]">
-                        Đã nhận chuyển khoản {formatVND(order.totalPrice)}
+                        {order.totalPrice === 0
+                          ? "Chưa cấp được gói dùng thử 3 ngày"
+                          : `Đã nhận chuyển khoản ${formatVND(order.totalPrice)}`}
                       </h3>
                       <p className="mt-2 max-w-md text-xs sm:text-sm leading-relaxed text-[var(--fg-muted)]">
                         Đơn{" "}
                         <span className="font-mono-num font-semibold text-[var(--accent)]">
                           {order.orderId}
                         </span>{" "}
-                        đã thanh toán thành công nhưng chưa xuất được hồ sơ tự
-                        động ({activationResult.error}). Nhắn ngay Zalo{" "}
+                        {order.totalPrice === 0
+                          ? `chưa xuất được hồ sơ tự động (${activationResult.error}). Nhắn ngay Zalo `
+                          : `đã thanh toán thành công nhưng chưa xuất được hồ sơ tự động (${activationResult.error}). Nhắn ngay Zalo `}
                         <a
                           href={CONTACT_CONFIG.zaloUrl}
                           target="_blank"
