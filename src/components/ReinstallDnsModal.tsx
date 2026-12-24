@@ -291,24 +291,27 @@ export function ReinstallDnsModal({
             data-lenis-prevent="true"
             className="relative z-10 flex max-h-[90dvh] w-full max-w-[600px] flex-col overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--shadow-stage)]"
           >
-            <header className="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-5 py-4 sm:px-6">
+            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border)] px-5 py-4 sm:px-6">
               <div>
-                <p className="font-mono-num text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
-                  Khách đã nâng cấp
-                </p>
+                <span className="inline-flex rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono-num text-[11px] font-bold text-[var(--accent)]">
+                  Cài lại DNS
+                </span>
                 <h2
                   id="reinstall-dns-title"
-                  className="font-display mt-0.5 text-lg font-bold tracking-[-0.02em] text-[var(--fg)]"
+                  className="font-display mt-1.5 text-lg sm:text-xl font-bold tracking-[-0.02em] text-[var(--fg)]"
                 >
-                  Cài lại hồ sơ DNS
+                  Dán link Locket cần cài lại
                 </h2>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">
+                  Mở app Locket &gt; Trang cá nhân &gt; Chia sẻ liên kết, rồi dán link của tài khoản cần cài lại.
+                </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Đóng"
                 title="Đóng"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors hover:bg-[var(--surface-raised)] hover:text-[var(--fg)] cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--fg-muted)] transition-colors hover:bg-[var(--surface-raised)] hover:text-[var(--fg)] cursor-pointer"
               >
                 <X size={20} weight="regular" />
               </button>
@@ -359,7 +362,7 @@ export function ReinstallDnsModal({
                         setUsernameInput(e.target.value);
                         if (error) setError(null);
                       }}
-                      placeholder="Nhập username hoặc link locket.cam/..."
+                      placeholder="https://locket.cam/ten_cua_ban"
                       autoComplete="off"
                       className="min-h-[46px] w-full rounded-[14px] border border-[var(--border-strong)] bg-[var(--bg)] pl-10 pr-4 text-sm text-[var(--fg)] placeholder:text-[var(--fg-subtle)] focus:border-[var(--accent)] focus:outline-none"
                     />
@@ -372,10 +375,10 @@ export function ReinstallDnsModal({
                     {loading ? (
                       <>
                         <CircleNotch size={16} className="animate-spin" />
-                        <span>Đang tra...</span>
+                        <span>Đang kiểm tra...</span>
                       </>
                     ) : (
-                      <span>Kiểm tra</span>
+                      <span>Kiểm tra link Locket</span>
                     )}
                   </button>
                 </div>

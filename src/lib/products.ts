@@ -139,7 +139,7 @@ export const PRODUCTS: readonly Product[] = [
   {
     id: 1,
     name: "Locket Gold – 1 Năm",
-    price: 35000,
+    price: 45000,
     duration: "1 Năm",
     category: "locket",
     badge: "Tiết kiệm",
@@ -158,7 +158,7 @@ export const PRODUCTS: readonly Product[] = [
   {
     id: 2,
     name: "Locket Gold – Vĩnh Viễn",
-    price: 85000,
+    price: 90000,
     duration: "Vĩnh viễn",
     category: "locket",
     badge: "Trọn đời",
@@ -207,7 +207,7 @@ export const STEPS: readonly UpgradeStep[] = [
     step: 1,
     title: "Chọn gói Locket Gold",
     description:
-      "Chọn gói 1 Năm (35k) hoặc Vĩnh Viễn (85k) — cả hai đều có sẵn FREE Spotify Premium trong hồ sơ DNS.",
+      "Chọn gói 1 Năm (45k) hoặc Vĩnh Viễn (90k) — cả hai đều có sẵn FREE Spotify Premium trong hồ sơ DNS.",
   },
   {
     step: 2,
@@ -285,7 +285,7 @@ export const REVIEWS: readonly ReviewItem[] = [
     id: "rv-1",
     author: "@khang.ng",
     packageName: "Locket Gold – 1 Năm",
-    content: "35k một năm mà có sẵn FREE Spotify trong DNS luôn, quá hời.",
+    content: "45k một năm mà có sẵn FREE Spotify trong DNS luôn, quá hời.",
   },
   {
     id: "rv-2",
@@ -312,7 +312,7 @@ export const REVIEWS: readonly ReviewItem[] = [
     author: "@b.ngocanh",
     packageName: "Locket Gold – Vĩnh Viễn",
     content:
-      "Gói 85k tính ra dùng lâu dài quá rẻ. Không phải đưa mật khẩu hay đụng tới iCloud nên yên tâm hẳn.",
+      "Gói 90k tính ra dùng lâu dài quá rẻ. Không phải đưa mật khẩu hay đụng tới iCloud nên yên tâm hẳn.",
   },
   {
     id: "rv-6",
