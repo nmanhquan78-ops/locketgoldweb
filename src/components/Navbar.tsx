@@ -26,6 +26,7 @@ interface NavbarProps {
   season: SeasonId;
   onOpenCheckout: () => void;
   onOpenGuide: () => void;
+  onOpenReinstallDns: () => void;
 }
 
 export function Navbar({
@@ -33,6 +34,7 @@ export function Navbar({
   season,
   onOpenCheckout,
   onOpenGuide,
+  onOpenReinstallDns,
 }: NavbarProps) {
   const { scrollTo, activeChapter } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
@@ -120,6 +122,13 @@ export function Navbar({
               className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-4 text-sm font-medium text-[var(--fg-muted)] transition-colors duration-200 hover:text-[var(--accent)] cursor-pointer"
             >
               Hướng dẫn
+            </button>
+            <button
+              type="button"
+              onClick={onOpenReinstallDns}
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold text-[var(--spotify)] transition-colors duration-200 hover:bg-[var(--spotify-soft)] cursor-pointer"
+            >
+              Cài lại DNS
             </button>
           </nav>
 
@@ -221,6 +230,16 @@ export function Navbar({
                 className="flex min-h-[48px] w-full items-center justify-between rounded-[12px] px-4 text-base font-medium text-[var(--fg)] transition-colors duration-200 hover:bg-[var(--surface-raised)] hover:text-[var(--accent)] cursor-pointer"
               >
                 <span>Hướng dẫn cài đặt</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenReinstallDns();
+                }}
+                className="flex min-h-[48px] w-full items-center justify-between rounded-[12px] px-4 text-base font-semibold text-[var(--spotify)] transition-colors duration-200 hover:bg-[var(--spotify-soft)] cursor-pointer"
+              >
+                <span>Cài lại DNS</span>
               </button>
               <div className="mt-2 flex items-center justify-end border-t border-[var(--border)] px-2 pt-3">
                 <div className="flex items-center gap-1">

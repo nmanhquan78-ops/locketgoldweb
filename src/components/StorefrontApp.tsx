@@ -28,6 +28,11 @@ import { InstallGuideModal } from "./InstallGuideModal";
 import { Navbar } from "./Navbar";
 import { PaymentModal, type CheckoutStage } from "./PaymentModal";
 import { PixelDogCompanion, type DogSignal } from "./PixelDogCompanion";
+import {
+  ReinstallDnsModal,
+  SAVED_DNS_STORAGE_KEY,
+  type SavedDnsRecord,
+} from "./ReinstallDnsModal";
 import { SeasonalCharacters } from "./SeasonalCharacters";
 import { SeasonalBackdrop } from "./SeasonEffects";
 import {
@@ -95,6 +100,7 @@ function StorefrontContent() {
   const [widgetFrameOpen, setWidgetFrameOpen] = useState(false);
   const [widgetFrameUsername, setWidgetFrameUsername] = useState("");
   const [installGuideOpen, setInstallGuideOpen] = useState(false);
+  const [reinstallDnsOpen, setReinstallDnsOpen] = useState(false);
   const [season, setSeason] = useState<SeasonId>("normal");
   const [welcomeVisible, setWelcomeVisible] = useState(false);
 
@@ -347,6 +353,24 @@ function StorefrontContent() {
 
         if (data) {
           setActivationResult(data);
+          if (data.ok && data.installUrl && data.username) {
+            try {
+              const saved: SavedDnsRecord = {
+                username: data.username,
+                installUrl: data.installUrl,
+                activationCode: data.activationCode,
+                packageName: data.packageName,
+                expiresAt: data.expiresAt,
+                savedAt: new Date().toISOString(),
+              };
+              window.localStorage.setItem(
+                SAVED_DNS_STORAGE_KEY,
+                JSON.stringify(saved)
+              );
+            } catch {
+              // Ignore storage quota/private mode errors.
+            }
+          }
           if (!data.ok && data.error) {
             showToast(data.error);
           }
@@ -519,11 +543,23 @@ function StorefrontContent() {
       <GoldSparkBurst />
       <SeasonalCharacters
         season={season}
-        hidden={paymentModalOpen || widgetFrameOpen || installGuideOpen || welcomeVisible}
+        hidden={
+          paymentModalOpen ||
+          widgetFrameOpen ||
+          installGuideOpen ||
+          reinstallDnsOpen ||
+          welcomeVisible
+        }
       />
       <PixelDogCompanion
         signal={dogSignal}
-        modalOpen={paymentModalOpen || widgetFrameOpen || installGuideOpen || welcomeVisible}
+        modalOpen={
+          paymentModalOpen ||
+          widgetFrameOpen ||
+          installGuideOpen ||
+          reinstallDnsOpen ||
+          welcomeVisible
+        }
         season={season}
       />
       <Navbar
@@ -531,6 +567,7 @@ function StorefrontContent() {
         season={season}
         onOpenCheckout={handleOpenCheckout}
         onOpenGuide={() => setInstallGuideOpen(true)}
+        onOpenReinstallDns={() => setReinstallDnsOpen(true)}
       />
 
       <StoryChapters
@@ -541,6 +578,7 @@ function StorefrontContent() {
           handleOpenWidgetFrames(locketProfile?.username ?? "")
         }
         onOpenInstallGuide={() => setInstallGuideOpen(true)}
+        onOpenReinstallDns={() => setReinstallDnsOpen(true)}
         onNotify={showToast}
       />
 
@@ -600,6 +638,19 @@ function StorefrontContent() {
           setCheckoutStage("input");
           setPaymentModalOpen(true);
         }}
+      />
+
+      <ReinstallDnsModal
+        open={reinstallDnsOpen}
+        initialUsername={locketProfile?.username ?? widgetFrameUsername}
+        onClose={() => setReinstallDnsOpen(false)}
+        onOpenInstallGuide={() => setInstallGuideOpen(true)}
+        onOpenWidgetFrames={handleOpenWidgetFrames}
+        onStartOrder={() => {
+          setCheckoutStage("input");
+          setPaymentModalOpen(true);
+        }}
+        onNotify={showToast}
       />
 
       {/* Single compact non-intrusive toast */}

@@ -45,6 +45,7 @@ import { emitGoldSparks } from "./GoldSparkBurst";
 import { LocketHeroShowcase } from "./LocketHeroShowcase";
 import { SeasonalHeroOrnaments } from "./SeasonEffects";
 import { useSmoothScroll } from "./SmoothScrollProvider";
+import { UtilitiesSection } from "./UtilitiesSection";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -333,6 +334,7 @@ interface StoryChaptersProps {
   onPerkInteract?: () => void;
   onOpenWidgetFrames?: () => void;
   onOpenInstallGuide?: () => void;
+  onOpenReinstallDns?: () => void;
   onNotify?: (msg: string) => void;
 }
 
@@ -342,6 +344,7 @@ export function StoryChapters({
   onPerkInteract,
   onOpenWidgetFrames,
   onOpenInstallGuide,
+  onOpenReinstallDns,
   onNotify,
 }: StoryChaptersProps) {
   const { scrollTo } = useSmoothScroll();
@@ -678,6 +681,14 @@ export function StoryChapters({
             </div>
           </div>
         </div>
+
+        {onOpenReinstallDns && (
+          <UtilitiesSection
+            onOpenReinstallDns={onOpenReinstallDns}
+            onOpenWidgetFrames={onOpenWidgetFrames}
+            onOpenInstallGuide={onOpenInstallGuide}
+          />
+        )}
 
         <DigitalAccountsShelf onNotify={onNotify} />
       </section>

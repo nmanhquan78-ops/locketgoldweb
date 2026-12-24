@@ -523,3 +523,90 @@ export async function applyWidgetFrameForUser(params: {
     clearTimeout(timeout);
   }
 }
+
+export async function fetchLocketActivationByUsername(
+  rawUsername: string
+): Promise<
+  | {
+      ok: true;
+      installUrl: string | null;
+      activationCode: string | null;
+      packageName: string | null;
+      expiresAt: string | null;
+    }
+  | { ok: false }
+> {
+  const apiKey = getUplocketApiKey();
+  const cleanUsername = normalizeLocketUsername(rawUsername);
+  if (!apiKey || !cleanUsername) {
+    return { ok: false };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8_000);
+
+  try {
+    const res = await fetch(
+      `${UPLOCKET_BASE_URL}/api/v1/dns/activations/${encodeURIComponent(cleanUsername)}`,
+      {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          "X-API-KEY": apiKey,
+        },
+        cache: "no-store",
+        signal: controller.signal,
+      }
+    );
+
+    if (!res.ok) {
+      return { ok: false };
+    }
+
+    const json = (await res.json().catch(() => null)) as {
+      success?: boolean;
+      data?: Record<string, unknown>;
+      activation?: Record<string, unknown>;
+      installUrl?: string;
+      downloadUrl?: string;
+      enrollUrl?: string;
+      url?: string;
+      activationCode?: string;
+      packageName?: string;
+      expiresAt?: string;
+    } | null;
+
+    if (!json || json.success === false) {
+      return { ok: false };
+    }
+
+    const payload =
+      (json.data && typeof json.data === "object" ? json.data : null) ??
+      (json.activation && typeof json.activation === "object"
+        ? json.activation
+        : null) ??
+      (json as Record<string, unknown>);
+
+    const rawUrl = String(
+      payload.installUrl ??
+        payload.downloadUrl ??
+        payload.enrollUrl ??
+        payload.url ??
+        ""
+    ).trim();
+
+    return {
+      ok: true,
+      installUrl: rawUrl ? resolveRemoteUrl(rawUrl) : null,
+      activationCode: payload.activationCode
+        ? String(payload.activationCode)
+        : null,
+      packageName: payload.packageName ? String(payload.packageName) : null,
+      expiresAt: payload.expiresAt ? String(payload.expiresAt) : null,
+    };
+  } catch {
+    return { ok: false };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
